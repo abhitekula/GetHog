@@ -90,7 +90,7 @@ final class HitTargetTests: XCTestCase {
         let app = DemoLaunch.launch(openURL: "gethog://replay/\(DemoLaunch.replaySessionID)")
         let chipPredicate = NSPredicate(
             format: "label MATCHES %@",
-            "^(All|Errors|Warnings|Logs|Failed|Fetch & XHR|Documents|Pageviews|Custom), [0-9]+ (entries|requests|events)$"
+            "^(All|Errors|Warnings|Logs|Failed|Fetch & XHR|Documents|Pageviews|Custom), [0-9]+ (entry|entries|requests?|events?)$"
         )
         let chips = app.buttons.matching(chipPredicate)
         let deadline = Date().addingTimeInterval(120)

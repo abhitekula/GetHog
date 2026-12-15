@@ -415,7 +415,7 @@ final class NestedGestureTapTests: XCTestCase {
     /// is observable from a player waiting at 0.
     func testNetworkRowExpandsOnFirstTap() {
         let app = launchReplay()
-        let chip = app.buttons["Fetch & XHR, 1 requests"]
+        let chip = app.buttons["Fetch & XHR, 1 request"]
         XCTAssertTrue(reveal(chip, in: app), "The network pane's filter strip never came into reach.")
         chip.tap()
         DemoLaunch.pause(0.8)
@@ -443,7 +443,7 @@ final class NestedGestureTapTests: XCTestCase {
         let slider = app.sliders["Playback position"]
         let start = slider.value as? String ?? ""
 
-        let chip = app.buttons["Fetch & XHR, 1 requests"]
+        let chip = app.buttons["Fetch & XHR, 1 request"]
         XCTAssertTrue(reveal(chip, in: app), "The network pane's filter strip never came into reach.")
         chip.tap()
         DemoLaunch.pause(0.8)

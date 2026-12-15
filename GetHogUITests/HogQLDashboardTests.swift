@@ -48,8 +48,14 @@ final class HogQLDashboardTests: XCTestCase {
         let pending = app.buttons.matching(
             NSPredicate(format: "label BEGINSWITH %@", "Synthetic pending result")
         ).firstMatch
-        XCTAssertTrue(pending.label.contains("not yet computed"), pending.label)
-        XCTAssertTrue(pending.label.contains("Data not yet loaded"), pending.label)
+        // A tile PostHog has not computed is computed as it comes into view,
+        // so the label is either the pending state or, a moment later, the
+        // computed result. Never the empty-result copy.
+        XCTAssertFalse(pending.label.contains("completed with no rows"), pending.label)
+        XCTAssertTrue(
+            pending.label.contains("not yet computed") || pending.label.contains("totals"),
+            pending.label
+        )
     }
 
     func testCompactResultTableDoesNotTrapDashboardScrolling() {
