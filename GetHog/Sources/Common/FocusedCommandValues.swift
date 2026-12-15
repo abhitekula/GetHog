@@ -113,5 +113,25 @@ extension View {
     func screenRefreshable(_ action: @escaping @Sendable () async -> Void) -> some View {
         refreshable { await action() }
             .focusedSceneValue(\.screenRefresh, ScreenRefreshAction { await action() })
+            .modifier(ReloadOnReconnect(action: action))
+    }
+}
+
+/// The third entrance to a root screen's refresh: PostHog answering again
+/// after a stretch of silence.
+///
+/// While PostHog was out of reach the screen painted saved data. The moment
+/// `AppModel.reconnectEpoch` moves, the same closure the reader would have
+/// pulled for runs on its own — so "Offline" disappears from the project
+/// stamp and the numbers under it become live together, with no gesture.
+private struct ReloadOnReconnect: ViewModifier {
+    @Environment(AppModel.self) private var model: AppModel?
+    let action: @Sendable () async -> Void
+
+    func body(content: Content) -> some View {
+        content.onChange(of: model?.reconnectEpoch) { old, new in
+            guard old != nil, new != nil else { return }
+            Task { await action() }
+        }
     }
 }

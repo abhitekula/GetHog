@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 
 public protocol HTTPTransport: Sendable {
@@ -68,13 +69,30 @@ public actor PostHogClient {
     private let responseCacheNamespace: String?
     private var responseCacheLease: ResponseCache.PublicationLease?
     private let decoder = JSONDecoder()
+    private let connectivityObserver: (@Sendable (ConnectivityState) -> Void)?
+
+    /// Whether PostHog is answering, as of the last request that reached a
+    /// conclusion. See `ConnectivityState`.
+    public private(set) var connectivity: ConnectivityState = .online
+
+    /// The largest body kept as an offline stand-in. Lists and dashboards fit
+    /// comfortably; anything bigger is a replay payload or an export, which
+    /// has its own cache contract and is not worth a second copy on disk.
+    static let offlineCopyByteLimit = 2_000_000
+
+    /// Whether reads in the current task may be answered with a saved
+    /// stand-in. Work that *records* what PostHog said — the widget snapshot,
+    /// which stamps its own capture time — turns this off, so a stale body can
+    /// never be re-published under a new timestamp.
+    @TaskLocal public static var allowsSavedStandIns = true
 
     public init(
         auth: any AuthProvider,
         transport: any HTTPTransport = URLSessionTransport(),
         governor: RateLimitGovernor = RateLimitGovernor(),
         responseCache: ResponseCache? = nil,
-        responseCacheNamespace: String? = nil
+        responseCacheNamespace: String? = nil,
+        connectivityObserver: (@Sendable (ConnectivityState) -> Void)? = nil
     ) {
         self.auth = auth
         self.transport = transport
@@ -82,6 +100,7 @@ public actor PostHogClient {
         self.responseCache = responseCache
         self.responseCacheNamespace = responseCacheNamespace
         self.responseCacheLease = nil
+        self.connectivityObserver = connectivityObserver
     }
 
     /// Immutable configuration, so it is safe to read without actor hops —
@@ -96,9 +115,36 @@ public actor PostHogClient {
     public nonisolated var authenticatesWithOAuth: Bool { auth is OAuthAuthProvider }
 
     /// Performs a request and decodes the response.
+    ///
+    /// Reads are also kept as offline stand-ins: when PostHog cannot answer
+    /// (see `PostHogError.unreachableReason`), the last successful response to
+    /// the same read is returned instead of the error, and `connectivity`
+    /// says that what is on screen is saved data and from when. A read with
+    /// no saved copy still throws, so a screen never invents a result.
     public func send<T: Decodable & Sendable>(_ endpoint: Endpoint) async throws -> T {
-        let data = try await data(for: endpoint)
-        return try decode(T.self, from: data)
+        let request = try await request(for: endpoint)
+        let data: Data
+        do {
+            data = try await perform(endpoint, request: request)
+        } catch let error as PostHogError {
+            if endpoint.isOfflineReplayable,
+               Self.allowsSavedStandIns,
+               let namespace = await cachePublicationLease()?.namespace,
+               let saved: T = try await savedStandIn(
+                   for: error,
+                   keys: [Self.offlineKey(namespace: namespace, endpoint: endpoint, url: request.url)]
+               ) {
+                return saved
+            }
+            if let reason = error.unreachableReason() {
+                noteUnreachable(reason, savedDataFrom: nil)
+            }
+            throw error
+        }
+        try Task.checkCancellation()
+        let decoded = try decode(T.self, from: data)
+        await saveOfflineCopy(data, endpoint: endpoint, url: request.url)
+        return decoded
     }
 
     /// Performs an explicitly cacheable GET and decodes its response.
@@ -149,7 +195,20 @@ public actor PostHogClient {
             }
         }
 
-        let data = try await perform(endpoint, request: request)
+        let data: Data
+        do {
+            data = try await perform(endpoint, request: request)
+        } catch let error as PostHogError {
+            // An expired entry is still the most recent thing PostHog said
+            // about this URL, and a better stand-in for silence than an error.
+            if let saved: T = try await savedStandIn(for: error, keys: [cacheKey]) {
+                return saved
+            }
+            if let reason = error.unreachableReason() {
+                noteUnreachable(reason, savedDataFrom: nil)
+            }
+            throw error
+        }
         try Task.checkCancellation()
         let decoded = try decode(T.self, from: data)
         try Task.checkCancellation()
@@ -251,6 +310,12 @@ public actor PostHogClient {
         let (data, response) = try await transport.send(request)
         try Task.checkCancellation()
 
+        // Any answer other than a gateway failure or a back-off is PostHog
+        // answering — including a 401, which is very much an answer.
+        if ![429, 502, 503, 504].contains(response.statusCode) {
+            noteReachable()
+        }
+
         switch response.statusCode {
         case 200..<300:
             return data
@@ -329,6 +394,76 @@ public actor PostHogClient {
 
     private static func cacheKey(namespace: String, method: String, url: URL?) -> String {
         [namespace, method, url?.absoluteString ?? "<invalid-url>"].joined(separator: "\n")
+    }
+
+    // MARK: - Offline stand-ins
+
+    /// A separate key space from `sendCached`'s, so writing an offline copy
+    /// never turns an ordinary read into a TTL cache hit for some other owner.
+    /// Query bodies are part of the identity: two HogQL queries share a URL.
+    static func offlineKey(namespace: String, endpoint: Endpoint, url: URL?) -> String {
+        var parts = ["offline", namespace, endpoint.method, url?.absoluteString ?? "<invalid-url>"]
+        if let body = endpoint.body {
+            parts.append(SHA256.hash(data: body).map { String(format: "%02x", $0) }.joined())
+        }
+        return parts.joined(separator: "\n")
+    }
+
+    /// Keeps a successful read so it can stand in for PostHog later.
+    ///
+    /// Published through the same generation-checked lease as `sendCached`,
+    /// so a sign-out that has begun clearing the cache can never be
+    /// repopulated by a response that was in flight when it started.
+    private func saveOfflineCopy(_ data: Data, endpoint: Endpoint, url: URL?) async {
+        guard endpoint.isOfflineReplayable,
+              data.count <= Self.offlineCopyByteLimit,
+              let responseCache,
+              let lease = await cachePublicationLease()
+        else { return }
+        _ = await responseCache.publish(
+            data,
+            for: Self.offlineKey(namespace: lease.namespace, endpoint: endpoint, url: url),
+            lease: lease
+        )
+    }
+
+    /// The newest saved response under any of `keys`, decoded, when `error`
+    /// means PostHog could not answer. Records the stand-in on `connectivity`.
+    private func savedStandIn<T: Decodable & Sendable>(
+        for error: PostHogError,
+        keys: [String]
+    ) async throws -> T? {
+        guard Self.allowsSavedStandIns,
+              let reason = error.unreachableReason(),
+              let responseCache,
+              let lease = await cachePublicationLease()
+        else { return nil }
+        for key in keys {
+            try Task.checkCancellation()
+            guard case .available(let entry?) = await responseCache.entry(for: key, lease: lease),
+                  let value = try? decode(T.self, from: entry.data)
+            else { continue }
+            noteUnreachable(reason, savedDataFrom: entry.storedAt)
+            return value
+        }
+        return nil
+    }
+
+    private func noteUnreachable(_ reason: UnreachableReason, savedDataFrom: Date?) {
+        switch connectivity {
+        case .online:
+            connectivity = .unreachable(since: Date(), reason: reason, savedDataFrom: savedDataFrom)
+        case .unreachable(let since, _, let earlier):
+            let oldest = [earlier, savedDataFrom].compactMap { $0 }.min()
+            connectivity = .unreachable(since: since, reason: reason, savedDataFrom: oldest)
+        }
+        connectivityObserver?(connectivity)
+    }
+
+    private func noteReachable() {
+        guard !connectivity.isOnline else { return }
+        connectivity = .online
+        connectivityObserver?(connectivity)
     }
 
     public func usage() async -> [RateLimitGovernor.Category: Double] {

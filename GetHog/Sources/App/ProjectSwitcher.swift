@@ -50,6 +50,7 @@ struct ProjectSwitcherMenu: View {
 
     var body: some View {
         Menu {
+            connectionSection
             projectList
         } label: {
             #if os(tvOS)
@@ -80,7 +81,18 @@ struct ProjectSwitcherMenu: View {
             // `ScreenChrome` puts the name in a toolbar item immediately
             // beside this glyph instead — which is why the two read as one
             // address there rather than as a label and a control.
-            BrandProductMarkView(mark: .projectStamp, size: 18)
+            HStack(spacing: Theme.Space.xs) {
+                BrandProductMarkView(mark: .projectStamp, size: 18)
+                // While PostHog is silent the stamp carries one word, so the
+                // reader learns the numbers are saved ones without opening
+                // anything. The menu's first line says from when.
+                if let status {
+                    Text(status.badge)
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Theme.Status.warningInk)
+                        .fixedSize()
+                }
+            }
             #endif
         }
         .televisionAccentControlInk()
@@ -103,12 +115,28 @@ struct ProjectSwitcherMenu: View {
         )
     }
 
+    private var status: ConnectionStatus? { ConnectionStatus(model.connectivity) }
+
+    /// What is on screen and why, then a way to ask again now rather than
+    /// waiting for the next automatic attempt.
+    @ViewBuilder
+    private var connectionSection: some View {
+        if let status {
+            Section(status.detail) {
+                Button("Try again now", systemImage: "arrow.clockwise") {
+                    Task { await model.reconnect() }
+                }
+            }
+        }
+    }
+
     private var spokenLabel: String {
         let project = model.selectedProject?.name ?? "none"
+        let suffix = status.map { ". \($0.spoken)" } ?? ""
         guard model.isMultiOrganization, let organization = model.selectedOrganization else {
-            return "Current project: \(project)"
+            return "Current project: \(project)\(suffix)"
         }
-        return "Current project: \(project), in organization \(organization.name)"
+        return "Current project: \(project), in organization \(organization.name)\(suffix)"
     }
 
     /// The visible tvOS address. A project name alone is enough for the common

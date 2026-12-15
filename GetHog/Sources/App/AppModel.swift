@@ -42,7 +42,30 @@ final class AppModel {
         case replaceCredential(PostHogRegion)
     }
 
-    private(set) var phase: Phase = .loading
+    private(set) var phase: Phase = .loading {
+        didSet {
+            // Leaving the session for onboarding ends whatever client was
+            // reporting; a stale reconnect loop must not outlive it.
+            if phase == .onboarding { resetConnectivity() }
+        }
+    }
+
+    /// Whether PostHog is answering this session, as the client last saw it.
+    ///
+    /// Not a gate on `phase`: a session whose saved data can stand in stays
+    /// `.ready` while PostHog is out of reach, and screens say what they are
+    /// showing instead of the app sending its reader back to the welcome
+    /// screen. See `ConnectivityState`.
+    private(set) var connectivity: ConnectivityState = .online
+
+    /// Bumped each time PostHog answers again after a stretch of silence, so
+    /// screens that painted saved data can quietly reload themselves.
+    private(set) var reconnectEpoch = 0
+
+    /// Fences connectivity reports to the client that is currently active: a
+    /// signed-out or replaced client can still have a request in flight.
+    private var connectivityToken = UUID()
+    private var reconnectLoop: Task<Void, Never>?
     /// Stable across relaunches and retries of one saved credential, and
     /// replaced whenever a different key is connected. It is intentionally
     /// non-secret; its only purpose is to make old snapshot write authority
@@ -413,14 +436,22 @@ final class AppModel {
         auth: any AuthProvider,
         persistAfterAuthentication: Bool = false
     ) async throws {
+        let token = UUID()
         let client = PostHogClient(
             auth: auth,
             transport: transport,
             governor: governor,
             responseCache: cache,
-            responseCacheNamespace: credential.authSessionID?.uuidString
+            responseCacheNamespace: credential.authSessionID?.uuidString,
+            connectivityObserver: { [weak self] state in
+                Task { @MainActor in self?.receive(state, token: token) }
+            }
         )
 
+        // With a saved identity this succeeds offline too: `send` answers with
+        // the last `/me` this credential received, and the session opens on
+        // saved data rather than on the welcome screen. Only a first launch
+        // with nothing saved still fails here.
         let me: MeResponse = try await client.send(PostHogAPI.me())
 
         // Invalid authentication never receives cache authority. After `/me`
@@ -482,6 +513,8 @@ final class AppModel {
 
         self.connectionError = nil
         self.storedCredentialRecovery = nil
+        self.connectivityToken = token
+        self.apply(connectivity: await client.connectivity)
         self.phase = .ready
 
         // Restoring the organization comes *after* `.ready`, deliberately. It is
@@ -501,7 +534,69 @@ final class AppModel {
         }
 
         await refreshCapabilities()
-        await publishWidgetSnapshot()
+        // A snapshot built while PostHog is silent would be saved data under a
+        // fresh capture time. The reconnect path publishes once it answers.
+        if connectivity.isOnline {
+            await publishWidgetSnapshot()
+        }
+    }
+
+    // MARK: - Connectivity
+
+    private func receive(_ state: ConnectivityState, token: UUID) {
+        guard token == connectivityToken else { return }
+        apply(connectivity: state)
+    }
+
+    private func apply(connectivity state: ConnectivityState) {
+        let wasOnline = connectivity.isOnline
+        connectivity = state
+        if state.isOnline {
+            reconnectLoop?.cancel()
+            reconnectLoop = nil
+            if !wasOnline {
+                reconnectEpoch &+= 1
+                Task { await publishWidgetSnapshot() }
+            }
+        } else if reconnectLoop == nil {
+            startReconnectLoop()
+        }
+    }
+
+    /// Asks PostHog for `/me` until it answers, backing off as the silence
+    /// lengthens. One request per attempt from the identity budget — the
+    /// cheapest call there is — and none at all while the reader is online.
+    private func startReconnectLoop() {
+        reconnectLoop = Task { [weak self] in
+            var delay: Duration = .seconds(10)
+            while !Task.isCancelled {
+                var wait = delay
+                if case .unreachable(_, .rateLimited(let until), _) = self?.connectivity {
+                    wait = max(delay, .seconds(max(0, until.timeIntervalSinceNow)))
+                }
+                try? await Task.sleep(for: wait)
+                guard !Task.isCancelled, let self else { return }
+                await self.reconnect()
+                if self.connectivity.isOnline { return }
+                delay = min(delay * 2, .seconds(120))
+            }
+        }
+    }
+
+    /// One live attempt to reach PostHog. Saved stand-ins are refused, so the
+    /// answer is a fact about PostHog rather than about the disk.
+    func reconnect() async {
+        guard let client, !isDemo else { return }
+        _ = try? await PostHogClient.$allowsSavedStandIns.withValue(false) {
+            let _: MeResponse = try await client.send(PostHogAPI.me())
+        }
+    }
+
+    private func resetConnectivity() {
+        connectivityToken = UUID()
+        reconnectLoop?.cancel()
+        reconnectLoop = nil
+        connectivity = .online
     }
 
     // MARK: - Switching organization
@@ -709,7 +804,8 @@ final class AppModel {
             projectID: projectID,
             region: projectRegion
         )
-        let result = await snapshotRefresher.refresh(
+        let result = await PostHogClient.$allowsSavedStandIns.withValue(false) {
+            await snapshotRefresher.refresh(
             trigger: trigger,
             client: client,
             scope: refreshScope,
@@ -721,7 +817,8 @@ final class AppModel {
                 guard let self else { return false }
                 return await self.snapshotPublicationIsCurrent(context)
             }
-        )
+            )
+        }
 
         switch result {
         case .refreshed(_, let pinnedDashboard):
