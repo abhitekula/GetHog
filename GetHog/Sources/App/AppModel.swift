@@ -734,6 +734,7 @@ final class AppModel {
     /// snapshots. Opening the app remains an unconditional refresh.
     @discardableResult
     func publishWidgetSnapshot() async -> Bool {
+        defer { reloadBriefingSnapshot() }
         // The widget cache renders the user's real workspace on their home
         // screen. A demo entered from onboarding must not overwrite it with
         // fiction that would outlive the visit; the launch-argument demo keeps
@@ -840,6 +841,30 @@ final class AppModel {
         case .failed, .superseded:
             return false
         }
+    }
+
+    // MARK: - Briefing
+
+    /// What the widgets show, read back for the Today screen.
+    ///
+    /// The same snapshot rather than a second fetch: it is already computed on
+    /// every foreground, it costs Today no query budget, and it survives a
+    /// launch with no connection. Only a snapshot of *this* session's project,
+    /// host and credential is returned — another project's numbers under this
+    /// project's name is the misreading the project stamp exists to prevent.
+    private(set) var briefingSnapshot: SharedSnapshot?
+
+    func reloadBriefingSnapshot() {
+        guard let project = selectedProject,
+              let snapshot = snapshotStore.loadOrNil(),
+              snapshot.projectID == project.id,
+              snapshot.projectRegion == nil || snapshot.projectRegion == activeRegion,
+              snapshot.authSessionID == nil || snapshot.authSessionID == authSessionID
+        else {
+            briefingSnapshot = nil
+            return
+        }
+        briefingSnapshot = snapshot
     }
 
     // MARK: - Background refresh

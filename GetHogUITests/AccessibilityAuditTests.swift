@@ -77,7 +77,8 @@ final class AccessibilityAuditTests: XCTestCase {
     func testDashboards() { audit("dashboards", titled: "Dashboards") }
     func testSessions() { audit("sessions", titled: "Sessions") }
     func testFlags() { audit("flags", titled: "Flags") }
-    func testSearch() { audit("search", titled: "Search") }
+    func testSearch() { audit("search", titled: "Browse") }
+    func testToday() { audit("today", titled: "Today") }
     func testErrorTracking() { audit("errorTracking", titled: "Errors") }
     func testSessionSummaries() { audit("sessionSummaries", titled: "Summaries") }
     func testTracing() { audit("tracing", titled: "Tracing") }

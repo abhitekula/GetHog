@@ -151,7 +151,7 @@ struct SearchSuggestionTests {
             !ProjectSearchIndex.results(in: index, query: tab.title).isEmpty
         }
 
-        #expect(AppTab.secondary.count == 30)
+        #expect(AppTab.secondary.count == 31)
         #expect(ambiguous.count == 2)
         #expect(ambiguous.map(\.title).sorted() == ["Groups", "Surveys"])
 

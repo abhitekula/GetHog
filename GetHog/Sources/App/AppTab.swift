@@ -17,6 +17,12 @@ extension EnvironmentValues {
 }
 
 enum AppTab: String, Hashable, CaseIterable {
+    /// The briefing: what moved in this project since the reader last looked.
+    ///
+    /// First in the bar because it answers the question most visits start
+    /// with — "is anything wrong, and is anything new" — without the reader
+    /// having to know which dashboard holds the answer.
+    case today
     case dashboards, events, sessions, flags
     /// The saved-insight library.
     ///
@@ -61,6 +67,7 @@ enum AppTab: String, Hashable, CaseIterable {
 
     var title: String {
         switch self {
+        case .today: "Today"
         case .dashboards: "Dashboards"
         case .events: "Events"
         // Deliberately "Sessions", not "Replays": the tab must never promise
@@ -125,12 +132,16 @@ enum AppTab: String, Hashable, CaseIterable {
         case .groups: "Groups"
         case .taxonomy: "Taxonomy"
         case .settings: "Settings"
-        case .search: "Search"
+        // "Browse", not "Search": the tab is the index of every screen the
+        // bar cannot hold, with a search field at its top. Named for the
+        // larger job, so a reader looking for Logs knows where to go.
+        case .search: "Browse"
         }
     }
 
     var systemImage: String {
         switch self {
+        case .today: "sun.horizon"
         case .dashboards: "square.grid.2x2"
         case .events: "bolt"
         case .sessions: "rectangle.stack"
@@ -177,7 +188,7 @@ enum AppTab: String, Hashable, CaseIterable {
         case .groups: "building.2"
         case .taxonomy: "list.bullet.indent"
         case .settings: "gearshape"
-        case .search: "magnifyingglass"
+        case .search: "square.stack.3d.up"
         }
     }
 
@@ -264,7 +275,7 @@ extension AppTab {
     /// The four that hold the iPhone tab bar. They stay loose so they occupy it
     /// directly, which is what keeps the surface growable without crowding the
     /// phone.
-    static let primary: [AppTab] = [.dashboards, .events, .sessions, .flags]
+    static let primary: [AppTab] = [.today, .dashboards, .sessions, .flags]
 
     /// Everything with a tab of its own at *both* widths — the five a phone's
     /// bar can hold.
@@ -298,7 +309,7 @@ extension AppTab {
             // because they are the defaults, and a reader who has customised
             // nothing should find them where the bar left them.
             tabs: [
-                .dashboards, .events, .sessions,
+                .today, .dashboards, .events, .sessions,
                 .insights, .webAnalytics, .clickmap, .people, .groups, .sql,
             ]
         ),

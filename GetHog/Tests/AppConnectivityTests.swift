@@ -58,7 +58,7 @@ extension AppModelTests {
         let (snapshots, cache, directory) = connectivityFixtures()
         defer { try? FileManager.default.removeItem(at: directory) }
         let credential = StoredCredential(
-            key: "phx_synthetic_offline",
+            key: "phx_offline",
             region: .usCloud,
             authSessionID: UUID()
         )
@@ -110,7 +110,7 @@ extension AppModelTests {
         let (snapshots, cache, directory) = connectivityFixtures()
         defer { try? FileManager.default.removeItem(at: directory) }
         let credential = StoredCredential(
-            key: "phx_synthetic_first",
+            key: "phx_first",
             region: .usCloud,
             authSessionID: UUID()
         )

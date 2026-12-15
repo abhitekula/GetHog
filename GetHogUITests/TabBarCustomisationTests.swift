@@ -36,11 +36,11 @@ final class TabBarCustomisationTests: XCTestCase {
     /// property of `NavPreferences` and is asserted where it belongs, in
     /// `NavPreferencesTests.defaultsToPrimary`; what this measures is that a bar
     /// of four screens plus Search is what actually gets drawn.
-    func testDefaultBarIsTheFourItAlwaysWas() throws {
+    func testDefaultBarLeadsWithToday() throws {
         try requirePhoneDestination("iPad uses the independent system sidebar store.")
 
-        let app = DemoLaunch.launch(tab: "dashboards", environment: ["GETHOG_TAB_BAR": "dashboards,events,sessions,flags"])
-        XCTAssertTrue(DemoLaunch.wait(for: app.navigationBars["Dashboards"]))
+        let app = DemoLaunch.launch(tab: "today", environment: ["GETHOG_TAB_BAR": "today,dashboards,sessions,flags"])
+        XCTAssertTrue(DemoLaunch.wait(for: app.navigationBars["Today"]))
         DemoLaunch.settle(app)
 
         guard app.tabBars.firstMatch.exists else {
@@ -48,7 +48,7 @@ final class TabBarCustomisationTests: XCTestCase {
             return
         }
         let labels = app.tabBars.firstMatch.buttons.allElementsBoundByIndex.map { $0.label }
-        XCTAssertEqual(labels, ["Dashboards", "Events", "Sessions", "Flags", "Search"])
+        XCTAssertEqual(labels, ["Today", "Dashboards", "Sessions", "Flags", "Browse"])
     }
 
     func testCustomisedBarDrawsTheChosenFourInOrder() throws {
@@ -64,7 +64,7 @@ final class TabBarCustomisationTests: XCTestCase {
         }
         let labels = app.tabBars.firstMatch.buttons.allElementsBoundByIndex.map { $0.label }
         XCTAssertEqual(
-            labels, ["Logs", "Errors", "Inbox", "Health", "Search"],
+            labels, ["Logs", "Errors", "Inbox", "Health", "Browse"],
             "The bar should draw GETHOG_TAB_BAR's four, in that order, with Search fifth."
         )
     }
@@ -76,7 +76,7 @@ final class TabBarCustomisationTests: XCTestCase {
         try requirePhoneDestination("The compact index is an iPhone-only surface.")
 
         let app = DemoLaunch.launch(tab: "search", environment: ["GETHOG_TAB_BAR": Self.customBar.joined(separator: ",")])
-        XCTAssertTrue(DemoLaunch.wait(for: app.navigationBars["Search"]))
+        XCTAssertTrue(DemoLaunch.wait(for: app.navigationBars["Browse"]))
         DemoLaunch.settle(app)
 
         guard app.tabBars.firstMatch.exists else {
@@ -180,7 +180,7 @@ final class TabBarCustomisationTests: XCTestCase {
 
         let labels = app.tabBars.firstMatch.buttons.allElementsBoundByIndex.map { $0.label }
         XCTAssertEqual(
-            labels, ["Logs", "Events", "Sessions", "Flags", "Search"],
+            labels, ["Logs", "Events", "Sessions", "Flags", "Browse"],
             "The bar did not follow the editor."
         )
     }
@@ -227,7 +227,7 @@ final class TabBarCustomisationTests: XCTestCase {
 
         // Back out: Tab bar → Settings → the index.
         for _ in 0..<3 {
-            guard app.navigationBars["Search"].exists == false else { break }
+            guard app.navigationBars["Browse"].exists == false else { break }
             let back = app.navigationBars.firstMatch.buttons.firstMatch
             guard back.exists, back.isHittable else { break }
             back.tap()
@@ -237,7 +237,7 @@ final class TabBarCustomisationTests: XCTestCase {
 
         let labels = app.tabBars.firstMatch.buttons.allElementsBoundByIndex.map { $0.label }
         XCTAssertEqual(
-            labels, ["Logs", "Events", "Sessions", "Flags", "Search"],
+            labels, ["Logs", "Events", "Sessions", "Flags", "Browse"],
             "The bar did not survive walking back out of the editor."
         )
         // Demoted: Dashboards must be reachable from the index, or it is gone.

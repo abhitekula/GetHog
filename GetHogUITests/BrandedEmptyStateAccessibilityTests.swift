@@ -180,7 +180,7 @@ final class BrandedEmptyStateAccessibilityTests: XCTestCase {
         let app = DemoLaunch.launch(tab: "search")
         defer { app.terminate() }
 
-        XCTAssertTrue(DemoLaunch.wait(for: app.navigationBars["Search"]))
+        XCTAssertTrue(DemoLaunch.wait(for: app.navigationBars["Browse"]))
         let search = app.searchFields.firstMatch
         XCTAssertTrue(DemoLaunch.wait(for: search), "Search did not expose its query field.")
         search.tap()

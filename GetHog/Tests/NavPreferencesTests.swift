@@ -80,16 +80,16 @@ struct NavPreferencesTests {
     @Test("choosing a screen already in another slot swaps the two")
     func assigningSwaps() {
         let prefs = NavPreferences(defaults: store())
-        // Default is [dashboards, events, sessions, flags].
+        // Default is [today, dashboards, sessions, flags].
         prefs.assign(.flags, to: 0)
-        #expect(prefs.barTabs == [.flags, .events, .sessions, .dashboards])
+        #expect(prefs.barTabs == [.flags, .dashboards, .sessions, .today])
     }
 
     @Test("choosing a screen not yet in the bar replaces that slot")
     func assigningReplaces() {
         let prefs = NavPreferences(defaults: store())
         prefs.assign(.logs, to: 1)
-        #expect(prefs.barTabs == [.dashboards, .logs, .sessions, .flags])
+        #expect(prefs.barTabs == [.today, .logs, .sessions, .flags])
     }
 
     @Test("a slot outside the bar is refused rather than trapping")
@@ -103,7 +103,7 @@ struct NavPreferencesTests {
     func movingKeepsMembership() {
         let prefs = NavPreferences(defaults: store())
         prefs.move(fromOffsets: IndexSet(integer: 3), toOffset: 0)
-        #expect(prefs.barTabs == [.flags, .dashboards, .events, .sessions])
+        #expect(prefs.barTabs == [.flags, .today, .dashboards, .sessions])
     }
 
     @Test("reset restores the default four")
@@ -160,15 +160,13 @@ struct NavPreferencesTests {
         #expect(AppTab.productScreens.count == AppTab.allCases.count - 2)
     }
 
-    /// `secondary` has to keep meaning what it meant, or every existing
-    /// assertion about it is silently measuring something else. With the default
-    /// bar excluded, the enlarged taxonomy reproduces the old array exactly —
-    /// same members, same order — which is what makes the restructure a
-    /// refactor rather than a change.
-    @Test("the default arrangement reproduces the array that came before it")
+    /// `secondary` is what Browse lists under the default bar. Today took the
+    /// bar's first slot and Events moved behind Browse, so the index leads with
+    /// Events — the most-used screen the bar no longer holds.
+    @Test("the default arrangement lists every other screen behind Browse")
     func secondaryIsUnchangedForTheDefaultBar() {
-        #expect(AppTab.secondary.count == 30)
-        #expect(AppTab.secondary.first == .insights)
+        #expect(AppTab.secondary.count == 31)
+        #expect(AppTab.secondary.first == .events)
         #expect(AppTab.secondary.last == .settings)
         #expect(!AppTab.secondary.contains(where: AppTab.primary.contains))
     }

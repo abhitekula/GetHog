@@ -19,6 +19,7 @@ struct TabRootView: View {
 
     var body: some View {
         switch tab {
+        case .today: TodayRoot()
         case .dashboards: DashboardsRoot()
         case .insights: InsightsRoot()
         case .events: EventsRoot()

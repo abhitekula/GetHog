@@ -79,7 +79,7 @@ struct ProjectSearchView: View {
         }
         .listRowSpacing(Theme.Space.xs)
         .pageSurface()
-        .navigationTitle("Search")
+        .navigationTitle("Browse")
         .toolbar { ProjectSwitcher() }
         .projectSubtitle()
         .screenRefreshable { await load(force: true) }

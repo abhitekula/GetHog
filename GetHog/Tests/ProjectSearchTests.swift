@@ -755,73 +755,19 @@ struct AppTabStructureTests {
         #expect(prefs().alwaysVisible.contains(.search))
     }
 
-    @Test("compact iPad indexes the complement of its system-customized tab bar")
-    func compactIPadUsesSystemTabCustomization() {
-        let phoneTabs: [AppTab] = [.logs, .errorTracking, .inbox, .health]
-        let hiddenPrimary = AppTab.events
-        let regularWidthSecondary = AppTab.people
-
-        let loose = CompactNavigationPolicy.membership(
-            isPad: true,
-            phoneTabs: phoneTabs,
-            iPadTabBarVisibility: { tab in
-                if tab == hiddenPrimary { return .hidden }
-                if tab == regularWidthSecondary { return .visible }
-                return .automatic
-            }
-        ).productTabs
-        let indexed = AppTab.groupedScreens(excluding: loose).flatMap(\.tabs) + AppTab.utility
-
-        // Only the four authored primary tabs are declared as compact iPad
-        // product tabs. Automatic means their authored visibility; hiding one
-        // restores it to Search. A secondary made visible in the regular-width
-        // sidebar is not declared in the compact bar and must remain indexed.
-        #expect(loose == AppTab.primary.filter { $0 != hiddenPrimary })
-        #expect(indexed.contains(.people))
-        #expect(indexed.contains(.events))
-        #expect(indexed.contains(.logs))
-        #expect(!indexed.contains(.dashboards))
-
-        // With no stored system decision, the same policy must retain the
-        // authored iPad defaults rather than interpreting `.automatic` as all
-        // products visible and emptying the index.
-        #expect(
-            CompactNavigationPolicy.membership(
-                isPad: true,
-                phoneTabs: phoneTabs,
-                iPadTabBarVisibility: { _ in .automatic }
-            ).productTabs == AppTab.primary
-        )
-        #expect(
-            CompactNavigationPolicy.membership(
-                isPad: false,
-                phoneTabs: phoneTabs,
-                iPadTabBarVisibility: { _ in .visible }
-            ).productTabs == phoneTabs
-        )
-    }
-
-    @Test("compact iPad uses automatic, hidden, and visible membership consistently")
-    func compactIPadMembershipUsesAutomaticHiddenAndVisibleConsistently() {
-        let membership = CompactNavigationPolicy.membership(
-            isPad: true,
-            phoneTabs: [.logs, .errorTracking, .inbox, .health],
-            iPadTabBarVisibility: { tab in
-                switch tab {
-                case .dashboards, .flags: .automatic
-                case .events: .hidden
-                case .sessions, .people: .visible
-                default: .automatic
-                }
-            }
-        )
+    @Test("the compact bar is the reader's own four on every device")
+    func compactMembershipIsTheReadersOwnFour() {
+        let chosen: [AppTab] = [.logs, .errorTracking, .inbox, .health]
+        let membership = CompactTabMembership(productTabs: chosen)
         let indexed = AppTab.groupedScreens(excluding: membership.productTabs).flatMap(\.tabs)
 
-        #expect(membership.productTabs == [.dashboards, .sessions, .flags])
-        #expect(indexed.contains(.people))
+        #expect(membership.visibleTabs == chosen + [.search])
+        #expect(indexed.contains(.today))
+        #expect(indexed.contains(.dashboards))
+        #expect(!indexed.contains(.logs))
     }
 
-    @Test("a hidden compact iPad tab selects the Search shell")
+    @Test("a screen outside the compact bar selects the Search shell")
     func hiddenCompactIPadTabSelectsTheSearchShell() {
         let membership = compactIPadMembershipWithHiddenEvents()
 
@@ -829,7 +775,7 @@ struct AppTabStructureTests {
         #expect(membership.shellSelection(for: .dashboards) == .dashboards)
     }
 
-    @Test("a hidden compact iPad tab requires a Search push")
+    @Test("a screen outside the compact bar requires a Search push")
     func hiddenCompactIPadTabRequiresSearchPush() {
         let membership = compactIPadMembershipWithHiddenEvents()
 
@@ -838,7 +784,7 @@ struct AppTabStructureTests {
         #expect(!membership.requiresSearchPush(for: .search))
     }
 
-    @Test("a hidden compact iPad tab restores through Search only for an empty path")
+    @Test("a screen outside the compact bar restores through Search only for an empty path")
     func hiddenCompactIPadTabRestoresThroughSearchOnlyWhenPathIsEmpty() {
         let membership = compactIPadMembershipWithHiddenEvents()
 
@@ -963,18 +909,8 @@ struct AppTabStructureTests {
     }
 
     private func compactIPadMembershipWithHiddenEvents() -> CompactTabMembership {
-        CompactNavigationPolicy.membership(
-            isPad: true,
-            phoneTabs: [.logs, .errorTracking, .inbox, .health],
-            iPadTabBarVisibility: { tab in
-                switch tab {
-                case .dashboards, .flags: .automatic
-                case .events: .hidden
-                case .sessions, .people: .visible
-                default: .automatic
-                }
-            }
-        )
+        // Events is not one of the four, so it lives behind Browse.
+        CompactTabMembership(productTabs: [.today, .dashboards, .sessions, .flags])
     }
 
     /// Every destination is reachable: it either has a tab of its own at both
@@ -1010,7 +946,7 @@ struct AppTabStructureTests {
     /// slot, which was the index's, not one of theirs.
     @Test("the four product tabs kept their slots")
     func primaryTabsUnchanged() {
-        #expect(AppTab.primary == [.dashboards, .events, .sessions, .flags])
+        #expect(AppTab.primary == [.today, .dashboards, .sessions, .flags])
     }
 
     @Test("accessibility list topology receives a host navigation stack only where required")

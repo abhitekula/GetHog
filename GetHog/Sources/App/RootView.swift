@@ -22,28 +22,6 @@ struct CompactTabMembership: Equatable {
     }
 }
 
-/// iPhone owns its four product tabs in `NavPreferences`; iPad owns the
-/// visibility of its four authored primary tabs in SwiftUI's
-/// `TabViewCustomization`. Keeping the effective membership here prevents a
-/// narrow iPad from reading the unrelated phone preference store, or treating
-/// a regular-width secondary as a compact tab that SwiftUI never declared.
-enum CompactNavigationPolicy {
-    static func membership(
-        isPad: Bool,
-        phoneTabs: [AppTab],
-        iPadTabBarVisibility: (AppTab) -> Visibility
-    ) -> CompactTabMembership {
-        let productTabs = isPad ? AppTab.primary.filter {
-            // These four are the only product tabs declared in compact iPad
-            // width. `automatic` therefore means the authored visible default;
-            // a secondary tab made visible in the regular sidebar is still not
-            // a compact tab and must remain reachable through Search.
-            iPadTabBarVisibility($0) != .hidden
-        } : phoneTabs
-        return CompactTabMembership(productTabs: productTabs)
-    }
-}
-
 /// Carries the destination of an intentional Search-stack reset across
 /// SwiftUI's later empty-path observation. A genuine Back/pop has no pending
 /// destination and therefore returns to Search.
@@ -175,7 +153,14 @@ struct RootView: View {
                 // into the compact bar programmatically either -
                 // `TabCustomization.tabBarVisibility` is get-only. That is why
                 // there is a Settings editor at all.
-                .tabViewCustomization(isPad ? $sidebarCustomization : nil)
+                // Regular width only, where there is a sidebar to arrange. The
+                // binding, not the view tree, is what changes across the
+                // boundary, so the single `TabView` stays single.
+                .tabViewCustomization(sizeClass == .regular ? $sidebarCustomization : nil)
+                // A sidebar, not the floating tab strip, whenever the width can
+                // hold one. The strip pages its overflow behind ‹ › arrows,
+                // which hid most of this app's thirty-odd screens.
+                .defaultAdaptableTabBarPlacement(.sidebar)
                 // Gives the tab bar's height back to the data while reading down a
                 // long list, which is most of what this app is. It restores itself
                 // on the first upward scroll, so nothing becomes unreachable.
@@ -346,35 +331,23 @@ struct RootView: View {
     /// identity — and therefore their loaded data and scroll position — when a
     /// Max-size iPhone is rotated across the size-class boundary. Two separate
     /// `TabView`s threw all of that away on every rotation.
-    /// Whether this process is running on an iPad.
-    ///
-    /// **Idiom, deliberately, and not the size class** - which is the
-    /// discriminator used everywhere else in this file. An iPhone 17 Pro Max in
-    /// landscape *is* regular width, so a size-class gate would make the user's
-    /// chosen four vanish on rotation and return on rotating back. Idiom is a
-    /// per-process constant, which keeps this a static branch: the single
-    /// `TabView` below stays single, and nothing rebuilds when the device turns.
-    private var isPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
-
     /// The tabs that sit loose in the bar - or, in regular width, above the
     /// sidebar's sections.
     ///
-    /// The user's four on iPhone; the defaults on iPad, where SwiftUI's own
-    /// customisation owns the arrangement instead.
-    private var looseTabs: [AppTab] { isPad ? AppTab.primary : nav.barTabs }
+    /// One list at every width, read from the reader's own choice. This used to
+    /// branch on the device idiom - the phone's four from `NavPreferences`, a
+    /// fixed four on iPad - so that a Max-size iPhone's tabs would not change on
+    /// rotation. With one list everywhere nothing changes on rotation either,
+    /// and a window that resizes while it runs (an iPad in Split View, a
+    /// foldable phone opening) keeps the same tabs and the same selection
+    /// across the size-class boundary instead of swapping to another device's
+    /// arrangement.
+    private var looseTabs: [AppTab] { nav.barTabs }
 
     /// The effective compact bar, including the decisions Search, selection,
-    /// opening, and scene restoration all derive from. The static `Tab`
-    /// declarations below stay authored and stable; SwiftUI's customization
-    /// modifier owns which of the iPad declarations are actually visible.
+    /// opening, and scene restoration all derive from.
     private var compactMembership: CompactTabMembership {
-        CompactNavigationPolicy.membership(
-            isPad: isPad,
-            phoneTabs: nav.barTabs,
-            iPadTabBarVisibility: { tab in
-                sidebarCustomization[tab: tab.rawValue].tabBarVisibility
-            }
-        )
+        CompactTabMembership(productTabs: nav.barTabs)
     }
 
     private var tabs: some View {
@@ -458,6 +431,10 @@ struct RootView: View {
             accessibilitySize: dynamicTypeSize.isAccessibilitySize
         ) {
             TabRootView(tab: tab)
+                // A split's detail column states the empty or failed outcome;
+                // its list column must not say it a second time. Each detail
+                // pane turns this back off for itself.
+                .environment(\.suppressesFullStates, tab.ownsRegularNestedSplit)
         } else {
             NavigationStack {
                 TabRootView(tab: tab)

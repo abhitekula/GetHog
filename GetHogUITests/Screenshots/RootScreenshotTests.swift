@@ -37,7 +37,8 @@ final class RootScreenshotTests: ScreenshotCase {
 
     // MARK: Search — the fifth tab, and the index of everything below
 
-    func testSearch() { captureRoot("search", titled: "Search") }
+    func testSearch() { captureRoot("search", titled: "Browse") }
+    func testToday() { captureRoot("today", titled: "Today") }
 
     // MARK: Analyze
 
