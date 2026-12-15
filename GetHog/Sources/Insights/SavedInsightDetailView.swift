@@ -388,7 +388,9 @@ struct SavedInsightDetailView: View {
             )
         } else {
             SectionEmptyState(
-                text: "PostHog hasn't computed this insight recently, so there are no numbers to draw yet.",
+                text: store.didCompute
+                    ? "PostHog computed this insight and found nothing to draw for its date range."
+                    : "PostHog hasn't computed this insight recently, so there are no numbers to draw yet.",
                 systemImage: "clock.arrow.circlepath",
                 actionTitle: "Compute now",
                 action: recompute
@@ -406,8 +408,10 @@ struct SavedInsightDetailView: View {
     private func freshness(for insight: Insight) -> some View {
         VStack(alignment: .leading, spacing: Theme.Space.xs) {
             FreshnessLabel(date: insight.lastRefresh, isCached: insight.isCached)
-            if store.didCompute {
-                Text("Computed by this screen just now, not read from PostHog's cache.")
+            // Only over a chart. Computed-but-empty is not news worth a line,
+            // and next to the "no numbers yet" state it read as a contradiction.
+            if store.didCompute, insight.hasDrawableResult {
+                Text("Computed just now, not read from PostHog's cache.")
                     .font(.caption2)
                     .foregroundStyle(Theme.Ink.secondary)
             }

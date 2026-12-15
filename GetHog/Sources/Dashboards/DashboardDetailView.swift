@@ -44,6 +44,11 @@ enum DashboardRange: String, CaseIterable, Identifiable {
 struct DashboardRenderedTile: Identifiable {
     let tile: Tile
     let model: InsightRenderModel
+    /// When this screen computed the tile itself, which supersedes the
+    /// dashboard's own `last_refresh` for the freshness stamp.
+    var computedAt: Date?
+    /// The tile has no result yet and PostHog is computing one for it now.
+    var isComputing = false
 
     var id: Int { tile.id }
 }
@@ -106,7 +111,124 @@ final class DashboardDetailStore {
     }
 
     func presentation(for tile: Tile) -> DashboardRenderedTile {
-        DashboardRenderedTile(tile: tile, model: overrides[tile.id] ?? tile.renderModel)
+        if let override = overrides[tile.id] {
+            return DashboardRenderedTile(tile: tile, model: override)
+        }
+        if let computed = computed[tile.id] {
+            return DashboardRenderedTile(
+                tile: tile,
+                model: computed.insight.renderModel,
+                computedAt: computed.at
+            )
+        }
+        return DashboardRenderedTile(
+            tile: tile,
+            model: tile.renderModel,
+            isComputing: computing.contains(tile.id)
+        )
+    }
+
+    // MARK: - Computing blank tiles
+
+    /// Results this screen computed for tiles PostHog had no cached answer for.
+    ///
+    /// A dashboard read with `force_cache` returns `null` for any insight
+    /// nobody has looked at recently, and a grid of empty plots is the most
+    /// common first impression a quiet project gives. Each tile that scrolls
+    /// into view with nothing to draw is computed once — see `computeIfNeeded`.
+    private(set) var computed: [Int: (insight: Insight, at: Date)] = [:]
+    private(set) var computing: Set<Int> = []
+    /// Tiles already computed or tried this session. A tile that failed is not
+    /// retried by scrolling past it again; pull-to-refresh asks again.
+    private var attempted: Set<Int> = []
+    private var computeQueue: [Int] = []
+    private var computeGeneration = 0
+
+    /// At most this many blocking computations at once. PostHog queues the
+    /// rest server-side anyway; holding them here keeps a 20-tile dashboard
+    /// from spending its whole minute of query budget in one scroll.
+    static let computeConcurrency = 2
+
+    /// How old a tile's result may be before pull-to-refresh recomputes it.
+    static let staleAfter: TimeInterval = 3_600
+
+    /// Whether a tile is worth computing: an insight with a kind PostHog can
+    /// compute, no drawable result, and nothing computed for it already.
+    func needsCompute(_ tile: Tile) -> Bool {
+        guard range == .saved,
+              let insight = tile.insight,
+              insight.isDrawableKind,
+              !insight.hasDrawableResult,
+              computed[tile.id] == nil
+        else { return false }
+        return true
+    }
+
+    /// Called as a tile becomes visible. Queues one computation for it if it
+    /// has nothing to draw and has not been tried yet this session.
+    func computeIfNeeded(tileID: Int, client: PostHogClient, projectID: Int) {
+        guard loadedProjectID == projectID,
+              !attempted.contains(tileID),
+              let tile = dashboard?.tiles.first(where: { $0.id == tileID }),
+              needsCompute(tile)
+        else { return }
+        enqueueCompute(tileID, client: client, projectID: projectID)
+    }
+
+    /// Pull-to-refresh: recomputes every visible tile that is blank or older
+    /// than `staleAfter`. Hidden tiles are left alone — they are computed when
+    /// they are scrolled to, so the budget follows the reader's eyes.
+    func recomputeStale(visible: Set<Int>, client: PostHogClient, projectID: Int, now: Date = Date()) {
+        guard loadedProjectID == projectID, range == .saved, let tiles = dashboard?.tiles else { return }
+        for tile in tiles where visible.contains(tile.id) {
+            guard let insight = tile.insight, insight.isDrawableKind else { continue }
+            let computedAt = computed[tile.id]?.at
+            let age = (computedAt ?? tile.lastRefresh).map { now.timeIntervalSince($0) }
+            let isBlank = computedAt == nil && !insight.hasDrawableResult
+            guard isBlank || (age ?? .infinity) > Self.staleAfter else { continue }
+            attempted.remove(tile.id)
+            enqueueCompute(tile.id, client: client, projectID: projectID)
+        }
+    }
+
+    private func enqueueCompute(_ tileID: Int, client: PostHogClient, projectID: Int) {
+        guard !computing.contains(tileID), !computeQueue.contains(tileID) else { return }
+        attempted.insert(tileID)
+        computeQueue.append(tileID)
+        pumpComputeQueue(client: client, projectID: projectID)
+    }
+
+    private func pumpComputeQueue(client: PostHogClient, projectID: Int) {
+        while computing.count < Self.computeConcurrency, !computeQueue.isEmpty {
+            let tileID = computeQueue.removeFirst()
+            guard let insightID = dashboard?.tiles.first(where: { $0.id == tileID })?.insight?.id
+            else { continue }
+            computing.insert(tileID)
+            let generation = computeGeneration
+            Task { @MainActor [weak self] in
+                // Never answered from saved data: a stand-in would be stamped
+                // "computed just now" when it is nothing of the kind.
+                let result: Insight? = try? await PostHogClient.$allowsSavedStandIns.withValue(false) {
+                    try await client.send(
+                        PostHogAPI.computeInsight(projectID: projectID, insightID: insightID)
+                    )
+                }
+                guard let self, generation == self.computeGeneration else { return }
+                self.computing.remove(tileID)
+                if let result, result.hasDrawableResult {
+                    self.computed[tileID] = (result, Date())
+                }
+                self.pumpComputeQueue(client: client, projectID: projectID)
+            }
+        }
+    }
+
+    private func resetComputed() {
+        computeGeneration += 1
+        computed = [:]
+        computing = []
+        attempted = []
+        computeQueue = []
     }
 
     var selectedPresentation: DashboardRenderedTile? {
@@ -171,6 +293,7 @@ final class DashboardDetailStore {
             selectedTileID = nil
             loadFailure = nil
             clearOverrides()
+            resetComputed()
             appliedRange = nil
             appliedCompare = nil
         }
@@ -204,6 +327,14 @@ final class DashboardDetailStore {
             isApplyingRange = false
             dashboard = loaded
             loadFailure = nil
+            // A computed result yields to a newer one the dashboard now carries.
+            computed = computed.filter { tileID, entry in
+                guard let tile = loaded.tiles.first(where: { $0.id == tileID }),
+                      tile.insight?.hasDrawableResult == true,
+                      let refreshed = tile.lastRefresh
+                else { return true }
+                return entry.at > refreshed
+            }
             if let selectedTileID,
                !loaded.tiles.contains(where: { $0.id == selectedTileID }) {
                 self.selectedTileID = nil
@@ -407,6 +538,9 @@ struct DashboardDetailView: View {
     /// silently fall back to a plain sheet — silently being the problem.
     @Namespace private var tileTransition
 
+    /// Tiles currently on screen, so computation follows what the reader sees.
+    @State private var visibleTiles: Set<Int> = []
+
     private var title: String {
         store.dashboard?.title ?? providedTitle ?? "Dashboard"
     }
@@ -451,7 +585,18 @@ struct DashboardDetailView: View {
                     Task { await load(refresh: true) }
                 }
             ])
-            .refreshable { await load(refresh: false) }
+            .refreshable {
+                await load(refresh: false)
+                recomputeStale()
+            }
+            // PostHog answered again after a stretch offline: the grid was
+            // painted from saved data, so reload it and fill what is blank.
+            .onChange(of: model.reconnectEpoch) {
+                Task {
+                    await load(refresh: false)
+                    for tileID in visibleTiles { computeIfNeeded(tileID) }
+                }
+            }
             // Keyed on both, so toggling compare re-runs rather than leaving the
             // grid showing figures that no longer match the control.
             .task(id: RangeSelection(range: store.range, compare: store.compare)) {
@@ -634,6 +779,13 @@ struct DashboardDetailView: View {
                             open: { store.selectedTileID = tile.id }
                         )
                         .accessibilityIdentifier("gethog.dashboard-tile.\(tile.id)")
+                        // Visibility drives computation: a blank tile is
+                        // computed when the reader can see it, never before.
+                        .onAppear {
+                            visibleTiles.insert(tile.id)
+                            computeIfNeeded(tile.id)
+                        }
+                        .onDisappear { visibleTiles.remove(tile.id) }
                         .pointerHighlight()
                         // The source half of the zoom. Registered unconditionally,
                         // including under Reduce Motion and on iPad where the
@@ -761,6 +913,20 @@ struct DashboardDetailView: View {
     private func applyRange() async {
         guard let client = model.client, let projectID = model.projectID else { return }
         await store.applySelectedRangeIfNeeded(client: client, projectID: projectID)
+    }
+
+    private func computeIfNeeded(_ tileID: Int) {
+        guard let client = model.client, let projectID = model.projectID,
+              model.connectivity.isOnline
+        else { return }
+        store.computeIfNeeded(tileID: tileID, client: client, projectID: projectID)
+    }
+
+    private func recomputeStale() {
+        guard let client = model.client, let projectID = model.projectID,
+              model.connectivity.isOnline
+        else { return }
+        store.recomputeStale(visible: visibleTiles, client: client, projectID: projectID)
     }
 
     private func load(refresh: Bool) async {
@@ -935,6 +1101,9 @@ struct TileCard: View {
                     showsBrandStitch: true
                 )
 
+                if presentation.isComputing {
+                    TileComputingPlaceholder()
+                } else {
                 InsightChartView(
                     model: model,
                     compact: true,
@@ -982,8 +1151,17 @@ struct TileCard: View {
                 // too. That is not this — its tiles are not buttons at all, and
                 // the two are unrelated guards that happen to spell the same.
                 .allowsHitTesting(chartAllowsHitTesting)
+                }
 
-                FreshnessLabel(date: tile.lastRefresh, isCached: tile.isCached)
+                if presentation.isComputing {
+                    Text("Computing in PostHog…")
+                        .font(.caption2)
+                        .foregroundStyle(Theme.Ink.secondary)
+                } else if let computedAt = presentation.computedAt {
+                    FreshnessLabel(date: computedAt, isCached: false)
+                } else {
+                    FreshnessLabel(date: tile.lastRefresh, isCached: tile.isCached)
+                }
             }
             // Clears the accent spine, which is drawn inside the card's bounds.
             .padding(.leading, Theme.Space.s)
@@ -1003,14 +1181,17 @@ struct TileCard: View {
     /// doubled one — the defect that helper was measured against on the Errors
     /// list.
     private var spokenLabel: String {
-        [tile.title, InsightSummary.spoken(model), freshness].joinedAsSentences()
+        if presentation.isComputing {
+            return [tile.title, "Computing in PostHog"].joinedAsSentences()
+        }
+        return [tile.title, InsightSummary.spoken(model), freshness].joinedAsSentences()
     }
 
     /// `FreshnessLabel`'s own wording. It lives in `Common` and its label is not
     /// reachable from here, and the two saying different things about the same
     /// timestamp would be worse than saying it twice.
     private var freshness: String {
-        tile.lastRefresh
+        (presentation.computedAt ?? tile.lastRefresh)
             .map { "Data updated \($0.formatted(.relative(presentation: .named)))" }
             ?? "Data not yet loaded"
     }
@@ -1072,6 +1253,39 @@ struct TileCardPresentation {
             showsFreshness = false
             exportsInsight = false
         }
+    }
+}
+
+/// Where a tile's chart will be while PostHog computes it.
+///
+/// The shape of a chart, not a spinner on a blank card: the reader can see the
+/// grid's layout settle immediately and which tiles are still on their way.
+/// The shimmer stops under Reduce Motion; the caption below says the same
+/// thing in words either way.
+private struct TileComputingPlaceholder: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var phase = false
+
+    private static let bars: [CGFloat] = [0.35, 0.55, 0.42, 0.7, 0.6, 0.85, 0.5]
+
+    var body: some View {
+        HStack(alignment: .bottom, spacing: Theme.Space.s) {
+            ForEach(Self.bars.indices, id: \.self) { index in
+                RoundedRectangle(cornerRadius: 3, style: .continuous)
+                    .fill(Theme.hairline)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 140 * Self.bars[index])
+            }
+        }
+        .frame(height: 140, alignment: .bottom)
+        .opacity(reduceMotion ? 0.8 : (phase ? 0.45 : 0.9))
+        .animation(
+            reduceMotion ? nil : .easeInOut(duration: 0.9).repeatForever(autoreverses: true),
+            value: phase
+        )
+        .onAppear { phase = true }
+        .accessibilityElement()
+        .accessibilityLabel("Computing")
     }
 }
 
