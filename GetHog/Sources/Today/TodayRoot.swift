@@ -13,6 +13,9 @@ import SwiftUI
 /// metric.
 struct TodayRoot: View {
     @Environment(AppModel.self) private var model
+    @State private var briefing = TodayBriefingStore()
+    @State private var triage = ErrorTriageController()
+    @State private var opensPinnedDashboard = false
 
     private var snapshot: SharedSnapshot? { model.briefingSnapshot }
 
@@ -22,49 +25,97 @@ struct TodayRoot: View {
             .toolbar { ProjectSwitcher() }
             .projectSubtitle()
             .screenRefreshable { await refresh() }
-            .task(id: model.projectID) { model.reloadBriefingSnapshot() }
+            .task(id: model.projectID) {
+                model.reloadBriefingSnapshot()
+                await loadBriefing()
+            }
             .accessibilityIdentifier(AppTab.today.selectedRootAccessibilityIdentifier)
     }
 
     @ViewBuilder
     private var content: some View {
         PageScaffold(spacing: Theme.Space.xl) {
-            if let snapshot {
-                TodayStamp(snapshot: snapshot)
-                if snapshot.metrics.isEmpty {
-                    noMetrics
-                } else {
-                    TodayMetricsSection(snapshot: snapshot)
-                }
-            } else {
+            TodayStamp(
+                checkedAt: briefing.checkedAt ?? snapshot?.capturedAt,
+                verdict: briefing.verdict,
+                isLoading: briefing.isLoading && briefing.checkedAt == nil
+            )
+            TodayAttentionSection(store: briefing, triage: triage)
+            if let snapshot, !snapshot.metrics.isEmpty {
+                TodayMetricsSection(snapshot: snapshot)
+            } else if snapshot?.metricSource == .pinnedDashboard,
+                      let pinned = model.briefingPinnedDashboard {
+                uncomputedPinned(pinned)
+            } else if !briefing.isLoading {
                 noMetrics
             }
         }
         .background(Theme.pageBackground)
+        .navigationDestination(isPresented: $opensPinnedDashboard) {
+            if let pinned = model.briefingPinnedDashboard {
+                DashboardDetailView(dashboardID: pinned.id, title: pinned.title)
+            }
+        }
+    }
+
+    /// A pinned dashboard whose insights PostHog has not computed lately has
+    /// no numbers for the briefing to lift. Saying "nothing pinned" there
+    /// would be false; opening it computes the tiles on screen.
+    private func uncomputedPinned(_ pinned: SnapshotPinnedDashboard) -> some View {
+        CollectionEmptyState(
+            title: "No recent numbers on \(pinned.title)",
+            systemImage: "clock.arrow.circlepath",
+            message: "PostHog hasn't computed its insights lately. Open it and GetHog computes the ones you can see.",
+            actionTitle: "Open dashboard",
+            action: { opensPinnedDashboard = true }
+        )
     }
 
     private var noMetrics: some View {
-        EmptyStateView(
+        CollectionEmptyState(
             title: "Nothing pinned yet",
             systemImage: "pin",
             message: "Pin a dashboard in PostHog and its headline numbers appear here, with how they moved."
         )
     }
 
+    private func loadBriefing() async {
+        guard let client = model.client, let projectID = model.projectID,
+              model.connectivity.isOnline
+        else { return }
+        await briefing.load(client: client, projectID: projectID)
+    }
+
     private func refresh() async {
-        await model.publishWidgetSnapshot()
+        async let snapshot: Bool = model.publishWidgetSnapshot()
+        async let attention: Void = loadBriefing()
+        _ = await (snapshot, attention)
     }
 }
 
-/// When the briefing's numbers were read.
+/// When the briefing was read, and whether anything needs the reader.
 struct TodayStamp: View {
-    let snapshot: SharedSnapshot
+    let checkedAt: Date?
+    let verdict: TodayVerdict
+    var isLoading = false
 
     var body: some View {
-        Text("Checked \(snapshot.capturedAt, format: .dateTime.hour().minute())")
-            .font(.subheadline)
-            .foregroundStyle(Theme.Ink.secondary)
-            .accessibilityIdentifier("gethog.today.stamp")
+        Group {
+            if isLoading {
+                Label("Checking…", systemImage: "clock")
+            } else if let checkedAt {
+                Text(Self.line(checkedAt: checkedAt, verdict: verdict))
+            }
+        }
+        .font(.subheadline)
+        .foregroundStyle(Theme.Ink.secondary)
+        .accessibilityIdentifier("gethog.today.stamp")
+    }
+
+    static func line(checkedAt: Date, verdict: TodayVerdict) -> String {
+        let time = checkedAt.formatted(date: .omitted, time: .shortened)
+        guard let phrase = verdict.phrase else { return "Checked \(time)" }
+        return "Checked \(time) · \(phrase)"
     }
 }
 

@@ -824,6 +824,7 @@ final class AppModel {
         switch result {
         case .refreshed(_, let pinnedDashboard):
             guard snapshotPublicationIsCurrent(context) else { return false }
+            briefingPinnedDashboard = pinnedDashboard
             if let pinnedDashboard {
                 QuickActions.recordPinnedDashboard(
                     id: pinnedDashboard.id,
@@ -853,6 +854,11 @@ final class AppModel {
     /// host and credential is returned — another project's numbers under this
     /// project's name is the misreading the project stamp exists to prevent.
     private(set) var briefingSnapshot: SharedSnapshot?
+
+    /// The dashboard the briefing's metrics were read from, when this session
+    /// published them. Lets Today offer the dashboard itself when its tiles
+    /// had no computed numbers to lift.
+    private(set) var briefingPinnedDashboard: SnapshotPinnedDashboard?
 
     func reloadBriefingSnapshot() {
         guard let project = selectedProject,
