@@ -906,7 +906,7 @@ struct EventsRoot: View {
                                         }
                                     }
                             }
-                            .listCardBackground(route: "events", id: event.id)
+                            .selectableListCard(isSelected: selectedID.wrappedValue == event.id, route: "events", id: event.id)
                             .listRowSeparator(.hidden)
                         }
                     } header: {

@@ -421,7 +421,7 @@ struct PeopleRoot: View {
                 Section {
                     ForEach(store.persons, id: \.self) { person in
                         NavigationLink(value: person) { PersonRowView(person: person) }
-                            .listCardBackground(route: "people", id: person.id)
+                            .selectableListCard(isSelected: selection.wrappedValue == person, route: "people", id: person.id)
                             .listRowSeparator(.hidden)
                     }
                 } footer: {
@@ -473,11 +473,7 @@ struct PeopleRoot: View {
                 Section {
                     ForEach(filteredCohorts) { cohort in
                         NavigationLink(value: cohort) { CohortRowView(cohort: cohort) }
-                            .listRowBackground(
-                                Theme.cardBackground
-                                    .clipShape(.rect(cornerRadius: Theme.Radius.medium, style: .continuous))
-                                    .padding(.vertical, PlatformPresentationMetrics.listCardVerticalInset)
-                            )
+                            .selectableListCard(isSelected: cohortSelection.wrappedValue == cohort)
                             .listRowSeparator(.hidden)
                     }
                 } footer: {

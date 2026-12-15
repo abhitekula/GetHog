@@ -6,7 +6,7 @@ struct EventDetailView: View {
     let event: EventRow
 
     var body: some View {
-        List {
+        AnswerFirstColumns {
             Section {
                 field("Name", glyph: "bolt.fill", value: event.event)
                 if let ts = event.timestamp {
@@ -25,7 +25,7 @@ struct EventDetailView: View {
             } header: {
                 SectionLabel(text: "Event", systemImage: "bolt", productMark: .event)
             }
-
+        } secondary: {
             if let properties = event.properties, case .object(let dict) = properties {
                 Section {
                     ForEach(dict.keys.sorted(), id: \.self) { key in

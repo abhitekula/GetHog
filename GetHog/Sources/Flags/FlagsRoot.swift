@@ -343,11 +343,7 @@ struct FlagsRoot: View {
                                     }
                                     .accessibilityIdentifier("gethog.flag-row.\(flag.id)")
                             }
-                            .listRowBackground(
-                                Theme.cardBackground
-                                    .clipShape(.rect(cornerRadius: Theme.Radius.medium, style: .continuous))
-                                    .padding(.vertical, PlatformPresentationMetrics.listCardVerticalInset)
-                            )
+                            .selectableListCard(isSelected: selectedID.wrappedValue == flag.id)
                             .listRowSeparator(.hidden)
                         }
                     } header: {

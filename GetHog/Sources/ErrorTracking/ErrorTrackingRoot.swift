@@ -415,11 +415,7 @@ struct ErrorTrackingRoot: View {
                             }
                             .accessibilityRotorEntry(id: issue.id, in: issueRotor)
                             .id(issue.id)
-                            .listRowBackground(
-                                Theme.cardBackground
-                                    .clipShape(.rect(cornerRadius: Theme.Radius.medium, style: .continuous))
-                                    .padding(.vertical, PlatformPresentationMetrics.listCardVerticalInset)
-                            )
+                            .selectableListCard(isSelected: selection.wrappedValue?.id == issue.id)
                             .listRowSeparator(.hidden)
                         }
                     } header: {

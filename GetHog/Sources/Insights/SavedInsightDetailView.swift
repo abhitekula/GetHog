@@ -42,6 +42,10 @@ struct SavedInsightDetailView: View {
     /// dialog, and ⌘E should be grey there rather than inert.
     @Environment(CSVExportCoordinator.self) private var exporter: CSVExportCoordinator?
     @State private var store = SavedInsightStore()
+    /// Dashboard names for the "On dashboards" rows, read from the project's
+    /// dashboard list through the response cache. Absent names fall back to
+    /// the id, so a failed lookup costs the reader nothing they had before.
+    @State private var dashboardNames: [Int: String] = [:]
 
     /// The narrowing currently applied, and the sheet that edits it.
     ///
@@ -473,15 +477,33 @@ struct SavedInsightDetailView: View {
                     // Worth keeping it that way: an id put through any number
                     // formatter is an id that no longer matches the URL it came
                     // from and cannot be pasted anywhere.
-                    DataRow(glyph: "square.grid.2x2", title: "Dashboard #\(id)")
+                    DataRow(glyph: "square.grid.2x2", title: dashboardNames[id] ?? "Dashboard #\(id)")
                 }
                 .buttonStyle(.plain)
             }
-            Text(dashboardIDExplanation(count: insight.dashboards.count))
-                .font(Theme.Typography.caption)
-                .foregroundStyle(Theme.Ink.tertiary)
-                .fixedSize(horizontal: false, vertical: true)
+            if insight.dashboards.contains(where: { dashboardNames[$0] == nil }) {
+                Text(dashboardIDExplanation(count: insight.dashboards.count))
+                    .font(Theme.Typography.caption)
+                    .foregroundStyle(Theme.Ink.tertiary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
+        .task(id: insight.dashboards) { await loadDashboardNames(for: insight.dashboards) }
+    }
+
+    /// One list read, usually answered from the cache the Dashboards tab
+    /// warmed, instead of one request per row.
+    private func loadDashboardNames(for ids: [Int]) async {
+        guard !ids.isEmpty, let client = model.client, let projectID = model.projectID else { return }
+        guard let page: Page<DashboardSummary> = try? await client.sendCached(
+            PostHogAPI.dashboards(projectID: projectID),
+            ttl: ResponseCache.TTL.lists
+        ) else { return }
+        var names: [Int: String] = [:]
+        for dashboard in page.results where ids.contains(dashboard.id) && !dashboard.title.isEmpty {
+            names[dashboard.id] = dashboard.title
+        }
+        dashboardNames = names
     }
 
     /// Said once under the rows rather than on each of them, for the same reason

@@ -1123,6 +1123,20 @@ struct TimeSeriesChart: View {
             .interpolationMethod(.monotone)
             .foregroundStyle(by: .value("Series", s.label))
 
+            // A sparse series is drawn as points as well as a line. A single
+            // reading draws no line at all, and three readings in a month draw
+            // a line that implies values nobody measured between them; the
+            // points are what the reader can actually trust.
+            if Self.isSparse(s) {
+                PointMark(
+                    x: .value("Date", point.date),
+                    y: .value("Value", point.value)
+                )
+                .symbolSize(36)
+                .foregroundStyle(by: .value("Series", s.label))
+                .accessibilityHidden(true)
+            }
+
             // A single series gets a gradient beneath it. A bare stroke on a
             // white card is what made these read as wireframes, and with one
             // series there is no ambiguity about whose area it is. Two or more
@@ -1156,6 +1170,11 @@ struct TimeSeriesChart: View {
             .position(by: style == .bar ? .value("Series", s.label) : .value("Series", ""))
             .cornerRadius(3)
         }
+    }
+
+    /// Few enough readings that a line alone would hide or invent data.
+    static func isSparse(_ series: Series) -> Bool {
+        series.points.count <= 3 || series.points.count { $0.value != 0 } <= 3
     }
 
     /// Fades to nothing at the baseline so the fill reads as depth under the

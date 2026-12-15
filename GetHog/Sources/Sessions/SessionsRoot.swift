@@ -929,7 +929,7 @@ struct SessionsRoot: View {
             trailing: Theme.Space.s
         ))
         #endif
-        .listCardBackground(route: "sessions", id: recording.id)
+        .selectableListCard(isSelected: selectedID.wrappedValue == recording.id, route: "sessions", id: recording.id)
         .listRowSeparator(.hidden)
     }
 

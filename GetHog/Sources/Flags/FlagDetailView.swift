@@ -65,7 +65,7 @@ struct FlagDetailView: View {
     private var webURL: URL? { model.webURL(path: "feature_flags/\(flag.id)") }
 
     var body: some View {
-        List {
+        AnswerFirstColumns {
             identitySection
             reachRow
             toggleSection
@@ -74,6 +74,7 @@ struct FlagDetailView: View {
             quickToggleSection
                 .disabled(quickToggleScope == nil)
             #endif
+        } secondary: {
             releaseConditionsSection
             rolloutSection
                 .disabled(!isCurrentProject)

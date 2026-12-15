@@ -550,11 +550,7 @@ struct InsightsRoot: View {
                 }
             }
         }
-        .listRowBackground(
-            Theme.cardBackground
-                .clipShape(.rect(cornerRadius: Theme.Radius.medium, style: .continuous))
-                .padding(.vertical, PlatformPresentationMetrics.listCardVerticalInset)
-        )
+        .selectableListCard(isSelected: selectedID.wrappedValue == insight.id)
         .listRowSeparator(.hidden)
         .accessibilityIdentifier("gethog.insight-card.\(insight.id)")
         // The page after this one is fetched when its last row appears rather

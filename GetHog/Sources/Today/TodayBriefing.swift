@@ -222,7 +222,7 @@ private struct TodayAttentionRow: View {
         }
         .padding(.horizontal, Theme.Space.m)
         .padding(.vertical, Theme.Space.s)
-        .frame(minHeight: 44)
+        .frame(minHeight: PlatformPresentationMetrics.minimumInteractiveLength)
         .contentShape(.rect)
         .accessibilityElement(children: .combine)
     }

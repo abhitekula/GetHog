@@ -65,6 +65,22 @@ private struct ListCardBackground: View {
     }
 }
 
+private struct SelectableListCardBackground: View {
+    let isSelected: Bool
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: Theme.Radius.medium, style: .continuous)
+        ZStack {
+            shape.fill(Theme.cardBackground)
+            if isSelected {
+                shape.fill(Theme.accent.opacity(0.14))
+                shape.strokeBorder(Theme.accent, lineWidth: 1.5)
+            }
+        }
+        .padding(.vertical, PlatformPresentationMetrics.listCardVerticalInset)
+    }
+}
+
 /// A hardware-keyboard shortcut with no on-screen control of its own.
 struct KeyboardAction: Identifiable {
     let id = UUID()
@@ -133,6 +149,31 @@ extension View {
     /// exposes the actual colored frame for rendered geometry tests.
     func listCardBackground(route: String, id: String) -> some View {
         listRowBackground(ListCardBackground(route: route, id: id))
+    }
+
+    /// The card row background for a list with selection, which draws the
+    /// selection itself.
+    ///
+    /// A custom `listRowBackground` replaces the system's selection fill, but
+    /// the system still switches the row's foreground to the high-prominence
+    /// style it uses over that fill — so on iPad the selected row's title was
+    /// set in white on a cream card and vanished. The card now carries the
+    /// selection (an accent wash and edge), and the row keeps its ordinary
+    /// prominence so its text stays legible.
+    @ViewBuilder
+    func selectableListCard(isSelected: Bool, route: String? = nil, id: String? = nil) -> some View {
+        #if os(macOS)
+        // The Mac source list draws its own selection over the card and its
+        // rendered-geometry tests read the DEBUG marker below.
+        if let route, let id {
+            listCardBackground(route: route, id: id)
+        } else {
+            listRowBackground(SelectableListCardBackground(isSelected: false))
+        }
+        #else
+        listRowBackground(SelectableListCardBackground(isSelected: isSelected))
+            .environment(\.backgroundProminence, .standard)
+        #endif
     }
 
     /// Attaches keyboard shortcuts that aren't already carried by a visible button.

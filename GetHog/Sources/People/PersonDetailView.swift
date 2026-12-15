@@ -120,7 +120,7 @@ struct PersonDetailView: View {
     private var queriedDistinctID: String? { person.distinctIDs.first }
 
     var body: some View {
-        List {
+        AnswerFirstColumns {
             Section { header }
 
             countsRow
@@ -152,6 +152,7 @@ struct PersonDetailView: View {
             }
 
             recentEventsSection
+        } secondary: {
             propertiesSection
         }
         .pageSurface()
