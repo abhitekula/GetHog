@@ -51,6 +51,7 @@ let sourceSymbolManifest: [String] = [
     "checkmark.seal",
     "checkmark.shield",
     "chevron.backward",
+    "chevron.down",
     "chevron.left",
     "chevron.left.forwardslash.chevron.right",
     "chevron.right",

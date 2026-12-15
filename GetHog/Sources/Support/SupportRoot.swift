@@ -92,7 +92,7 @@ final class SupportTicketsStore {
     var pageDescription: String {
         tickets.count == 1
             ? "single ticket that came back"
-            : "most recently active \(tickets.count) tickets"
+            : "most recently active \(tickets.count.counted("ticket"))"
     }
 }
 
@@ -444,10 +444,8 @@ struct SupportReplyNote: View {
                 )
 
                 Text(
-                    "Sending a reply needs a `ticket:write` key, and it puts a message in "
-                        + "front of a customer. A reply typed here that failed on a missing "
-                        + "scope would have nowhere to tell you it never arrived, so this app "
-                        + "doesn't offer one."
+                    "Replying needs a key with ticket write access and reaches a customer "
+                        + "directly, so GetHog leaves replies to PostHog."
                 )
                 .font(Theme.Typography.body)
                 .foregroundStyle(Theme.Ink.secondary)
@@ -911,7 +909,7 @@ struct SupportTicketDetailView: View {
                         + "\(total - store.messages.count) earlier messages aren't loaded."
                 )
             } else if let total = store.totalMessageCount, total > store.messages.count {
-                Text("Showing \(store.messages.count) of \(total) messages.")
+                Text("Showing \(store.messages.count) of \(total.counted("message")).")
             }
             if store.messages.contains(where: \.isPrivate) {
                 Text("Messages marked Internal note were never sent to the customer.")

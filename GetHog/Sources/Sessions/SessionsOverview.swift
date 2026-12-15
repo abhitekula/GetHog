@@ -77,7 +77,7 @@ struct SessionsOverview: View {
             Text(model.selectedProject?.name ?? "PostHog")
                 .font(.largeTitle.weight(.semibold))
 
-            Text("Across the \(facts.recordingCount) recordings loaded, not the whole project.")
+            Text("Across the \(facts.recordingCount.counted("recording")) loaded, not the whole project.")
                 .font(Theme.Typography.caption)
                 .foregroundStyle(Theme.Ink.secondary)
         }
@@ -147,7 +147,7 @@ struct SessionsOverview: View {
                                 brandGlyph: .session,
                                 title: entry.path,
                                 footnote: entry.count == 1
-                                    ? "1 recording" : "\(entry.count) recordings",
+                                    ? "1 recording" : "\(entry.count.counted("recording"))",
                                 accessory: .metric("\(entry.count)")
                             )
                         }
@@ -195,7 +195,7 @@ struct SessionsOverview: View {
     }
 
     private func footnote(_ recording: SessionRecording) -> String {
-        var parts = [recording.durationText, "\(recording.clickCount) clicks"]
+        var parts = [recording.durationText, "\(recording.clickCount.counted("click"))"]
         if !recording.isReplayable { parts.append("Mobile, not playable") }
         if let start = recording.startTime {
             parts.append(start.formatted(.relative(presentation: .numeric, unitsStyle: .narrow)))

@@ -232,6 +232,7 @@ struct PeopleRoot: View {
                 sidebar
             } detail: {
                 detailPane
+                    .environment(\.suppressesFullStates, false)
             }
             #else
             NavigationSplitView {
@@ -248,6 +249,7 @@ struct PeopleRoot: View {
                     .toolbar(removing: .sidebarToggle)
             } detail: {
                 detailPane
+                    .environment(\.suppressesFullStates, false)
             }
             #endif
         }

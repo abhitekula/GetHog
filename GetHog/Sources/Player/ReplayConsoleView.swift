@@ -109,7 +109,7 @@ struct ReplayConsoleCard: View {
                     .minimumHitTarget()
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("\(option.rawValue), \(count) entries")
+                .accessibilityLabel("\(option.rawValue), \(count.counted("entry"))")
                 .accessibilityAddTraits(filter == option ? [.isSelected] : [])
             }
         }

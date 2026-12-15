@@ -768,7 +768,7 @@ struct TraceRowView: View {
 
     private var spokenSummary: String {
         var parts = [trace.name, trace.serviceName, trace.formattedDuration]
-        parts.append("\(trace.spans.count) spans")
+        parts.append("\(trace.spans.count.counted("span"))")
         if trace.hasError { parts.append("\(trace.errorCount) with an error") }
         if let started = trace.startedAt {
             parts.append(started.formatted(.relative(presentation: .named)))

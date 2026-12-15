@@ -453,7 +453,7 @@ struct AutomationFailureBanner: View {
     private var headline: String {
         sections.count == 1
             ? "1 resource didn't load"
-            : "\(sections.count) resources didn't load"
+            : "\(sections.count.counted("resource")) didn't load"
     }
 }
 

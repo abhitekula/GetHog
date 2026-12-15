@@ -494,7 +494,7 @@ struct SurveyTextAnswersList: View {
                 Section {
                     OnDeviceSummaryCard(
                         heading: "What people wrote",
-                        actionTitle: "Summarise these answers",
+                        actionTitle: "Summarize these answers",
                         brief: AnswerSummaryBrief.make(question: title, answers: answers)
                     )
                     .listRowBackground(Color.clear)

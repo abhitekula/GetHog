@@ -191,7 +191,7 @@ struct SurveyRowView: View {
     }
 
     private var questionCount: String {
-        survey.questions.count == 1 ? "1 question" : "\(survey.questions.count) questions"
+        survey.questions.count == 1 ? "1 question" : "\(survey.questions.count.counted("question"))"
     }
 }
 

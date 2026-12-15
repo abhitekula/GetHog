@@ -187,6 +187,7 @@ struct FlagsRoot: View {
                 listChrome
             } detail: {
                 detailPane
+                    .environment(\.suppressesFullStates, false)
             }
             #else
             NavigationSplitView {
@@ -195,6 +196,7 @@ struct FlagsRoot: View {
                     .toolbar(removing: .sidebarToggle)
             } detail: {
                 detailPane
+                    .environment(\.suppressesFullStates, false)
             }
             #endif
         }
@@ -443,7 +445,7 @@ struct FlagRowView: View {
             parts.append("\(FlagFormat.percent(rollout)) rollout")
         }
         if flag.isMultivariate {
-            parts.append("\(flag.variants.count) variants")
+            parts.append("\(flag.variants.count.counted("variant"))")
         }
         return parts
     }

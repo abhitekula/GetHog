@@ -120,7 +120,7 @@ struct PropertyRow: View {
                     PropertyRow(key: child, value: dict[child] ?? .null)
                 }
             } label: {
-                keyLabel(detail: "\(dict.count) fields")
+                keyLabel(detail: "\(dict.count.counted("field"))")
             }
 
         case .array(let items) where !items.isEmpty:
@@ -129,7 +129,7 @@ struct PropertyRow: View {
                     PropertyRow(key: "[\(index)]", value: item)
                 }
             } label: {
-                keyLabel(detail: "\(items.count) items")
+                keyLabel(detail: "\(items.count.counted("item"))")
             }
 
         default:

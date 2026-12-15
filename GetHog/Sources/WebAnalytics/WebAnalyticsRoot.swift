@@ -1287,8 +1287,8 @@ struct WebStatsRowView: View {
         DataRow(
             glyph: glyph,
             title: label,
-            subtitle: "\(row.views.compactFormatted) views",
-            accessory: .metric("\(row.visitors.compactFormatted) visitors")
+            subtitle: "\(row.views.counted("view"))",
+            accessory: .metric("\(row.visitors.counted("visitor"))")
         )
         // Middle truncation for the whole row: page paths and referrer domains
         // share long prefixes, so the tail is what tells two of them apart.

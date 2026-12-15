@@ -334,7 +334,7 @@ struct SessionTimelineView: View {
             Text("\(visible.count) of \(entries.count)")
                 .font(.caption.monospacedDigit())
                 .foregroundStyle(Theme.Ink.secondary)
-                .accessibilityLabel("Showing \(visible.count) of \(entries.count) events")
+                .accessibilityLabel("Showing \(visible.count) of \(entries.count.counted("event"))")
         }
     }
 
@@ -367,7 +367,7 @@ struct SessionTimelineView: View {
                         .minimumHitTarget()
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("\(option.rawValue), \(count) events")
+                    .accessibilityLabel("\(option.rawValue), \(count.counted("event"))")
                     .accessibilityAddTraits(filter == option ? [.isSelected] : [])
                 }
             }
@@ -419,7 +419,7 @@ struct SessionTimelineView: View {
     @ViewBuilder
     private var showAllFooter: some View {
         if items.count > Self.collapsedLimit {
-            Button(showingAll ? "Show fewer" : "Show all \(items.count) rows") {
+            Button(showingAll ? "Show fewer" : "Show all \(items.count.counted("row"))") {
                 showingAll.toggle()
             }
             .font(.footnote.weight(.medium))

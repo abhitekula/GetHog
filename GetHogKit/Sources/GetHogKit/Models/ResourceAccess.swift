@@ -170,7 +170,7 @@ public extension ResourceAccessState {
             detail ?? "\(copy.subject) requires a paid PostHog plan."
         case .featureFlagged(let flag):
             flag.isEmpty
-                ? "PostHog has to enable this product for your organisation before it can be read."
+                ? "PostHog has to enable this product for your organization before it can be read."
                 : """
                   \(copy.subject) is behind the `\(flag)` feature flag. PostHog has to enable it \
                   for your organisation — neither a new key nor an admin can.

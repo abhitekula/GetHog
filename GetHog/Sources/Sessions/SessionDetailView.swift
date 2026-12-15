@@ -543,12 +543,10 @@ private struct ReplayDiagnosticsPane: View {
                         onSeek: onSeek
                     )
                 } else {
-                    ContentUnavailableView(
-                        "No replay diagnostics",
-                        systemImage: "waveform.and.magnifyingglass",
-                        description: Text("Console and network activity appear once a replay loads.")
+                    SectionEmptyState(
+                        text: "Console and network activity appear once a replay loads.",
+                        systemImage: "waveform.and.magnifyingglass"
                     )
-                    .padding(.top, Theme.Space.xl)
                 }
             }
             .padding(Theme.Space.l)
@@ -686,7 +684,7 @@ struct SessionHeaderCard: View {
             // is deliberately untinted — so the alarm the red counter used to
             // raise is carried here as a word instead.
             StatusPill(
-                text: "\(recording.consoleErrorCount) errors",
+                text: "\(recording.consoleErrorCount.counted("error"))",
                 tint: Theme.Status.critical
             )
         }

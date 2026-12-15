@@ -142,6 +142,7 @@ struct InsightsRoot: View {
                 // has somewhere to push.
                 NavigationStack {
                     detailPane
+                        .environment(\.suppressesFullStates, false)
                 }
             }
             #else
@@ -164,6 +165,7 @@ struct InsightsRoot: View {
                 // bare split-view column is not a navigation container.
                 NavigationStack {
                     detailPane
+                        .environment(\.suppressesFullStates, false)
                 }
             }
             #endif
@@ -743,7 +745,7 @@ private struct InsightsOverview: View {
         VStack(alignment: .leading, spacing: Theme.Space.m) {
             SectionLabel(text: "Kinds represented", systemImage: "chart.bar.xaxis")
 
-            Text("Among the \(facts.loadedCount) insights loaded. Open the newest of each kind.")
+            Text("Among the \(facts.loadedCount.counted("insight")) loaded. Open the newest of each kind.")
                 .font(Theme.Typography.caption)
                 .foregroundStyle(Theme.Ink.secondary)
 
@@ -754,7 +756,7 @@ private struct InsightsOverview: View {
                         identifier: "gethog.insights-overview.kind.\(group.id)",
                         title: group.title,
                         subtitle: group.count == 1
-                            ? "1 insight loaded" : "\(group.count) insights loaded",
+                            ? "1 insight loaded" : "\(group.count.counted("insight")) loaded",
                         footnote: newestFootnote(group.newest),
                         accessory: .metric("\(group.count)")
                     )

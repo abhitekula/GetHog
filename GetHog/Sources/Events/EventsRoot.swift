@@ -664,6 +664,7 @@ struct EventsRoot: View {
                 listChrome
             } detail: {
                 detailPane
+                    .environment(\.suppressesFullStates, false)
             }
             #else
             NavigationSplitView {
@@ -679,6 +680,7 @@ struct EventsRoot: View {
                     .toolbar(removing: .sidebarToggle)
             } detail: {
                 detailPane
+                    .environment(\.suppressesFullStates, false)
             }
             #endif
         }

@@ -570,7 +570,7 @@ struct WarehouseTableRowView: View {
     private var shapeLine: String {
         var parts: [String] = []
         if let format = table.format { parts.append(format) }
-        parts.append("\(table.columns.count) columns")
+        parts.append("\(table.columns.count.counted("column"))")
         // Absent from the list payload; "0 rows" would be a claim about an empty
         // table that the API never made.
         if let rows = table.rowCount { parts.append("\(Double(rows).compactFormatted) rows") }
@@ -588,7 +588,7 @@ struct WarehouseTableRowView: View {
         // stale and one that cannot.
         var parts = [table.isManaged ? "\(table.name), imported table" : "\(table.name), query-built table"]
         if let format = table.format { parts.append("format \(format)") }
-        parts.append("\(table.columns.count) columns")
+        parts.append("\(table.columns.count.counted("column"))")
         // Row count is genuinely absent from this endpoint; saying "0 rows"
         // would be a claim the API never made.
         parts.append(table.rowCount.map { "\($0.formatted()) rows" } ?? "row count unknown")
@@ -661,7 +661,7 @@ struct WarehouseTableDetailView: View {
                     }
                 }
             } header: {
-                SectionLabel(text: "\(table.columns.count) columns", systemImage: "list.bullet")
+                SectionLabel(text: "\(table.columns.count.counted("column"))", systemImage: "list.bullet")
             }
         }
         .pageSurface()

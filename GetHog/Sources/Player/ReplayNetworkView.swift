@@ -157,7 +157,7 @@ struct ReplayNetworkCard: View {
                     .minimumHitTarget()
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("\(option.rawValue), \(count) requests")
+                .accessibilityLabel("\(option.rawValue), \(count.counted("request"))")
                 .accessibilityAddTraits(filter == option ? [.isSelected] : [])
             }
         }

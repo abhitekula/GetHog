@@ -140,7 +140,20 @@ struct LockedCapabilityView: View {
     let scope: String?
     var onRecheck: (() -> Void)?
 
+    @Environment(\.suppressesFullStates) private var suppressesFullStates
+
+    @ViewBuilder
     var body: some View {
+        if suppressesFullStates {
+            Color.clear
+                .appGround()
+                .accessibilityHidden(true)
+        } else {
+            presented
+        }
+    }
+
+    private var presented: some View {
         ContentUnavailableView {
             Label("\(capability.title) is locked", systemImage: "lock")
         } description: {
@@ -324,7 +337,8 @@ struct CollectionEmptyState: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
 
-                Text(message)
+                let copy = StateCopy(message)
+                Text(copy.lead)
                     .font(.subheadline)
                     .foregroundStyle(Theme.Ink.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -332,6 +346,11 @@ struct CollectionEmptyState: View {
                 if let actionTitle, let action {
                     Button(actionTitle, action: action)
                         .buttonStyle(.bordered)
+                }
+
+                if let why = copy.why {
+                    WhyDisclosure(text: why, alignment: .leading)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
         }

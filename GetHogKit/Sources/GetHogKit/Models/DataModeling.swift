@@ -59,7 +59,7 @@ public enum SavedQueryStatus: String, Sendable, Hashable, CaseIterable {
 
     public var title: String {
         switch self {
-        case .cancelled: "Cancelled"
+        case .cancelled: "Canceled"
         case .modified: "Modified"
         case .completed: "Completed"
         case .failed: "Failed"
@@ -133,7 +133,7 @@ public enum MaterializationState: Sendable, Hashable, CaseIterable {
         case .unscheduled: "No schedule"
         case .failed: "Materialisation failed"
         case .editedSinceRun: "Edited since last run"
-        case .cancelled: "Run cancelled"
+        case .cancelled: "Run canceled"
         }
     }
 
@@ -148,7 +148,7 @@ public enum MaterializationState: Sendable, Hashable, CaseIterable {
         case .notMaterialized:
             "Not materialised. The SQL runs fresh on every query."
         case .running:
-            "A materialisation is running now."
+            "A materialization is running now."
         case .upToDate:
             "The stored table is current as of the last run."
         case .neverRun:
@@ -156,11 +156,11 @@ public enum MaterializationState: Sendable, Hashable, CaseIterable {
         case .unscheduled:
             "Materialised once, with no refresh scheduled. The stored table will not change until someone runs it again."
         case .failed:
-            "The last materialisation failed. Queries against this view are still answering — from the previous run's rows."
+            "The last materialization failed. Queries against this view are still answering — from the previous run's rows."
         case .editedSinceRun:
-            "The SQL was changed after the last materialisation. The stored table was built from the older definition."
+            "The SQL was changed after the last materialization. The stored table was built from the older definition."
         case .cancelled:
-            "The last materialisation was cancelled. The stored table holds the run before it."
+            "The last materialization was canceled. The stored table holds the run before it."
         }
     }
 

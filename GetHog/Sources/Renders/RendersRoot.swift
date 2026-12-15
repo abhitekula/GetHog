@@ -541,7 +541,7 @@ struct RendersRoot: View {
             // Unreachable with `.all` selected: an empty search on every state
             // can only be empty when the project is, which the screen above
             // already answered.
-            return "This project has \(store.exports.count) renders, none of them \(store.filter.title.lowercased())."
+            return "This project has \(store.exports.count.counted("render")), none of them \(store.filter.title.lowercased())."
         }
         return store.filter == .all
             ? "Nothing here is called “\(store.search)”."

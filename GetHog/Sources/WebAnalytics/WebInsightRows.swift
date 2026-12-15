@@ -133,11 +133,11 @@ struct WebExternalClickRowView: View {
             glyph: "arrow.up.forward.square",
             title: row.host ?? "Unknown destination",
             subtitle: row.url,
-            footnote: "\(row.visitors.compactFormatted) visitors",
+            footnote: "\(row.visitors.counted("visitor"))",
             // A URL is an identifier, and character alignment is what makes two
             // near-identical destinations comparable down the column.
             isSubtitleMonospaced: true,
-            accessory: .metric("\(row.clicks.compactFormatted) clicks")
+            accessory: .metric("\(row.clicks.counted("click"))")
         )
         // Truncated in the middle, not the end: what distinguishes two tracked
         // outbound URLs is usually in the query string, which sits at the very

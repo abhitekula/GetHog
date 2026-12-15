@@ -238,7 +238,7 @@ struct SchemaBrowserSheet: View {
 
             if store.mayBeTruncated {
                 Section {
-                    Text("This project has at least \(store.tables.count) tables and the list may be incomplete. Use the search field, or query `system.information_schema.tables` directly.")
+                    Text("This project has at least \(store.tables.count.counted("table")) and the list may be incomplete. Use the search field, or query `system.information_schema.tables` directly.")
                         .font(.footnote)
                         .foregroundStyle(Theme.Ink.secondary)
                         .listRowBackground(Color.clear)
@@ -386,7 +386,7 @@ struct SchemaTableDetail: View {
             EmptyStateView(
                 title: "No columns",
                 systemImage: "tablecells",
-                message: "`system.information_schema.columns` returned nothing for \(table.name)."
+                message: "PostHog's schema lists no columns for \(table.name)."
             )
         } else {
             list

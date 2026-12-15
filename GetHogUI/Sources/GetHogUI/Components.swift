@@ -135,3 +135,20 @@ extension Double {
         "\(compactFormatted) \(self == 1 ? noun : noun + "s")"
     }
 }
+
+extension BinaryInteger {
+    /// "1 click", "3 clicks", "1 property", "2 properties" — an exact count
+    /// with its noun agreed in number. The exact twin of `Double.counted`,
+    /// for the counts a row states precisely rather than compactly.
+    public func counted(_ singular: String, plural: String? = nil) -> String {
+        let noun = self == 1 ? singular : plural ?? Self.regularPlural(of: singular)
+        return "\(self) \(noun)"
+    }
+
+    private static func regularPlural(of noun: String) -> String {
+        if noun.hasSuffix("y"), let last = noun.dropLast().last, !"aeiou".contains(last) {
+            return noun.dropLast() + "ies"
+        }
+        return noun + "s"
+    }
+}

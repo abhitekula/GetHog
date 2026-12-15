@@ -152,7 +152,7 @@ struct FlagsOverview: View {
                         flagRow(
                             flag,
                             metric: "\(flag.variants.count)",
-                            spokenMetric: "\(flag.variants.count) variants"
+                            spokenMetric: "\(flag.variants.count.counted("variant"))"
                         )
                     }
                 }

@@ -685,12 +685,12 @@ struct HeatmapPageCanvas: View {
 
     private var spokenSummary: String {
         let clicks = placeable.reduce(0) { $0 + $1.count }
-        var parts = ["\(clicks) clicks across \(placeable.count) positions"]
+        var parts = ["\(clicks.counted("click")) across \(placeable.count.counted("position"))"]
         if let hottest = placeable.max(by: { $0.count < $1.count }) {
             let depth = Int(Double(hottest.pointerY))
             let across = (hottest.pointerRelativeX * 100).rounded()
             parts.append(
-                "hottest position \(hottest.count) clicks, \(depth) pixels down and \(Int(across)) percent across"
+                "hottest position \(hottest.count.counted("click")), \(depth) pixels down and \(Int(across)) percent across"
             )
         }
         // A canvas cannot be explored point by point, so the listener is sent to

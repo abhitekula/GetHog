@@ -704,6 +704,18 @@ struct StatStrip<Content: View>: View {
 /// a cool grey, beside a cream sidebar. Two grounds of the same colour cost
 /// nothing; a state view that only looks right in one of its two homes costs the
 /// larger half of an iPad.
+extension EnvironmentValues {
+    /// True in the list column of a list-and-detail split, whose detail column
+    /// already states the same empty, failed or locked outcome in full.
+    ///
+    /// The split screens mirror their list's state in the detail pane on
+    /// purpose — a blank detail beside an empty list reads as broken. But the
+    /// list column drew the same state again, so an iPad showed "No feature
+    /// flags" twice side by side. The column now keeps its ground and leaves
+    /// the saying to the detail pane.
+    @Entry var suppressesFullStates = false
+}
+
 struct EmptyStateView: View {
     let title: String
     let systemImage: String
@@ -714,9 +726,21 @@ struct EmptyStateView: View {
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.suppressesFullStates) private var suppressesFullStates
 
     @ViewBuilder
     var body: some View {
+        if suppressesFullStates {
+            Color.clear
+                .appGround()
+                .accessibilityHidden(true)
+        } else {
+            presented
+        }
+    }
+
+    @ViewBuilder
+    private var presented: some View {
         #if os(iOS)
         if horizontalSizeClass == .regular && !dynamicTypeSize.isAccessibilitySize {
             readableWideContent
@@ -767,9 +791,15 @@ struct EmptyStateView: View {
             }
         } description: {
             if let message {
-                Text(message)
-                    .lineLimit(nil)
-                    .fixedSize(horizontal: false, vertical: true)
+                let copy = StateCopy(message)
+                VStack(spacing: Theme.Space.s) {
+                    Text(copy.lead)
+                        .lineLimit(nil)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if let why = copy.why {
+                        WhyDisclosure(text: why)
+                    }
+                }
             }
         } actions: {
             if let actionTitle, let action {
@@ -823,12 +853,16 @@ struct EmptyStateView: View {
                     .accessibilityAddTraits(.isHeader)
 
                 if let message {
-                    Text(message)
+                    let copy = StateCopy(message)
+                    Text(copy.lead)
                         .font(.body)
                         .foregroundStyle(Theme.Ink.secondary)
                         .multilineTextAlignment(.center)
                         .lineLimit(nil)
                         .fixedSize(horizontal: false, vertical: true)
+                    if let why = copy.why {
+                        WhyDisclosure(text: why)
+                    }
                 }
             }
 
@@ -843,6 +877,99 @@ struct EmptyStateView: View {
         .frame(maxWidth: Theme.Measure.prose)
     }
     #endif
+}
+
+/// A state's message, split into what the reader needs now and why.
+///
+/// Empty and failure states in this app explain themselves carefully, and
+/// that care used to arrive as a paragraph under every blank list — five
+/// lines of reasoning before the one action. The first sentence states the
+/// outcome; anything after it is the explanation, one tap away under "Why?".
+/// Short messages are left whole: a disclosure hiding half a line costs more
+/// than it saves.
+struct StateCopy: Equatable {
+    let lead: String
+    let why: String?
+
+    /// Messages at or under this length are shown whole.
+    static let wholeLimit = 110
+
+    init(_ message: String) {
+        let trimmed = message.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmed.count > Self.wholeLimit,
+              let boundary = Self.firstSentenceEnd(in: trimmed)
+        else {
+            lead = trimmed
+            why = nil
+            return
+        }
+        let head = String(trimmed[..<boundary]).trimmingCharacters(in: .whitespaces)
+        let tail = String(trimmed[boundary...]).trimmingCharacters(in: .whitespaces)
+        guard head.count >= 16, !tail.isEmpty else {
+            lead = trimmed
+            why = nil
+            return
+        }
+        lead = head
+        why = tail
+    }
+
+    /// The index just past the first ". ", "? " or "! " that is followed by a
+    /// capital or an opening quote — so "e.g. this" and "v1.2" do not split.
+    private static func firstSentenceEnd(in text: String) -> String.Index? {
+        var index = text.startIndex
+        while index < text.endIndex {
+            let character = text[index]
+            let next = text.index(after: index)
+            if ".?!".contains(character), next < text.endIndex, text[next] == " " {
+                let start = text.index(after: next)
+                if start < text.endIndex,
+                   let first = text[start].unicodeScalars.first,
+                   CharacterSet.uppercaseLetters.contains(first) || "“\"(".contains(text[start]) {
+                    return next
+                }
+            }
+            index = next
+        }
+        return nil
+    }
+}
+
+/// "Why?" — the explanation behind a state, collapsed until asked for.
+struct WhyDisclosure: View {
+    let text: String
+    var alignment: HorizontalAlignment = .center
+    @State private var isExpanded = false
+
+    var body: some View {
+        VStack(alignment: alignment, spacing: Theme.Space.s) {
+            Button {
+                withAnimation(.snappy) { isExpanded.toggle() }
+            } label: {
+                HStack(spacing: Theme.Space.xs) {
+                    Text("Why?")
+                    Image(systemName: "chevron.down")
+                        .font(.caption.weight(.semibold))
+                        .rotationEffect(.degrees(isExpanded ? 180 : 0))
+                        .accessibilityHidden(true)
+                }
+                .font(.subheadline.weight(.medium))
+                .minimumHitTarget()
+            }
+            .buttonStyle(.borderless)
+            .accessibilityValue(isExpanded ? "Expanded" : "Collapsed")
+            .accessibilityHint(isExpanded ? "Hides the explanation" : "Shows the explanation")
+
+            if isExpanded {
+                Text(text)
+                    .font(.subheadline)
+                    .foregroundStyle(Theme.Ink.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .textSelection(.enabled)
+                    .transition(.opacity)
+            }
+        }
+    }
 }
 
 // MARK: - Filter bar

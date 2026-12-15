@@ -961,7 +961,7 @@ struct HeatmapsRoot: View {
         guard let first = widths.first, let last = widths.last else { return "Rendered" }
         return widths.count == 1
             ? "Rendered at \(first) px"
-            : "Rendered at \(widths.count) widths, \(first)–\(last) px"
+            : "Rendered at \(widths.count.counted("width")), \(first)–\(last) px"
     }
 
     /// A failed request, said on the section it cost rather than over the page.
@@ -1068,7 +1068,7 @@ struct HeatmapDepthChart: View {
         let share = profile.scrollableClicks > 0
             ? Double(band.clicks) / Double(profile.scrollableClicks)
             : 0
-        return "\(band.clicks) clicks, \(share.formatted(.percent.precision(.fractionLength(0...1)))) of the charted scroll-positioned clicks"
+        return "\(band.clicks.counted("click")), \(share.formatted(.percent.precision(.fractionLength(0...1)))) of the charted scroll-positioned clicks"
     }
 
     private var foldSpokenValue: String {
@@ -1114,7 +1114,7 @@ struct HeatmapColumnChart: View {
     private func spokenValue(for band: ClickColumnBand) -> String {
         let total = profile.horizontalTotal
         let share = total > 0 ? Double(band.clicks) / Double(total) : 0
-        return "\(band.clicks) clicks, \(share.formatted(.percent.precision(.fractionLength(0...1)))) of all clicks"
+        return "\(band.clicks.counted("click")), \(share.formatted(.percent.precision(.fractionLength(0...1)))) of all clicks"
     }
 }
 
@@ -1160,14 +1160,14 @@ private struct DepthDescriptor: AXChartDescriptorRepresentable {
 
     private var summary: String {
         var parts = [
-            "\(profile.scrollableClicks) clicks on scrolling content across \(profile.depthBands.count) bands of \(profile.bandSize) pixels"
+            "\(profile.scrollableClicks.counted("click")) on scrolling content across \(profile.depthBands.count.counted("band")) of \(profile.bandSize.counted("pixel"))"
         ]
         if let peak = profile.peakDepthBand {
-            parts.append("busiest band \(peak.spokenLabel) with \(peak.clicks) clicks")
+            parts.append("busiest band \(peak.spokenLabel) with \(peak.clicks.counted("click"))")
         }
         if let overflow = profile.overflowBand {
             parts.append(
-                "a final band holds \(overflow.clicks) clicks deeper than \(overflow.start) pixels"
+                "a final band holds \(overflow.clicks.counted("click")) deeper than \(overflow.start) pixels"
             )
         }
         if let height = profile.fold?.medianViewportHeight {
@@ -1179,7 +1179,7 @@ private struct DepthDescriptor: AXChartDescriptorRepresentable {
             )
         }
         if profile.fixedClicks > 0 {
-            parts.append("\(profile.fixedClicks) clicks on fixed elements are excluded")
+            parts.append("\(profile.fixedClicks.counted("click")) on fixed elements are excluded")
         }
         // Stated last so it is the thing a listener is left holding.
         parts.append(profile.coverageNote)
@@ -1207,7 +1207,7 @@ private struct ColumnDescriptor: AXChartDescriptorRepresentable {
 
         return AXChartDescriptor(
             title: "Clicks across the page",
-            summary: "\(profile.horizontalTotal) clicks in \(bands.count) columns"
+            summary: "\(profile.horizontalTotal.counted("click")) in \(bands.count.counted("column"))"
                 + (busiest.map { ", busiest \($0.label) with \($0.clicks) clicks" } ?? ""),
             xAxis: xAxis,
             yAxis: yAxis,

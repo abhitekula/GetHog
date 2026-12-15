@@ -245,7 +245,7 @@ final class OnDeviceSummaryStore {
             // The reader has to be told that the *model* declined, not that
             // GetHog broke, or they will retry forever.
             return SummaryFailure(
-                text: "Apple's on-device model declined to summarise this content. The data itself is unaffected and is shown in full above.",
+                text: "Apple's on-device model declined to summarize this content. The data itself is unaffected and is shown in full above.",
                 canRetry: false
             )
         case .exceededContextWindowSize:

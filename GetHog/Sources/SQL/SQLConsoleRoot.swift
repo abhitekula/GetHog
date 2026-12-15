@@ -397,7 +397,7 @@ struct SQLConsoleRoot: View {
     private var statusText: String {
         if store.isRunning { return "Running…" }
         guard let response = store.response else { return "" }
-        let rows = response.rows.count == 1 ? "1 row" : "\(response.rows.count) rows"
+        let rows = response.rows.count == 1 ? "1 row" : "\(response.rows.count.counted("row"))"
         // "capped" and not "of more": the envelope says a cap was applied and
         // that rows were withheld, never how many there were.
         let counted = store.isTruncated ? "\(rows) · capped" : rows

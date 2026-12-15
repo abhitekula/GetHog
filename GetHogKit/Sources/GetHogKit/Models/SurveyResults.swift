@@ -609,7 +609,7 @@ public extension SurveyResults {
         case .link:
             breakdown = .notAggregatable("A link question records a click, not an answer, so there is nothing to total up here.")
         case .unsupported(let raw):
-            breakdown = .notAggregatable("This build doesn't know how to summarise a \"\(raw)\" question. Its answers are on the PostHog web console.")
+            breakdown = .notAggregatable("This build doesn't know how to summarize a \"\(raw)\" question. Its answers are on the PostHog web console.")
         }
 
         return SurveyQuestionResults(

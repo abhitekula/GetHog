@@ -48,7 +48,7 @@ enum OnDeviceModelReadiness: Equatable, Sendable {
         case .modelNotReady:
             "Apple Intelligence isn't ready yet — the model may still be downloading, or the device may be low on battery. Try again later."
         case .languageUnsupported:
-            "Apple's on-device model doesn't support this device's language yet, so GetHog won't try to summarise in it."
+            "Apple's on-device model doesn't support this device's language yet, so GetHog won't try to summarize in it."
         case .unrecognised:
             "Apple Intelligence isn't available on this device right now."
         }

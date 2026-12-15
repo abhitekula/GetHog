@@ -515,6 +515,7 @@ struct SessionsRoot: View {
                         listChrome
                     } detail: {
                         detailPane
+                            .environment(\.suppressesFullStates, false)
                     }
                     .navigationDestination(isPresented: $showsPlaylists) {
                         PlaylistsView { filter in
@@ -538,6 +539,7 @@ struct SessionsRoot: View {
                         .toolbar(removing: .sidebarToggle)
                 } detail: {
                     detailPane
+                        .environment(\.suppressesFullStates, false)
                 }
                 #endif
             }
@@ -1114,8 +1116,8 @@ struct SessionRowView: View {
     /// "errors" now; and the order puts what is worth acting on ahead of the
     /// timestamp, which is the part that gets truncated away first.
     private var stats: String {
-        var parts = [recording.durationText, "\(recording.clickCount) clicks"]
-        if recording.hasErrors { parts.append("\(recording.consoleErrorCount) errors") }
+        var parts = [recording.durationText, "\(recording.clickCount.counted("click"))"]
+        if recording.hasErrors { parts.append("\(recording.consoleErrorCount.counted("error"))") }
         // Set expectations in the list, not after a failed load.
         if !recording.isReplayable { parts.append("Mobile, not playable") }
         if let start = recording.startTime {
@@ -1137,7 +1139,7 @@ struct SessionRowPresentation {
         var parts = [
             recording.personDisplayName,
             "duration \(recording.durationText)",
-            "\(recording.clickCount) clicks",
+            "\(recording.clickCount.counted("click"))",
         ]
         if let summaryLine { parts.append(summaryLine) }
         if recording.hasErrors {

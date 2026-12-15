@@ -360,7 +360,7 @@ struct TaxonomyRoot: View {
         let events = filtered.filter { $0.status == .neverSent }
         if !events.isEmpty {
             Section {
-                DisclosureGroup("\(events.count) recognised names") {
+                DisclosureGroup("\(events.count) recognized names") {
                     ForEach(events) { event in
                         Text(event.name)
                             .font(.subheadline.monospaced())
@@ -469,7 +469,7 @@ struct TaxonomyRoot: View {
     }
 
     private var propertiesFooter: String {
-        var text = "Event properties this project has registered, in PostHog's own order. Hidden properties are included and labelled — they are removed from pickers elsewhere in PostHog, not from the data."
+        var text = "Event properties this project has registered, in PostHog's own order. Hidden properties are included and labeled — they are removed from pickers elsewhere in PostHog, not from the data."
         if let missing = store.undisplayedPropertyCount, missing > 0 {
             text += " \(missing.formatted()) more exist than this one request carried."
         }
@@ -583,7 +583,7 @@ struct TaxonomySummaryCard: View {
     private var spokenSummary: String {
         let defined = definedCount.map { "\($0) events defined all time" }
             ?? "the defined event count did not load"
-        return "\(activeCount) events active in the last 30 days, \(defined)."
+        return "\(activeCount.counted("event")) active in the last 30 days, \(defined)."
     }
 }
 

@@ -290,7 +290,7 @@ final class InsightsStore {
         guard let total, total > shown else {
             return shown == 1 ? "1 insight." : "\(shown) insights."
         }
-        return "Showing \(shown) of \(total) insights."
+        return "Showing \(shown) of \(total.counted("insight"))."
     }
 }
 

@@ -157,7 +157,7 @@ struct EventsOverview: View {
             )
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(name), \(count) of \(events.count) events, \(share(count))")
+        .accessibilityLabel("\(name), \(count) of \(events.count.counted("event")), \(share(count))")
     }
 
     private func share(_ count: Int) -> String {

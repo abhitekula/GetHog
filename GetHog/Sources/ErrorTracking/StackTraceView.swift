@@ -196,9 +196,10 @@ struct ExceptionEntryView: View {
                     // frame to be top *of*. On a one-frame stack the caption sat
                     // between "1 frame" and the frame, labelling the obvious.
                     if isTop, visibleFrames.count > 1 {
-                        Text("TOP FRAME")
-                            .font(.system(size: 9, weight: .semibold))
-                            .tracking(0.6)
+                        // A text style rather than 9pt fixed, so it scales
+                        // with the frame text it captions.
+                        Text("Top frame")
+                            .font(.caption2.weight(.semibold))
                             .foregroundStyle(Theme.Ink.secondary)
                             .accessibilityHidden(true)
                     }
@@ -219,7 +220,7 @@ struct ExceptionEntryView: View {
         if shown == frames.count {
             return "\(frames.count) frame\(frames.count == 1 ? "" : "s")"
         }
-        return "\(shown) of \(frames.count) frames"
+        return "\(shown) of \(frames.count.counted("frame"))"
     }
 
     // MARK: - Minified frames
@@ -273,7 +274,7 @@ struct ExceptionEntryView: View {
                         Text(
                             resolveFailures.count == 1
                                 ? "Why PostHog couldn't resolve it"
-                                : "Why PostHog couldn't resolve them (\(resolveFailures.count) reasons)"
+                                : "Why PostHog couldn't resolve them (\(resolveFailures.count.counted("reason")))"
                         )
                         .font(.caption2.weight(.medium))
                         .foregroundStyle(Theme.accent)
@@ -288,7 +289,7 @@ struct ExceptionEntryView: View {
         let count = minified.count
         let scope = count == frames.count
             ? "Every frame is"
-            : "\(count) of \(frames.count) frames are"
+            : "\(count) of \(frames.count.counted("frame")) are"
         return "\(scope) minified: the positions below are in the shipped bundle, not in your source."
     }
 

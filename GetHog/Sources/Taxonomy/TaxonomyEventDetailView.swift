@@ -247,7 +247,7 @@ struct TaxonomyEventDetailView: View {
             }
         } header: {
             SectionLabel(
-                text: store.isEmpty ? "Properties" : "\(store.properties.count) properties",
+                text: store.isEmpty ? "Properties" : "\(store.properties.count.counted("property"))",
                 systemImage: "tag"
             )
         } footer: {

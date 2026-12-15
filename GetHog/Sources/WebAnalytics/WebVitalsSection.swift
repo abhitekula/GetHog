@@ -192,7 +192,7 @@ struct WebVitalsSection: View {
             .padding(Theme.Space.m)
             .background(band.tint.opacity(0.12), in: .rect(cornerRadius: Theme.Radius.small, style: .continuous))
             .accessibilityElement(children: .combine)
-            .accessibilityLabel("\(count) pages \(band.title.lowercased())")
+            .accessibilityLabel("\(count.counted("page")) \(band.title.lowercased())")
         }
     }
 
@@ -211,7 +211,7 @@ struct WebVitalsSection: View {
             .skeleton(isLoading && entries.isEmpty)
 
             if entries.count > visibleEntries.count {
-                Text("Showing the \(visibleEntries.count) worst of \(entries.count) pages.")
+                Text("Showing the \(visibleEntries.count) worst of \(entries.count.counted("page")).")
                     .font(.caption2)
                     .foregroundStyle(Theme.Ink.tertiary)
             }

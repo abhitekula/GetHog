@@ -248,7 +248,7 @@ struct LLMAnalyticsRoot: View {
             }
 
             if store.response?.hasMore == true {
-                Text("Showing the first \(store.traces.count) traces in this window.")
+                Text("Showing the first \(store.traces.count.counted("trace")) in this window.")
                     .font(.caption)
                     .foregroundStyle(Theme.Ink.secondary)
                     .listRowBackground(Color.clear)
@@ -424,7 +424,7 @@ struct LLMTraceRowView: View {
                 "\(Int(input).formatted()) input tokens, \(Int(output).formatted()) output tokens"
             )
         }
-        if trace.errorCount > 0 { parts.append("\(trace.errorCount) errors") }
+        if trace.errorCount > 0 { parts.append("\(trace.errorCount.counted("error"))") }
         return parts.joined(separator: ", ")
     }
 }

@@ -324,7 +324,7 @@ enum IntentError: Error, CustomLocalizedStringResourceConvertible, Equatable {
         case .entityUnavailable(let kind, let name):
             "Couldn't find the \(kind) “\(name)” in the selected project. Open GetHog to check which project is active."
         case .unsupportedInsight(let name, let kind):
-            "“\(name)” is a \(kind) insight, which GetHog can't summarise as a single number. Open it in GetHog to see the full chart."
+            "“\(name)” is a \(kind) insight, which GetHog can't summarize as a single number. Open it in GetHog to see the full chart."
         case .authenticationDenied(let flagKey, let detail):
             "Not authenticated, so \(flagKey) was left unchanged. \(detail)"
         case .awaitingApproval(let action, let detail):

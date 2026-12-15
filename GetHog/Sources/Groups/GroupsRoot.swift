@@ -42,6 +42,7 @@ final class GroupTypesStore {
 struct GroupsRoot: View {
     @Environment(AppModel.self) private var model
     @Environment(OpenDetails.self) private var openDetails
+    @Environment(\.openURL) private var openURL
     @State private var store = GroupTypesStore()
 
     /// The open type, held in `OpenDetails` rather than pushed as a value onto
@@ -90,18 +91,15 @@ struct GroupsRoot: View {
                 Task { await load() }
             }
         } else if store.isEmpty && !store.isLoading {
-            // Keeps its own `ContentUnavailableView`: the action here is a link
-            // out to PostHog rather than a button, which `EmptyStateView` does
-            // not model.
-            ContentUnavailableView {
-                Label("No group types", systemImage: "person.3")
-            } description: {
-                Text("This project hasn't defined any group types. Groups let you attribute events to an account, workspace or company rather than to one person.")
-            } actions: {
-                if let url = model.webURL(path: "groups") {
-                    Link("Open groups in PostHog", destination: url)
+            EmptyStateView(
+                title: "No group types",
+                systemImage: "person.3",
+                message: "This project hasn't defined any group types. Groups let you attribute events to an account, workspace or company rather than to one person.",
+                actionTitle: model.webURL(path: "groups") == nil ? nil : "Open groups in PostHog",
+                action: {
+                    if let url = model.webURL(path: "groups") { openURL(url) }
                 }
-            }
+            )
         } else {
             list
         }
@@ -203,7 +201,7 @@ struct GroupRowView: View {
         var parts = [group.displayName]
         if !group.hasDisplayName { parts.append("no name property set") }
         parts.append(createdText)
-        parts.append("\(group.propertyCount) properties")
+        parts.append("\(group.propertyCount.counted("property"))")
         return parts.joined(separator: ", ")
     }
 }

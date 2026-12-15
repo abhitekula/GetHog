@@ -456,9 +456,8 @@ struct DashboardTemplateDetailView: View {
                 )
 
                 Text(
-                    "GetHog reads your project; it doesn't create dashboards. "
-                        + "That needs a `dashboard:write` key, and a dashboard this app "
-                        + "made couldn't be deleted from here again."
+                    "GetHog reads your project and doesn't create dashboards. "
+                        + "Use a template from PostHog itself."
                 )
                 .font(Theme.Typography.body)
                 .foregroundStyle(Theme.Ink.secondary)

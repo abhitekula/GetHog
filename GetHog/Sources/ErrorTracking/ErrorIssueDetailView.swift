@@ -425,7 +425,7 @@ struct ErrorIssueDetailView: View {
     private var summary: some View {
         OnDeviceSummaryCard(
             heading: "What this issue is",
-            actionTitle: "Summarise this issue",
+            actionTitle: "Summarize this issue",
             brief: IssueSummaryBrief.make(issue: issue, occurrence: stack.occurrence)
         )
     }

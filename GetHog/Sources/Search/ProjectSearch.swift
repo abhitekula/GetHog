@@ -382,7 +382,7 @@ final class ProjectSearchStore {
         guard !entries.isEmpty else { return nil }
         let shown = entries.count
         if let total, total > shown {
-            return "Searching the first \(shown) of \(total) objects in this project."
+            return "Searching the first \(shown) of \(total.counted("object")) in this project."
         }
         return shown == 1 ? "1 object in this project." : "\(shown) objects in this project."
     }

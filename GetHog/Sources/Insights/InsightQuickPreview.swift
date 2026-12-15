@@ -464,7 +464,7 @@ struct InsightQuickPreviewPresentation: Equatable {
         switch dashboardCount {
         case 0: parts.append("Not on a dashboard.")
         case 1: parts.append("On 1 dashboard.")
-        case let count: parts.append("On \(count) dashboards.")
+        case let count: parts.append("On \(count.counted("dashboard")).")
         }
         if let lastModifiedAt {
             parts.append("Edited \(lastModifiedAt.formatted(Self.accessibilityDateStyle)).")
@@ -660,7 +660,7 @@ struct InsightQuickPreview: View {
         switch presentation.dashboardCount {
         case 0: "Not on a dashboard"
         case 1: "On 1 dashboard"
-        case let count: "On \(count) dashboards"
+        case let count: "On \(count.counted("dashboard"))"
         }
     }
 

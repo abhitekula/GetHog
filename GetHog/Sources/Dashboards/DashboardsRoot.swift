@@ -586,13 +586,13 @@ struct DashboardsRoot: View {
     }
 
     private func dashboardLoadFailure(_ error: String) -> some View {
-        ContentUnavailableView {
-            Label("Couldn't load dashboards", systemImage: "exclamationmark.triangle")
-        } description: {
-            Text(error)
-        } actions: {
-            Button("Try again") { Task { await load() } }
-        }
+        EmptyStateView(
+            title: "Couldn't load dashboards",
+            systemImage: "exclamationmark.triangle",
+            message: error,
+            actionTitle: "Try again",
+            action: { Task { await load() } }
+        )
     }
 
     @ViewBuilder

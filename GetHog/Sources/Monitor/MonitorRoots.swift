@@ -259,7 +259,7 @@ struct SignalsRoot: View {
         )
         .accessibilityElement(children: .combine)
         .accessibilityLabel(
-            "\(report.title), \(report.priority ?? "unprioritised"), \(report.status.title)"
+            "\(report.title), \(report.priority ?? "unprioritized"), \(report.status.title)"
         )
     }
 

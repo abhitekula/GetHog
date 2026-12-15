@@ -193,7 +193,7 @@ struct WarehouseModelingAlertBanner: View {
     private var headline: String {
         views.count == 1
             ? "1 view is serving stale data"
-            : "\(views.count) views are serving stale data"
+            : "\(views.count.counted("view")) are serving stale data"
     }
 }
 
@@ -439,7 +439,7 @@ struct WarehouseViewDetailView: View {
                 )
             }
         } header: {
-            SectionLabel(text: "\(current.columns.count) columns", systemImage: "list.bullet")
+            SectionLabel(text: "\(current.columns.count.counted("column"))", systemImage: "list.bullet")
         }
     }
 
@@ -464,7 +464,7 @@ struct WarehouseViewDetailView: View {
                     .font(.callout)
                     .foregroundStyle(Theme.Ink.secondary)
             } else if current.isMaterialized {
-                Text("No materialisation runs recorded.")
+                Text("No materialization runs recorded.")
                     .font(.callout)
                     .foregroundStyle(Theme.Ink.secondary)
             } else {

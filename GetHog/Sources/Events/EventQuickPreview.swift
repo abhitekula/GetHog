@@ -70,8 +70,8 @@ struct EventQuickPreviewPresentation: Equatable {
         case .bool(let value): String(value)
         case .string(let value): value
         case .number: value.stringValue ?? "Unavailable"
-        case .array(let values): "[\(values.count) items]"
-        case .object(let values): "{\(values.count) fields}"
+        case .array(let values): "[\(values.count.counted("item"))]"
+        case .object(let values): "{\(values.count.counted("field"))}"
         }
     }
 
