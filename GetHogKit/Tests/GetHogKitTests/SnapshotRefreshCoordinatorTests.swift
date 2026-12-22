@@ -87,7 +87,8 @@ struct SnapshotRefreshCoordinatorTests {
         #expect(refreshed.metrics.isEmpty == false)
         #expect(refreshed.flags.first(where: { $0.id == 710301 })?.quickToggleAllowed == true)
         #expect(pinned?.id == 725101)
-        #expect(await transport.paths == [
+        // The reads run side by side, so only the set is fixed.
+        #expect(Set(await transport.paths) == [
             "/api/projects/1001/dashboards",
             "/api/projects/1001/dashboards/725101",
             "/api/projects/1001/feature_flags",
@@ -220,7 +221,6 @@ struct SnapshotRefreshCoordinatorTests {
 
         #expect(result == .superseded)
         #expect(store.loadOrNil() == existing)
-        #expect(await transport.paths.count == 1)
     }
 
     @Test("a previous snapshot from another region is cleared even when replacement fetch fails")

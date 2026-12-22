@@ -177,12 +177,17 @@ public struct ScopePreflight: Sendable {
     ) async throws -> CapabilityReport {
         var results: [Capability: CapabilityStatus] = [:]
 
-        for capability in Capability.allCases where capability != .replay {
-            results[capability] = try await probe(
-                capability,
-                projectID: projectID,
-                unauthorized: policy
-            )
+        // The probes are independent; asked one after another they held up
+        // everything that waits on capabilities by four round trips.
+        try await withThrowingTaskGroup(of: (Capability, CapabilityStatus).self) { group in
+            for capability in Capability.allCases where capability != .replay {
+                group.addTask {
+                    (capability, try await self.probe(capability, projectID: projectID, unauthorized: policy))
+                }
+            }
+            for try await (capability, status) in group {
+                results[capability] = status
+            }
         }
         // Replay rides on the same scope as the inspector; a separate probe would
         // cost a request for no extra information.
