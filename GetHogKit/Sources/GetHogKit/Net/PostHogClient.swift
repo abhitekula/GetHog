@@ -371,27 +371,29 @@ public actor PostHogClient {
     ///
     /// The shared work is an unstructured task, so one caller giving up
     /// (its screen closed) does not cancel the answer the others wait for.
-    private func coalescedSend(_ endpoint: Endpoint, request: URLRequest) async throws -> (Data, HTTPURLResponse) {
+    private func coalescedSend(
+        _ endpoint: Endpoint,
+        request: URLRequest
+    ) async throws -> (data: Data, response: HTTPURLResponse, shared: Bool) {
         guard endpoint.isOfflineReplayable else {
             try await governor.waitForSlot(endpoint.category)
             try Task.checkCancellation()
-            return try await transport.send(request)
+            let (data, response) = try await transport.send(request)
+            return (data, response, false)
         }
         var key = "\(request.httpMethod ?? endpoint.method) \(request.url?.absoluteString ?? endpoint.path)"
         if let body = request.httpBody ?? endpoint.body {
             key += " " + SHA256.hash(data: body).map { String(format: "%02x", $0) }.joined()
         }
         if let joined = try await join(key) {
-            RequestTrace.record("net \(RequestTrace.route(endpoint)) coalesced")
-            return joined
+            return (joined.0, joined.1, true)
         }
         // The joiner above spends no rate-limit slot: only the read that
         // actually goes to PostHog waits for one.
         try await governor.waitForSlot(endpoint.category)
         try Task.checkCancellation()
         if let joined = try await join(key) {
-            RequestTrace.record("net \(RequestTrace.route(endpoint)) coalesced")
-            return joined
+            return (joined.0, joined.1, true)
         }
         let transport = self.transport
         inFlightReads[key] = SharedRead(
@@ -400,7 +402,7 @@ public actor PostHogClient {
             waiters: ReadWaiters()
         )
         guard let answer = try await join(key) else { throw CancellationError() }
-        return answer
+        return (answer.0, answer.1, false)
     }
 
     /// Waits for the live shared read under `key`, or returns nil when there
@@ -441,17 +443,23 @@ public actor PostHogClient {
         let sentAt = ContinuousClock.now
         let data: Data
         let response: HTTPURLResponse
+        let shared: Bool
         do {
-            (data, response) = try await coalescedSend(endpoint, request: request)
+            let sent = try await coalescedSend(endpoint, request: request)
+            (data, response, shared) = (sent.data, sent.response, sent.shared)
         } catch {
             RequestTrace.signposter.endInterval("request", interval, "failed")
             RequestTrace.record("net \(route) failed after \(RequestTrace.ms(since: sentAt))ms")
             throw error
         }
         RequestTrace.signposter.endInterval("request", interval, "\(response.statusCode)")
-        RequestTrace.record(
-            "net \(route) \(response.statusCode) \(RequestTrace.ms(since: sentAt))ms wait=\(RequestTrace.ms(since: queuedAt) - RequestTrace.ms(since: sentAt))ms \(data.count)B"
-        )
+        if shared {
+            RequestTrace.record("net \(route) shared \(RequestTrace.ms(since: sentAt))ms")
+        } else {
+            RequestTrace.record(
+                "net \(route) \(response.statusCode) \(RequestTrace.ms(since: sentAt))ms wait=\(RequestTrace.ms(since: queuedAt) - RequestTrace.ms(since: sentAt))ms \(data.count)B"
+            )
+        }
         try Task.checkCancellation()
 
         // Any answer other than a gateway failure or a back-off is PostHog
