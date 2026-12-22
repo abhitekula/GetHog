@@ -1,5 +1,7 @@
 import CryptoKit
 import Foundation
+import os
+import Synchronization
 
 public protocol HTTPTransport: Sendable {
     func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse)
@@ -70,6 +72,64 @@ public actor PostHogClient {
     private var responseCacheLease: ResponseCache.PublicationLease?
     private let decoder = JSONDecoder()
     private let connectivityObserver: (@Sendable (ConnectivityState) -> Void)?
+
+    /// Reads in flight, by what they ask for. A second identical read that
+    /// starts while the first is still out waits for the same answer instead
+    /// of going to PostHog again. Measured at launch: the dashboard list, the
+    /// pinned-metrics query, the recordings page and the flag list were each
+    /// requested two or three times at once by the widget snapshot, Today and
+    /// the tab roots. One request each now, and one slot of the query budget.
+    private var inFlightReads: [String: SharedRead] = [:]
+
+    /// One read in flight and who is waiting for it.
+    private struct SharedRead {
+        let id: UUID
+        let task: Task<(Data, HTTPURLResponse), Error>
+        let waiters: ReadWaiters
+    }
+
+    /// Counts a shared read's waiters without a hop onto the actor, because a
+    /// cancellation handler runs synchronously wherever the caller was
+    /// cancelled. When the last waiter is cancelled the read is cancelled and
+    /// marked abandoned at once, so a caller arriving a moment later starts
+    /// its own request instead of joining one that is being torn down.
+    private final class ReadWaiters: Sendable {
+        private let state = Mutex((count: 0, abandoned: false))
+
+        /// Adds a waiter, unless the read was already abandoned.
+        func join() -> Bool {
+            state.withLock { state in
+                guard !state.abandoned else { return false }
+                state.count += 1
+                return true
+            }
+        }
+
+        /// Removes a waiter. True when a cancelled waiter was the last one,
+        /// meaning the read should be cancelled.
+        func leave(cancelled: Bool) -> Bool {
+            state.withLock { state in
+                state.count -= 1
+                guard state.count == 0, cancelled else { return false }
+                state.abandoned = true
+                return true
+            }
+        }
+
+        var isAbandoned: Bool { state.withLock { $0.abandoned } }
+    }
+
+    /// Makes sure each waiter leaves exactly once, whether by cancellation or
+    /// by the read finishing.
+    private final class LeaveOnce: Sendable {
+        private let done = Mutex(false)
+        func claim() -> Bool {
+            done.withLock { done in
+                defer { done = true }
+                return !done
+            }
+        }
+    }
 
     /// Whether PostHog is answering, as of the last request that reached a
     /// conclusion. See `ConnectivityState`.
@@ -184,7 +244,9 @@ public actor PostHogClient {
         if let entry = cachedEntry, entry.isFresh(ttl: ttl) {
             try Task.checkCancellation()
             do {
-                return try decode(T.self, from: entry.data)
+                let decoded = try decode(T.self, from: entry.data)
+                RequestTrace.record("net \(RequestTrace.route(endpoint)) cache-hit")
+                return decoded
             } catch {
                 // A response that was valid for an older model can become
                 // undecodable after an app update. It must not poison this URL
@@ -303,11 +365,93 @@ public actor PostHogClient {
         return request
     }
 
-    private func perform(_ endpoint: Endpoint, request: URLRequest) async throws -> Data {
-        try Task.checkCancellation()
+    /// Sends `request`, sharing the answer with any identical read already
+    /// in flight. Only reads PostHog answers the same way twice — a `GET`
+    /// with no body, or a `/query/` — are shared; writes always go out.
+    ///
+    /// The shared work is an unstructured task, so one caller giving up
+    /// (its screen closed) does not cancel the answer the others wait for.
+    private func coalescedSend(_ endpoint: Endpoint, request: URLRequest) async throws -> (Data, HTTPURLResponse) {
+        guard endpoint.isOfflineReplayable else {
+            try await governor.waitForSlot(endpoint.category)
+            try Task.checkCancellation()
+            return try await transport.send(request)
+        }
+        var key = "\(request.httpMethod ?? endpoint.method) \(request.url?.absoluteString ?? endpoint.path)"
+        if let body = request.httpBody ?? endpoint.body {
+            key += " " + SHA256.hash(data: body).map { String(format: "%02x", $0) }.joined()
+        }
+        if let joined = try await join(key) {
+            RequestTrace.record("net \(RequestTrace.route(endpoint)) coalesced")
+            return joined
+        }
+        // The joiner above spends no rate-limit slot: only the read that
+        // actually goes to PostHog waits for one.
         try await governor.waitForSlot(endpoint.category)
         try Task.checkCancellation()
-        let (data, response) = try await transport.send(request)
+        if let joined = try await join(key) {
+            RequestTrace.record("net \(RequestTrace.route(endpoint)) coalesced")
+            return joined
+        }
+        let transport = self.transport
+        inFlightReads[key] = SharedRead(
+            id: UUID(),
+            task: Task { try await transport.send(request) },
+            waiters: ReadWaiters()
+        )
+        guard let answer = try await join(key) else { throw CancellationError() }
+        return answer
+    }
+
+    /// Waits for the live shared read under `key`, or returns nil when there
+    /// is none to join. A caller that is cancelled stops waiting; if it was
+    /// the last one waiting, the request is cancelled too. One screen
+    /// closing never cancels a read another screen still waits for.
+    private func join(_ key: String) async throws -> (Data, HTTPURLResponse)? {
+        guard let shared = inFlightReads[key] else { return nil }
+        guard shared.waiters.join() else {
+            inFlightReads[key] = nil
+            return nil
+        }
+        let once = LeaveOnce()
+        let waiters = shared.waiters
+        let task = shared.task
+        defer {
+            if once.claim() { _ = waiters.leave(cancelled: false) }
+            if inFlightReads[key]?.id == shared.id, waiters.isAbandoned || !Task.isCancelled {
+                inFlightReads[key] = nil
+            }
+        }
+        return try await withTaskCancellationHandler {
+            let answer = try await task.value
+            try Task.checkCancellation()
+            return answer
+        } onCancel: {
+            if once.claim(), waiters.leave(cancelled: true) {
+                task.cancel()
+            }
+        }
+    }
+
+    private func perform(_ endpoint: Endpoint, request: URLRequest) async throws -> Data {
+        try Task.checkCancellation()
+        let queuedAt = ContinuousClock.now
+        let route = RequestTrace.route(endpoint)
+        let interval = RequestTrace.signposter.beginInterval("request", id: RequestTrace.signposter.makeSignpostID(), "\(route)")
+        let sentAt = ContinuousClock.now
+        let data: Data
+        let response: HTTPURLResponse
+        do {
+            (data, response) = try await coalescedSend(endpoint, request: request)
+        } catch {
+            RequestTrace.signposter.endInterval("request", interval, "failed")
+            RequestTrace.record("net \(route) failed after \(RequestTrace.ms(since: sentAt))ms")
+            throw error
+        }
+        RequestTrace.signposter.endInterval("request", interval, "\(response.statusCode)")
+        RequestTrace.record(
+            "net \(route) \(response.statusCode) \(RequestTrace.ms(since: sentAt))ms wait=\(RequestTrace.ms(since: queuedAt) - RequestTrace.ms(since: sentAt))ms \(data.count)B"
+        )
         try Task.checkCancellation()
 
         // Any answer other than a gateway failure or a back-off is PostHog
@@ -318,6 +462,9 @@ public actor PostHogClient {
 
         switch response.statusCode {
         case 200..<300:
+            if !endpoint.isOfflineReplayable {
+                await noteWrite(endpoint)
+            }
             return data
 
         case 401:
@@ -409,6 +556,80 @@ public actor PostHogClient {
         return parts.joined(separator: "\n")
     }
 
+    /// The last answer PostHog gave to this read, whatever its age, without
+    /// asking again — `nil` when there is none.
+    ///
+    /// For showing something at once while the real request runs: a screen
+    /// that opens on its last-known rows and then updates them feels instant,
+    /// where one that opens on a spinner every time feels slow even when the
+    /// network is fast. The saved copy is the one `send` already keeps for
+    /// offline use, so this costs no extra storage and is wiped by the same
+    /// sign-out.
+    public func savedCopy<T: Decodable & Sendable>(
+        _ endpoint: Endpoint
+    ) async -> (value: T, savedAt: Date)? {
+        guard endpoint.isOfflineReplayable,
+              let responseCache,
+              let lease = await cachePublicationLease(),
+              let request = try? await request(for: endpoint)
+        else { return nil }
+        let key = Self.offlineKey(namespace: lease.namespace, endpoint: endpoint, url: request.url)
+        guard case .available(let entry?) = await responseCache.entry(for: key, lease: lease),
+              let value = try? decode(T.self, from: entry.data)
+        else { return nil }
+        // Nothing from before a write to the same project: the screen waits
+        // for PostHog instead of showing a value the user just changed.
+        let marker = Self.writeMarkerKey(
+            namespace: lease.namespace,
+            host: request.url?.host(),
+            scope: Self.projectScope(of: endpoint.path)
+        )
+        if case .available(let written?) = await responseCache.entry(for: marker, lease: lease),
+           written.storedAt >= entry.storedAt {
+            return nil
+        }
+        RequestTrace.record("net \(RequestTrace.route(endpoint)) saved-copy")
+        return (value, entry.storedAt)
+    }
+
+    // MARK: - Writes
+
+    /// Counts successful writes made by any client in this process. Screens
+    /// that skip a reload because they loaded a moment ago compare against
+    /// it, so a change made anywhere — a flag rollout, an issue's status —
+    /// is never answered with the list from before it.
+    public static var writeGeneration: Int { writeCounter.withLock { $0 } }
+    private static let writeCounter = Mutex(0)
+
+    /// The part of a path that names the project a request belongs to:
+    /// `/api/projects/<id>/` or `/api/environments/<id>/`, else the path.
+    static func projectScope(of path: String) -> String {
+        let parts = path.split(separator: "/", omittingEmptySubsequences: true)
+        guard parts.count >= 3, parts[0] == "api",
+              parts[1] == "projects" || parts[1] == "environments"
+        else { return path }
+        return "/\(parts[0])/projects/\(parts[2])/"
+    }
+
+    private static func writeMarkerKey(namespace: String, host: String?, scope: String) -> String {
+        ["write-marker", namespace, host ?? "", scope].joined(separator: "\n")
+    }
+
+    /// A write changed something in this project: saved copies of the
+    /// project's reads taken before now are no longer shown in place of a
+    /// live answer.
+    private func noteWrite(_ endpoint: Endpoint) async {
+        Self.writeCounter.withLock { $0 += 1 }
+        guard let responseCache, let lease = await cachePublicationLease() else { return }
+        let host = try? await request(for: endpoint).url?.host()
+        let key = Self.writeMarkerKey(
+            namespace: lease.namespace,
+            host: host,
+            scope: Self.projectScope(of: endpoint.path)
+        )
+        _ = await responseCache.publish(Data(), for: key, lease: lease)
+    }
+
     /// Keeps a successful read so it can stand in for PostHog later.
     ///
     /// Published through the same generation-checked lease as `sendCached`,
@@ -468,5 +689,64 @@ public actor PostHogClient {
 
     public func usage() async -> [RateLimitGovernor.Category: Double] {
         await governor.usage()
+    }
+}
+
+/// Request timing for Instruments and the unified log, with identifiers
+/// removed: a route is its path with every number replaced, plus the
+/// `refresh` mode, so a trace can be shared without naming a project,
+/// dashboard or person.
+enum RequestTrace {
+    static let signposter = OSSignposter(subsystem: "app.gethog", category: "network")
+    static let log = Logger(subsystem: "app.gethog", category: "network")
+
+    static func route(_ endpoint: Endpoint) -> String {
+        let path = endpoint.path
+            .split(separator: "/", omittingEmptySubsequences: false)
+            .map { $0.allSatisfy(\.isNumber) && !$0.isEmpty ? ":id" : String($0) }
+            .joined(separator: "/")
+        let refresh = endpoint.query.first { $0.name == "refresh" }?.value
+        let kind = queryKind(endpoint)
+        return [endpoint.method, path, refresh.map { "refresh=\($0)" }, kind]
+            .compactMap { $0 }
+            .joined(separator: " ")
+    }
+
+    /// For `/query/` posts, the query's `kind`, which is what names the work.
+    private static func queryKind(_ endpoint: Endpoint) -> String? {
+        guard let body = endpoint.body,
+              let object = try? JSONSerialization.jsonObject(with: body) as? [String: Any],
+              let query = object["query"] as? [String: Any],
+              let kind = query["kind"] as? String
+        else { return nil }
+        return "kind=\(kind)"
+    }
+
+    /// DEBUG only: mirrors each line to the file named by
+    /// `GETHOG_REQUEST_TRACE`, for measuring a scripted simulator run.
+    static func record(_ line: String) {
+        log.debug("\(line)")
+        #if DEBUG
+        guard let path = ProcessInfo.processInfo.environment["GETHOG_REQUEST_TRACE"] else { return }
+        let stamped = "\(Date().timeIntervalSince1970) \(line)\n"
+        traceQueue.sync {
+            if let handle = FileHandle(forWritingAtPath: path) {
+                handle.seekToEndOfFile()
+                handle.write(Data(stamped.utf8))
+                try? handle.close()
+            } else {
+                FileManager.default.createFile(atPath: path, contents: Data(stamped.utf8))
+            }
+        }
+        #endif
+    }
+
+    #if DEBUG
+    private static let traceQueue = DispatchQueue(label: "app.gethog.request-trace")
+    #endif
+
+    static func ms(since start: ContinuousClock.Instant) -> Int {
+        let elapsed = ContinuousClock.now - start
+        return Int(elapsed.components.seconds * 1_000 + elapsed.components.attoseconds / 1_000_000_000_000_000)
     }
 }
