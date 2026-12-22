@@ -704,7 +704,7 @@ public actor PostHogClient {
 /// removed: a route is its path with every number replaced, plus the
 /// `refresh` mode, so a trace can be shared without naming a project,
 /// dashboard or person.
-enum RequestTrace {
+public enum RequestTrace {
     static let signposter = OSSignposter(subsystem: "app.gethog", category: "network")
     static let log = Logger(subsystem: "app.gethog", category: "network")
 
@@ -732,7 +732,7 @@ enum RequestTrace {
 
     /// DEBUG only: mirrors each line to the file named by
     /// `GETHOG_REQUEST_TRACE`, for measuring a scripted simulator run.
-    static func record(_ line: String) {
+    public static func record(_ line: String) {
         log.debug("\(line)")
         #if DEBUG
         guard let path = ProcessInfo.processInfo.environment["GETHOG_REQUEST_TRACE"] else { return }

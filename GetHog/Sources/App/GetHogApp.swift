@@ -164,6 +164,7 @@ struct GetHogApp: App {
         //     GETHOG_API_KEY=phx_… GETHOG_REGION=us
         //
         // DEBUG-only, and deliberately an in-memory store so it dies with the run.
+        RequestTrace.record("ui process-start")
         let env = ProcessInfo.processInfo.environment
         if let key = env["GETHOG_API_KEY"], !key.isEmpty {
             let region: PostHogRegion = switch env["GETHOG_REGION"]?.lowercased() {
@@ -172,9 +173,14 @@ struct GetHogApp: App {
                 URL(string: host).map { PostHogRegion.selfHosted($0) } ?? .usCloud
             default: .usCloud
             }
+            // A fixed session id stands in for the one a keychain sign-in keeps
+            // across launches, so a measured relaunch reads the same saved
+            // copies a person's would. Only the id; the key still dies with
+            // the run.
+            let session = env["GETHOG_AUTH_SESSION_ID"].flatMap(UUID.init(uuidString:))
             return AppModel(
                 store: InMemoryTokenStore(
-                    credential: StoredCredential(key: key, region: region)
+                    credential: StoredCredential(key: key, region: region, authSessionID: session)
                 )
             )
         }

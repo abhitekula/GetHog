@@ -25,6 +25,7 @@ struct TodayRoot: View {
             .projectSubtitle()
             .screenRefreshable { await refresh() }
             .task(id: model.projectID) {
+                RequestTrace.record("ui today-task")
                 model.reloadBriefingSnapshot()
                 guard revisit.shouldLoad(model.projectID, isShowingData: feed.checkedAt != nil) else { return }
                 await loadNeeds()
@@ -49,19 +50,22 @@ struct TodayRoot: View {
                 TodayStamp(store: feed, isLoading: isLoadingNeeds)
                 TodayNeedsSection(store: feed, triage: triage)
                 TodayNumbersSection(store: feed) { editsNumbers = true }
-                    .task(id: model.projectID) {
-                        guard !feed.numbersLoaded else { return }
+                    // The sections below "Needs you" wait for it to settle,
+                    // even when they are on the first screen: its checks go
+                    // first in the query budget and the network.
+                    .task(id: LowerLoad(projectID: model.projectID, ready: feed.needsSettled)) {
+                        guard feed.needsSettled, !feed.numbersLoaded else { return }
                         await loadNumbers()
                     }
                 TodayChangesSection(store: feed)
-                    .task(id: model.projectID) {
-                        guard !feed.changesLoaded, let client = model.client, let projectID = model.projectID else { return }
+                    .task(id: LowerLoad(projectID: model.projectID, ready: feed.needsSettled)) {
+                        guard feed.needsSettled, !feed.changesLoaded, let client = model.client, let projectID = model.projectID else { return }
                         await feed.loadChanges(client: client, projectID: projectID)
                     }
                 TodayWatchingSection(store: feed)
                     .frame(minHeight: 1)
-                    .task(id: model.projectID) {
-                        guard !feed.watchingLoaded, let client = model.client, let projectID = model.projectID else { return }
+                    .task(id: LowerLoad(projectID: model.projectID, ready: feed.needsSettled)) {
+                        guard feed.needsSettled, !feed.watchingLoaded, let client = model.client, let projectID = model.projectID else { return }
                         await feed.loadWatching(client: client, projectID: projectID)
                     }
             }
@@ -71,6 +75,11 @@ struct TodayRoot: View {
             .frame(maxWidth: .infinity)
         }
         .pageSurface()
+    }
+
+    private struct LowerLoad: Hashable {
+        let projectID: Int?
+        let ready: Bool
     }
 
     private func loadNeeds() async {

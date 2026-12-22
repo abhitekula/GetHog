@@ -230,6 +230,7 @@ final class AppModel {
     // MARK: - Bootstrap
 
     func bootstrap() async {
+        RequestTrace.record("ui bootstrap-start")
         phase = .loading
         connectionError = nil
         storedCredentialRecovery = nil
@@ -274,13 +275,15 @@ final class AppModel {
                         store: store,
                         transport: transport
                     ),
-                    persistAfterAuthentication: storedCredential.authSessionID == nil
+                    persistAfterAuthentication: storedCredential.authSessionID == nil,
+                    opensOnSavedIdentity: storedCredential.authSessionID != nil
                 )
                 oauthDirectory = directory
             } else {
                 try await activate(
                     credential: credential,
-                    persistAfterAuthentication: storedCredential.authSessionID == nil
+                    persistAfterAuthentication: storedCredential.authSessionID == nil,
+                    opensOnSavedIdentity: storedCredential.authSessionID != nil
                 )
             }
         } catch {
@@ -422,19 +425,28 @@ final class AppModel {
 
     private func activate(
         credential: StoredCredential,
-        persistAfterAuthentication: Bool = false
+        persistAfterAuthentication: Bool = false,
+        opensOnSavedIdentity: Bool = false
     ) async throws {
         try await activate(
             credential: credential,
             auth: PersonalKeyAuthProvider(key: credential.key, region: credential.region),
-            persistAfterAuthentication: persistAfterAuthentication
+            persistAfterAuthentication: persistAfterAuthentication,
+            opensOnSavedIdentity: opensOnSavedIdentity
         )
     }
 
+    /// - Parameter opensOnSavedIdentity: open on the identity this sign-in
+    ///   last received, and confirm it with PostHog behind the first screen.
+    ///   Only for a credential this device already holds and has used: a
+    ///   relaunch then paints saved data at once instead of waiting a round
+    ///   trip for `/me`. PostHog refusing the credential afterwards signs out
+    ///   exactly as a refusal at launch would.
     private func activate(
         credential: StoredCredential,
         auth: any AuthProvider,
-        persistAfterAuthentication: Bool = false
+        persistAfterAuthentication: Bool = false,
+        opensOnSavedIdentity: Bool = false
     ) async throws {
         let token = UUID()
         let client = PostHogClient(
@@ -452,7 +464,15 @@ final class AppModel {
         // the last `/me` this credential received, and the session opens on
         // saved data rather than on the welcome screen. Only a first launch
         // with nothing saved still fails here.
-        let me: MeResponse = try await client.send(PostHogAPI.me())
+        let me: MeResponse
+        var confirmsIdentityLater = false
+        if opensOnSavedIdentity,
+           let saved: (value: MeResponse, savedAt: Date) = await client.savedCopy(PostHogAPI.me()) {
+            me = saved.value
+            confirmsIdentityLater = true
+        } else {
+            me = try await client.send(PostHogAPI.me())
+        }
 
         // Invalid authentication never receives cache authority. After `/me`
         // succeeds, bind as close as possible to the non-suspending session
@@ -516,6 +536,10 @@ final class AppModel {
         self.connectivityToken = token
         self.apply(connectivity: await client.connectivity)
         self.phase = .ready
+        RequestTrace.record("ui phase-ready")
+        if confirmsIdentityLater {
+            Task { await confirmSavedIdentity(client: client, authSessionID: credential.authSessionID) }
+        }
 
         // Restoring the organization comes *after* `.ready`, deliberately. It is
         // the one bootstrap step that can cost a request, and blocking the first
@@ -716,6 +740,33 @@ final class AppModel {
             // ScopePreflight turns every non-authentication failure into a
             // capability-local `.failed` result. This remains defense-in-depth
             // if a future implementation gains another throwing dependency.
+        }
+    }
+
+    /// Asks PostHog for the identity a relaunch opened on from its saved copy.
+    /// A refusal signs out; a changed answer replaces the saved one.
+    private func confirmSavedIdentity(client: PostHogClient, authSessionID: UUID?) async {
+        do {
+            let fresh: MeResponse = try await client.send(PostHogAPI.me())
+            guard self.authSessionID == authSessionID, self.client === client else { return }
+            me = fresh
+            let freshProjects = fresh.projects.isEmpty ? [fresh.currentProject].compactMap { $0 } : fresh.projects
+            if freshProjects.map(\.id) != projects.map(\.id) {
+                projects = freshProjects
+                if let currentOrgID = fresh.currentOrganizationID {
+                    projectsByOrganization[currentOrgID] = freshProjects
+                }
+                if let selected = selectedProject, !freshProjects.contains(where: { $0.id == selected.id }) {
+                    selectedProject = fresh.currentProject ?? freshProjects.first
+                }
+            }
+            organizations = fresh.allOrganizations
+        } catch PostHogError.unauthorized {
+            guard self.authSessionID == authSessionID, let scope = flagWriteScope else { return }
+            await invalidateRejectedCredential(ifCurrent: scope)
+        } catch {
+            // Offline or failing: the saved identity stays, exactly as an
+            // offline launch's stand-in would.
         }
     }
 

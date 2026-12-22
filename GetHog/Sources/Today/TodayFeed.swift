@@ -17,7 +17,10 @@ final class TodayFeedStore {
     private(set) var checks: [TodayCheck: TodayCheck.State] = [:]
     private(set) var checkedAt: Date?
     private(set) var snoozedCount = 0
+    /// True once every check has answered; the sections below wait for it.
+    private(set) var needsSettled = false
     private var rawNeeds: [TodayNeed] = []
+    private var rawInboxTasks: [AgentTask] = []
 
     // MARK: Your numbers
 
@@ -54,7 +57,8 @@ final class TodayFeedStore {
     /// "All clear" is a claim, so it is only made when every check answered.
     var verdict: String? {
         guard checkedAt != nil else { return nil }
-        return Self.verdict(needs: needs.count, unanswered: unanswered.count)
+        let pending = TodayCheck.allCases.filter { (checks[$0] ?? .pending) == .pending }.count
+        return Self.verdict(needs: needs.count, unanswered: unanswered.count + pending)
     }
 
     static func verdict(needs: Int, unanswered: Int) -> String? {
@@ -73,7 +77,8 @@ final class TodayFeedStore {
     private func reset(for projectID: Int) {
         guard self.projectID != projectID else { return }
         self.projectID = projectID
-        needs = []; rawNeeds = []; checks = [:]; checkedAt = nil; snoozedCount = 0
+        needs = []; rawNeeds = []; rawInboxTasks = []; checks = [:]; checkedAt = nil; snoozedCount = 0
+        needsSettled = false
         numbers = []; numbersLoaded = false
         annotations = []; runningExperiments = []; runningSurveys = []; surveyResponses = [:]
         changesLoaded = false
@@ -90,9 +95,7 @@ final class TodayFeedStore {
         let alertsEndpoint = PostHogAPI.alerts(projectID: projectID, insightID: nil)
         let healthEndpoint = PostHogAPI.healthIssues(projectID: projectID)
         let signalsEndpoint = PostHogAPI.signalReports(projectID: projectID)
-        // Five, not the Inbox's fifty: each task embeds its runs, and fifty
-        // can run to megabytes. Today needs only the newest.
-        let tasksEndpoint = PostHogAPI.tasks(projectID: projectID, limit: 5)
+        let tasksEndpoint = PostHogAPI.tasks(projectID: projectID, limit: 2)
         let errorsEndpoint = PostHogAPI.errorTrackingIssues(
             projectID: projectID,
             dateFrom: "-7d",
@@ -101,62 +104,70 @@ final class TodayFeedStore {
         )
         let ingestionEndpoint = PostHogAPI.ingestionWarnings(projectID: projectID, window: .sevenDays)
 
-        // Saved answers first, so the list is on screen before PostHog is.
+        // Saved answers first, read side by side, so the list is on screen
+        // before PostHog is.
         if checkedAt == nil {
+            async let savedAlerts: (value: Page<InsightAlert>, savedAt: Date)? = client.savedCopy(alertsEndpoint)
+            async let savedHealth: (value: Page<HealthIssue>, savedAt: Date)? = client.savedCopy(healthEndpoint)
+            async let savedErrors: (value: ErrorTrackingResponse, savedAt: Date)? = client.savedCopy(errorsEndpoint)
+            async let savedSignals: (value: Page<SignalReport>, savedAt: Date)? = client.savedCopy(signalsEndpoint)
+            async let savedTasks: (value: Page<AgentTask>, savedAt: Date)? = client.savedCopy(tasksEndpoint)
+            let copies = await (savedAlerts, savedHealth, savedErrors, savedSignals, savedTasks)
             var saved = TodayNeedsInput()
-            var savedAt: Date?
-            func note(_ date: Date) { savedAt = max(savedAt ?? date, date) }
-            if let copy: (value: Page<InsightAlert>, savedAt: Date) = await client.savedCopy(alertsEndpoint) {
-                saved.alerts = copy.value.results; note(copy.savedAt)
-            }
-            if let copy: (value: Page<HealthIssue>, savedAt: Date) = await client.savedCopy(healthEndpoint) {
-                saved.health = copy.value.results; note(copy.savedAt)
-            }
-            if let copy: (value: ErrorTrackingResponse, savedAt: Date) = await client.savedCopy(errorsEndpoint) {
-                saved.errors = copy.value.issues; note(copy.savedAt)
-            }
-            if let copy: (value: Page<SignalReport>, savedAt: Date) = await client.savedCopy(signalsEndpoint) {
-                saved.signals = copy.value.results; note(copy.savedAt)
-            }
-            if let copy: (value: Page<AgentTask>, savedAt: Date) = await client.savedCopy(tasksEndpoint) {
-                saved.tasks = copy.value.results; note(copy.savedAt)
-            }
+            saved.alerts = copies.0?.value.results ?? []
+            saved.health = copies.1?.value.results ?? []
+            saved.errors = copies.2?.value.issues ?? []
+            saved.signals = copies.3?.value.results ?? []
+            saved.tasks = copies.4?.value.results ?? []
+            let savedAt = [copies.0?.savedAt, copies.1?.savedAt, copies.2?.savedAt, copies.3?.savedAt, copies.4?.savedAt]
+                .compactMap { $0 }.max()
             if let savedAt, self.projectID == projectID, checkedAt == nil {
                 publish(TodayNeedsRanking.needs(from: saved, now: now))
                 checkedAt = savedAt
+                RequestTrace.record("ui today-saved")
             }
         }
 
         async let alerts: Outcome<Page<InsightAlert>> = Self.read(client, alertsEndpoint)
         async let health: Outcome<Page<HealthIssue>> = Self.read(client, healthEndpoint)
-        // Signals and Inbox are the two heavy pages (each task embeds its
-        // runs), and both change on the scale of hours. A copy younger than
-        // ten minutes is used as it is.
+        // Signals is a heavy page that changes on the scale of hours; a copy
+        // younger than ten minutes is used as it is.
         async let signals: Outcome<Page<SignalReport>> = Self.attempt {
             try await client.sendCached(signalsEndpoint, ttl: 10 * 60)
-        }
-        async let tasks: Outcome<Page<AgentTask>> = Self.attempt {
-            try await client.sendCached(tasksEndpoint, ttl: 10 * 60)
         }
         async let ingestion: Outcome<[IngestionWarning]> = Self.attempt {
             try IngestionWarning.decodeList(from: try await client.data(for: ingestionEndpoint))
         }
         async let errors: Outcome<ErrorTrackingResponse> = Self.read(client, errorsEndpoint)
 
-        let results = await (alerts, health, signals, tasks, ingestion, errors)
+        let results = await (alerts, health, signals, ingestion, errors)
         guard self.projectID == projectID, !Task.isCancelled else { return }
 
         var input = TodayNeedsInput()
         input.alerts = record(.alerts, results.0)?.results ?? []
         input.health = record(.health, results.1)?.results ?? []
         input.signals = record(.signals, results.2)?.results ?? []
-        input.tasks = record(.inbox, results.3)?.results ?? []
-        input.ingestion = record(.ingestion, results.4) ?? []
-        input.errors = record(.errors, results.5)?.issues ?? []
-
+        input.ingestion = record(.ingestion, results.3) ?? []
+        input.errors = record(.errors, results.4)?.issues ?? []
+        // Until Inbox answers, its last copy stands in, and "all clear" waits.
+        input.tasks = rawInboxTasks
         publish(TodayNeedsRanking.needs(from: input, now: now))
         checkedAt = now
+        RequestTrace.record("ui today-live")
+
+        // Inbox last, and on its own. PostHog's task list cannot be trimmed:
+        // every task carries its whole run history, nearly 100 KB each, and
+        // there is no count or status filter. So Today reads the newest two,
+        // only after the other checks have answered, and reuses a copy for
+        // half an hour.
+        let tasks: Outcome<Page<AgentTask>> = await Self.readCached(client, tasksEndpoint, ttl: 30 * 60)
+        guard self.projectID == projectID, !Task.isCancelled else { return }
+        input.tasks = record(.inbox, tasks)?.results ?? []
+        rawInboxTasks = input.tasks
+        publish(TodayNeedsRanking.needs(from: input, now: now))
+        needsSettled = true
         TodayPreferences(projectID: projectID).lastVisit = now
+        RequestTrace.record("ui today-inbox")
     }
 
     /// Applies this device's snoozes to the ranked list.
@@ -234,6 +245,7 @@ final class TodayFeedStore {
         }
         let visitors = await web
         guard self.projectID == projectID else { return }
+        defer { RequestTrace.record("ui today-numbers") }
         numbers = Array((tiles + visitors).prefix(TodayPreferences.maxNumbers))
         let sources = [tiles.isEmpty ? nil : "your pinned dashboard", visitors.isEmpty ? nil : "your site"].compactMap { $0 }
         suggestionNote = "Suggested from \(ListFormatter.localizedString(byJoining: sources)). Choose your own any time."
@@ -267,7 +279,13 @@ final class TodayFeedStore {
             PostHogAPI.dashboard(projectID: projectID, dashboardID: dashboardID)
         ) else { return [] }
         var metrics: [SharedSnapshot.Metric] = []
-        for tile in dashboard.tiles.sorted(by: { ($0.order ?? 0) < ($1.order ?? 0) }) {
+        // The first few insight tiles only: a dashboard of tables has no
+        // single number to lift, and trying every tile would compute them all.
+        let candidates = dashboard.tiles
+            .sorted(by: { ($0.order ?? 0) < ($1.order ?? 0) })
+            .filter { $0.insight != nil }
+            .prefix(4)
+        for tile in candidates {
             guard metrics.count < 3, let insight = tile.insight else { continue }
             if let metric = SharedSnapshot.Metric(insight: insight, dashboardID: dashboardID) {
                 metrics.append(metric)
@@ -329,6 +347,7 @@ final class TodayFeedStore {
         runningExperiments = (experimentResult?.results ?? []).filter { $0.status == .running && !$0.archived }
         runningSurveys = (surveyResult?.results ?? []).filter(\.isRunning)
         changesLoaded = true
+        RequestTrace.record("ui today-changes")
 
         // One small query, and only when a survey is running to count for.
         guard !runningSurveys.isEmpty else { return }
@@ -374,6 +393,7 @@ final class TodayFeedStore {
         }
         watching = Self.worthWatching(list.results)
         watchingLoaded = true
+        RequestTrace.record("ui today-watching")
     }
 
     static func worthWatching(_ recordings: [SessionRecording]) -> [SessionRecording] {
@@ -398,6 +418,14 @@ final class TodayFeedStore {
 
     nonisolated private static func read<T: Decodable & Sendable>(_ client: PostHogClient, _ endpoint: Endpoint) async -> Outcome<T> {
         await attempt { try await client.send(endpoint) }
+    }
+
+    nonisolated private static func readCached<T: Decodable & Sendable>(
+        _ client: PostHogClient,
+        _ endpoint: Endpoint,
+        ttl: TimeInterval
+    ) async -> Outcome<T> {
+        await attempt { try await client.sendCached(endpoint, ttl: ttl) }
     }
 
     nonisolated private static func attempt<T: Sendable>(_ body: () async throws -> T) async -> Outcome<T> {

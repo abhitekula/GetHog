@@ -81,7 +81,7 @@ struct RootView: View {
     @Environment(NavPreferences.self) private var nav
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @SceneStorage("selectedTab") private var selectedTab: AppTab = .dashboards
+    @SceneStorage("selectedTab") private var selectedTab: AppTab = .today
     /// The search tab's stack. Heterogeneous — a screen result pushes an
     /// `AppTab`, the root it lands on then pushes its own issues, logs and
     /// traces into the same stack, and an object result pushes a dashboard or a
