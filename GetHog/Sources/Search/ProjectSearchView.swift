@@ -78,7 +78,7 @@ struct ProjectSearchView: View {
             }
         }
         .listRowSpacing(Theme.Space.xs)
-        .pageSurface()
+        .pinnedSearchSurface()
         .navigationTitle("Browse")
         .toolbar { ProjectSwitcher() }
         .projectSubtitle()

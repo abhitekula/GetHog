@@ -114,7 +114,12 @@ final class DashboardsStore {
 
     func contentState(isAvailable: Bool) -> DashboardCollectionContentState {
         guard isAvailable else { return .unavailable }
-        if isLoading { return .loading }
+        // Loading only while there is nothing to show. A reload — which every
+        // return to this tab starts — used to swap the list for a spinner and
+        // back: the rows blinked, the scroll position was lost, and the
+        // navigation bar re-attached to a different scroll view, which is how
+        // the large title came back under the bar's leading control.
+        if dashboards.isEmpty, isLoading { return .loading }
         if dashboards.isEmpty, let error { return .failed(error) }
         return dashboards.isEmpty ? .empty : .loaded
     }

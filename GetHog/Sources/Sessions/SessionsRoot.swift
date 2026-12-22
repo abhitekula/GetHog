@@ -873,7 +873,7 @@ struct SessionsRoot: View {
         }
         .accessibilityIdentifier("gethog.sessions-list")
         .listRowSpacing(Theme.Space.xs)
-        .pageSurface()
+        .pinnedSearchSurface()
         .skeleton(store.isLoading && store.recordings.isEmpty)
     }
 

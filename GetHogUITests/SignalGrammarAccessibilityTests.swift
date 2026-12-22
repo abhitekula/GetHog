@@ -318,13 +318,15 @@ final class SignalGrammarAccessibilityTests: XCTestCase {
         let app = DemoLaunch.launch(tab: "dashboards")
         DemoLaunch.settle(app)
 
-        let switcher = app.descendants(matching: .any).matching(
+        // The first match can be a toolbar container that repeats the
+        // control's label; the control is the reachable one.
+        let candidates = app.descendants(matching: .any).matching(
             NSPredicate(format: "label BEGINSWITH %@", "Current project:")
-        ).firstMatch
-
-        XCTAssertTrue(switcher.exists)
-        XCTAssertTrue(switcher.isHittable)
-        switcher.tap()
+        )
+        XCTAssertTrue(candidates.firstMatch.waitForExistence(timeout: 5))
+        let switcher = candidates.allElementsBoundByIndex.first { $0.isHittable }
+        XCTAssertNotNil(switcher, "No reachable project switcher.")
+        switcher?.tap()
         let menuProject = app.buttons.matching(
             NSPredicate(format: "label BEGINSWITH %@", "Starling Metrics Lab")
         ).firstMatch

@@ -264,6 +264,21 @@ private struct ScreenChrome: ViewModifier {
 }
 
 extension View {
+    /// `pageSurface()` for a list under a pinned search field.
+    ///
+    /// The soft top edge fades content out under the bar, which reads well
+    /// under the title alone. Under a search field that is always shown, rows
+    /// slid behind the transparent field and both texts showed through each
+    /// other. A hard edge gives the bar and the field one opaque backing.
+    @ViewBuilder
+    func pinnedSearchSurface() -> some View {
+        #if os(iOS)
+        pageSurface().scrollEdgeEffectStyle(.hard, for: .top)
+        #else
+        pageSurface()
+        #endif
+    }
+
     /// Shows the current project under the title, on the app's ground.
     /// Pair with `ProjectSwitcher`.
     func projectSubtitle() -> some View {

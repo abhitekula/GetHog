@@ -980,7 +980,7 @@ struct EventsRoot: View {
                 .listRowSeparator(.hidden)
         }
         .listRowSpacing(Theme.Space.xs)
-        .pageSurface()
+        .pinnedSearchSurface()
         .skeleton(store.isLoading && store.events.isEmpty)
         // Three rotors, and each one is a question this feed already answers for
         // a reader who can see it and answered for nobody else.

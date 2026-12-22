@@ -8,9 +8,24 @@ import SwiftUI
 /// bug, not a cosmetic one, so this sits in the toolbar of every root screen.
 struct ProjectSwitcher: ToolbarContent {
     var body: some ToolbarContent {
+        // Trailing on iPhone and iPad, with the screen's other controls.
+        //
+        // It was the leading item. A large title starts at the same leading
+        // edge one line lower, and whenever the title and its list got out of
+        // step — returning to a scrolled tab, the tab bar minimizing
+        // mid-scroll — the title was laid out a line too high and the glass
+        // button sat on its first letters ("ssions"). On the trailing side
+        // there is nothing for it to cover. The project's name stays in the
+        // subtitle under the title.
+        #if os(iOS)
+        ToolbarItem(placement: .topBarTrailing) {
+            ProjectSwitcherMenu()
+        }
+        #else
         ToolbarItem(placement: .topBarLeading) {
             ProjectSwitcherMenu()
         }
+        #endif
     }
 }
 
