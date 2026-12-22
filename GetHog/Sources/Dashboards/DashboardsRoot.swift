@@ -95,10 +95,16 @@ final class DashboardsStore {
         defer {
             if token == generation, loadedScope == scope { isLoading = false }
         }
+        let endpoint = PostHogAPI.dashboards(projectID: scope.projectID)
+        // Open on the last list this device saw while PostHog is asked again.
+        if dashboards.isEmpty,
+           let saved: (value: Page<DashboardSummary>, savedAt: Date) = await client.savedCopy(endpoint),
+           token == generation, loadedScope == scope, dashboards.isEmpty {
+            dashboards = saved.value.results.filter { !$0.title.isEmpty }
+            loadedAt = saved.savedAt
+        }
         do {
-            let page: Page<DashboardSummary> = try await client.send(
-                PostHogAPI.dashboards(projectID: scope.projectID)
-            )
+            let page: Page<DashboardSummary> = try await client.send(endpoint)
             guard token == generation, loadedScope == scope else { return }
             dashboards = page.results.filter { !$0.title.isEmpty }
             loadedAt = Date()
@@ -156,6 +162,7 @@ struct DashboardsRoot: View {
     @Environment(\.openWindow) private var openWindow
     #endif
     @State private var store = DashboardsStore()
+    @State private var revisit = RevisitGate()
     @State private var pinnedPreviewStore = DashboardPreviewStore()
     @State private var quickPreviewStore = DashboardPreviewStore()
     @State private var search = ""
@@ -267,7 +274,12 @@ struct DashboardsRoot: View {
             .searchable(text: $search, prompt: "Search dashboards")
 #endif
             .task(id: loadScope) {
-                await loadScope.load(store: store, client: model.client)
+                if revisit.shouldLoad(
+                    loadScope,
+                    isShowingData: !store.dashboards.isEmpty && store.error == nil
+                ) {
+                    await loadScope.load(store: store, client: model.client)
+                }
                 applyDebugSelectionIfNeeded()
             }
     }
@@ -397,7 +409,12 @@ struct DashboardsRoot: View {
             .searchable(text: $search, prompt: "Search dashboards")
             #endif
             .task(id: loadScope) {
-                await loadScope.load(store: store, client: model.client)
+                if revisit.shouldLoad(
+                    loadScope,
+                    isShowingData: !store.dashboards.isEmpty && store.error == nil
+                ) {
+                    await loadScope.load(store: store, client: model.client)
+                }
                 applyDebugSelectionIfNeeded()
             }
     }

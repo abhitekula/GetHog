@@ -14,6 +14,7 @@ import SwiftUI
 struct TodayRoot: View {
     @Environment(AppModel.self) private var model
     @State private var briefing = TodayBriefingStore()
+    @State private var revisit = RevisitGate()
     @State private var triage = ErrorTriageController()
     @State private var opensPinnedDashboard = false
 
@@ -27,6 +28,7 @@ struct TodayRoot: View {
             .screenRefreshable { await refresh() }
             .task(id: model.projectID) {
                 model.reloadBriefingSnapshot()
+                guard revisit.shouldLoad(model.projectID, isShowingData: briefing.checkedAt != nil) else { return }
                 await loadBriefing()
             }
             .accessibilityIdentifier(AppTab.today.selectedRootAccessibilityIdentifier)

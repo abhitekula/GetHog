@@ -575,6 +575,7 @@ struct EventsRoot: View {
     @Environment(OpenDetails.self) private var openDetails
     @Environment(CSVExportCoordinator.self) private var exporter: CSVExportCoordinator?
     @State private var store = EventsStore()
+    @State private var revisit = RevisitGate()
     @State private var search = ""
     /// The free text the server has actually been asked about, set by reload.
     /// While the live text differs from this, the list narrows locally.
@@ -761,6 +762,13 @@ struct EventsRoot: View {
                 .onSubmit(of: .search) { Task { await reload() } }
                 .task(id: filterSignature) {
                     AppTips.refresh(from: model)
+                    // A shorter window than other screens: this is a live
+                    // feed, and a minute-old top row is already behind.
+                    guard revisit.shouldLoad(
+                        "\(model.projectID ?? 0)|\(filterSignature)",
+                        isShowingData: !store.events.isEmpty && store.failure == nil,
+                        window: 20
+                    ) else { return }
                     await reload()
                 }
                 .onDisappear { liveTail.stop() }

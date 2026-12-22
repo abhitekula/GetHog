@@ -127,15 +127,23 @@ final class ErrorTrackingStore {
     ) async -> Bool {
         isLoading = true
         defer { isLoading = false }
+        let endpoint = PostHogAPI.errorTrackingIssues(
+            projectID: projectID,
+            dateFrom: window.rawValue,
+            orderBy: order.rawValue,
+            limit: Self.limit
+        )
+        // Open on the last answer this device saw for the same window and
+        // order while PostHog is asked again.
+        if issues.isEmpty,
+           let saved: (value: ErrorTrackingResponse, savedAt: Date) = await client.savedCopy(endpoint),
+           issues.isEmpty {
+            issues = saved.value.issues
+            coverage = saved.value.coverage(requestedLimit: Self.limit)
+            loadedAt = saved.savedAt
+        }
         do {
-            let response: ErrorTrackingResponse = try await client.send(
-                PostHogAPI.errorTrackingIssues(
-                    projectID: projectID,
-                    dateFrom: window.rawValue,
-                    orderBy: order.rawValue,
-                    limit: Self.limit
-                )
-            )
+            let response: ErrorTrackingResponse = try await client.send(endpoint)
             issues = response.issues
             coverage = response.coverage(requestedLimit: Self.limit)
             loadedAt = Date()
@@ -157,6 +165,7 @@ struct ErrorTrackingRoot: View {
     @Environment(OpenDetails.self) private var openDetails
 
     @State private var store = ErrorTrackingStore()
+    @State private var revisit = RevisitGate()
     /// Owned here, at the level both the list and the detail pane can see.
     ///
     /// It has to outlive the detail screen: on iPad the detail pane is rebuilt
@@ -254,6 +263,10 @@ struct ErrorTrackingRoot: View {
         // result choose different containers; putting the task on `issueList`
         // lets that swap cancel and restart the request that caused it.
         .task(id: LoadKey(projectID: model.projectID, window: window, order: order)) {
+            guard revisit.shouldLoad(
+                LoadKey(projectID: model.projectID, window: window, order: order),
+                isShowingData: !store.issues.isEmpty && store.error == nil
+            ) else { return }
             await load()
         }
     }

@@ -181,12 +181,23 @@ final class SessionsStore {
             }
         }
 
+        let endpoint = PostHogAPI.sessionRecordings(
+            projectID: projectID, limit: pageSize, filter: filter
+        )
+        // Open on the last page this device saw for the same filter while
+        // PostHog is asked again. Paging stays off until the live answer
+        // arrives, so a saved cursor is never followed.
+        if recordings.isEmpty,
+           let saved: (value: RecordingList, savedAt: Date) = await client.savedCopy(endpoint),
+           token == generation,
+           preparedAuthority == authority,
+           loadedAuthority == authority,
+           recordings.isEmpty {
+            recordings = saved.value.results
+            loadedAt = saved.savedAt
+        }
         do {
-            let list: RecordingList = try await client.send(
-                PostHogAPI.sessionRecordings(
-                    projectID: projectID, limit: pageSize, filter: filter
-                )
-            )
+            let list: RecordingList = try await client.send(endpoint)
             guard token == generation,
                   preparedAuthority == authority,
                   loadedAuthority == authority
@@ -422,6 +433,7 @@ struct SessionsRoot: View {
     @Environment(\.openWindow) private var openWindow
     #endif
     @State private var store = SessionsStore()
+    @State private var revisit = RevisitGate()
     @State private var showsFilters = false
     /// The current page tail only while it remains on screen. A visibility
     /// callback can arrive while Replay Vision enrichment still owns the page
@@ -628,6 +640,10 @@ struct SessionsRoot: View {
                         try? await Task.sleep(for: .milliseconds(400))
                         guard !Task.isCancelled else { return }
                     }
+                    guard revisit.shouldLoad(
+                        loadTaskID,
+                        isShowingData: !store.recordings.isEmpty && store.error == nil
+                    ) else { return }
                     await load()
                 }
                 .onChange(of: store.requestSignature) { _, _ in

@@ -72,10 +72,20 @@ final class FlagsStore {
         defer {
             if token == generation { isLoading = false }
         }
+        let endpoint = PostHogAPI.featureFlags(projectID: projectID)
+        // Open on the last list this device saw, stamped with when, while
+        // PostHog is asked for the current one.
+        if flags.isEmpty,
+           let saved: (value: Page<FeatureFlag>, savedAt: Date) = await client.savedCopy(endpoint),
+           token == generation, loadedProjectID == projectID, flags.isEmpty {
+            flags = saved.value.results
+                .filter { !$0.deleted }
+                .sorted { $0.key.localizedCaseInsensitiveCompare($1.key) == .orderedAscending }
+            toggles.reconcile(with: flags)
+            loadedAt = saved.savedAt
+        }
         do {
-            let page: Page<FeatureFlag> = try await client.send(
-                PostHogAPI.featureFlags(projectID: projectID)
-            )
+            let page: Page<FeatureFlag> = try await client.send(endpoint)
             guard token == generation, loadedProjectID == projectID else { return }
             flags = page.results
                 .filter { !$0.deleted }
@@ -116,6 +126,7 @@ struct FlagsRoot: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(OpenDetails.self) private var openDetails
     @State private var store = FlagsStore()
+    @State private var revisit = RevisitGate()
     @State private var search = ""
 
     /// The open flag, and deliberately **not** `@State`.
@@ -218,6 +229,10 @@ struct FlagsRoot: View {
                 #endif
                 .task(id: model.projectID) {
                     AppTips.refresh(from: model)
+                    guard revisit.shouldLoad(
+                        model.projectID,
+                        isShowingData: !store.flags.isEmpty && store.error == nil
+                    ) else { return }
                     await load()
                 }
                 .onChange(of: model.projectID) { _, _ in
