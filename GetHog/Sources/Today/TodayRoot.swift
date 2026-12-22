@@ -3,22 +3,20 @@ import GetHogKit
 import GetHogUI
 import SwiftUI
 
-/// The first screen: the numbers this project agreed matter, and whether they
-/// moved.
+/// The first screen: what needs you, the numbers you check, what changed,
+/// and the sessions worth watching — in that order, because that is the
+/// order a morning glance asks them.
 ///
-/// Built on the widget snapshot rather than its own fetch. The snapshot is
-/// already published on every foreground from the pinned dashboard, so Today
-/// opens instantly, works with no connection, spends nothing from the query
-/// budget, and can never disagree with the home-screen widget showing the same
-/// metric.
+/// "Needs you" loads first and is the only section that decides the verdict.
+/// The sections under it load when they scroll into view, so their queries
+/// are only spent on a person who looks that far.
 struct TodayRoot: View {
     @Environment(AppModel.self) private var model
-    @State private var briefing = TodayBriefingStore()
+    @State private var feed = TodayFeedStore()
     @State private var revisit = RevisitGate()
     @State private var triage = ErrorTriageController()
-    @State private var opensPinnedDashboard = false
-
-    private var snapshot: SharedSnapshot? { model.briefingSnapshot }
+    @State private var editsNumbers = false
+    @State private var isLoadingNeeds = false
 
     var body: some View {
         content
@@ -28,133 +26,77 @@ struct TodayRoot: View {
             .screenRefreshable { await refresh() }
             .task(id: model.projectID) {
                 model.reloadBriefingSnapshot()
-                guard revisit.shouldLoad(model.projectID, isShowingData: briefing.checkedAt != nil) else { return }
-                await loadBriefing()
+                guard revisit.shouldLoad(model.projectID, isShowingData: feed.checkedAt != nil) else { return }
+                await loadNeeds()
+            }
+            .sheet(isPresented: $editsNumbers) {
+                if let projectID = model.projectID {
+                    TodayNumbersPicker(
+                        projectID: projectID,
+                        initial: feed.preferences?.numbers ?? []
+                    ) { chosen in
+                        feed.choose(chosen)
+                        Task { await loadNumbers() }
+                    }
+                }
             }
             .accessibilityIdentifier(AppTab.today.selectedRootAccessibilityIdentifier)
     }
 
-    @ViewBuilder
     private var content: some View {
-        PageScaffold(spacing: Theme.Space.xl) {
-            TodayStamp(
-                checkedAt: briefing.checkedAt ?? snapshot?.capturedAt,
-                verdict: briefing.verdict,
-                isLoading: briefing.isLoading && briefing.checkedAt == nil
-            )
-            TodayAttentionSection(store: briefing, triage: triage)
-            if let snapshot, !snapshot.metrics.isEmpty {
-                TodayMetricsSection(snapshot: snapshot)
-            } else if snapshot?.metricSource == .pinnedDashboard,
-                      let pinned = model.briefingPinnedDashboard {
-                uncomputedPinned(pinned)
-            } else if !briefing.isLoading {
-                noMetrics
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: Theme.Space.xl) {
+                TodayStamp(store: feed, isLoading: isLoadingNeeds)
+                TodayNeedsSection(store: feed, triage: triage)
+                TodayNumbersSection(store: feed) { editsNumbers = true }
+                    .task(id: model.projectID) {
+                        guard !feed.numbersLoaded else { return }
+                        await loadNumbers()
+                    }
+                TodayChangesSection(store: feed)
+                    .task(id: model.projectID) {
+                        guard !feed.changesLoaded, let client = model.client, let projectID = model.projectID else { return }
+                        await feed.loadChanges(client: client, projectID: projectID)
+                    }
+                TodayWatchingSection(store: feed)
+                    .frame(minHeight: 1)
+                    .task(id: model.projectID) {
+                        guard !feed.watchingLoaded, let client = model.client, let projectID = model.projectID else { return }
+                        await feed.loadWatching(client: client, projectID: projectID)
+                    }
             }
+            .padding(.horizontal, Theme.Space.l)
+            .padding(.vertical, Theme.Space.l)
+            .frame(maxWidth: 760, alignment: .leading)
+            .frame(maxWidth: .infinity)
         }
-        .background(Theme.pageBackground)
-        .navigationDestination(isPresented: $opensPinnedDashboard) {
-            if let pinned = model.briefingPinnedDashboard {
-                DashboardDetailView(dashboardID: pinned.id, title: pinned.title)
-            }
-        }
+        .pageSurface()
     }
 
-    /// A pinned dashboard whose insights PostHog has not computed lately has
-    /// no numbers for the briefing to lift. Saying "nothing pinned" there
-    /// would be false; opening it computes the tiles on screen.
-    private func uncomputedPinned(_ pinned: SnapshotPinnedDashboard) -> some View {
-        CollectionEmptyState(
-            title: "No recent numbers on \(pinned.title)",
-            systemImage: "clock.arrow.circlepath",
-            message: "PostHog hasn't computed its insights lately. Open it and GetHog computes the ones you can see.",
-            actionTitle: "Open dashboard",
-            action: { opensPinnedDashboard = true }
+    private func loadNeeds() async {
+        guard let client = model.client, let projectID = model.projectID else { return }
+        isLoadingNeeds = true
+        defer { isLoadingNeeds = false }
+        await feed.loadNeeds(client: client, projectID: projectID)
+    }
+
+    private func loadNumbers() async {
+        guard let client = model.client, let projectID = model.projectID else { return }
+        await feed.loadNumbers(
+            client: client,
+            projectID: projectID,
+            snapshot: model.briefingSnapshot,
+            pinnedDashboardID: model.briefingPinnedDashboard?.id
         )
-    }
-
-    private var noMetrics: some View {
-        CollectionEmptyState(
-            title: "Nothing pinned yet",
-            systemImage: "pin",
-            message: "Pin a dashboard in PostHog and its headline numbers appear here, with how they moved."
-        )
-    }
-
-    private func loadBriefing() async {
-        guard let client = model.client, let projectID = model.projectID,
-              model.connectivity.isOnline
-        else { return }
-        await briefing.load(client: client, projectID: projectID)
     }
 
     private func refresh() async {
-        async let snapshot: Bool = model.publishWidgetSnapshot()
-        async let attention: Void = loadBriefing()
-        _ = await (snapshot, attention)
-    }
-}
-
-/// When the briefing was read, and whether anything needs the reader.
-struct TodayStamp: View {
-    let checkedAt: Date?
-    let verdict: TodayVerdict
-    var isLoading = false
-
-    var body: some View {
-        Group {
-            if isLoading {
-                Label("Checking…", systemImage: "clock")
-            } else if let checkedAt {
-                Text(Self.line(checkedAt: checkedAt, verdict: verdict))
-            }
-        }
-        .font(.subheadline)
-        .foregroundStyle(Theme.Ink.secondary)
-        .accessibilityIdentifier("gethog.today.stamp")
-    }
-
-    static func line(checkedAt: Date, verdict: TodayVerdict) -> String {
-        let time = checkedAt.formatted(date: .omitted, time: .shortened)
-        guard let phrase = verdict.phrase else { return "Checked \(time)" }
-        return "Checked \(time) · \(phrase)"
-    }
-}
-
-/// The pinned dashboard's headline numbers, each with its trend.
-struct TodayMetricsSection: View {
-    let snapshot: SharedSnapshot
-
-    private let columns = [
-        GridItem(.adaptive(minimum: 160), spacing: Theme.Space.m, alignment: .top),
-    ]
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Theme.Space.m) {
-            SectionLabel(
-                text: snapshot.metricSource == .pinnedDashboard ? "Pinned" : "Key numbers",
-                productMark: .dashboard
-            )
-            LazyVGrid(columns: columns, alignment: .leading, spacing: Theme.Space.m) {
-                ForEach(snapshot.metrics.prefix(6)) { metric in
-                    destination(for: metric)
-                }
-            }
-        }
-    }
-
-    @ViewBuilder
-    private func destination(for metric: SharedSnapshot.Metric) -> some View {
-        if let dashboardID = metric.dashboardID {
-            NavigationLink {
-                DashboardDetailView(dashboardID: dashboardID)
-            } label: {
-                TodayMetricCard(metric: metric)
-            }
-            .buttonStyle(.plain)
-        } else {
-            TodayMetricCard(metric: metric)
-        }
+        guard let client = model.client, let projectID = model.projectID else { return }
+        async let needs: Void = loadNeeds()
+        async let numbers: Void = loadNumbers()
+        async let changes: Void = feed.loadChanges(client: client, projectID: projectID)
+        async let watching: Void = feed.loadWatching(client: client, projectID: projectID)
+        _ = await (needs, numbers, changes, watching)
     }
 }
 

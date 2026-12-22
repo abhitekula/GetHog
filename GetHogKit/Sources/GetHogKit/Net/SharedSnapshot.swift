@@ -246,7 +246,13 @@ extension SharedSnapshot.Metric {
     ///   side, beside the suite below.
     public init?(tile: Tile, dashboardID: Int?) {
         guard let insight = tile.insight else { return nil }
+        self.init(insight: insight, dashboardID: dashboardID)
+    }
+
+    /// The same rule for an insight read on its own — Today's chosen numbers.
+    public init?(insight: Insight, dashboardID: Int?) {
         let id = String(insight.id)
+        let tile = (title: insight.title, renderModel: insight.renderModel)
 
         switch tile.renderModel {
         case .hogQL(let visualization):

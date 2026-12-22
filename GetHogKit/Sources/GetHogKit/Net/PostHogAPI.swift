@@ -255,12 +255,17 @@ public enum PostHogAPI {
 
     // MARK: - Web analytics
 
-    public static func webOverview(projectID: Int, dateFrom: String = "-7d") -> Endpoint {
-        queryEndpoint(projectID: projectID, query: [
+    public static func webOverview(projectID: Int, dateFrom: String = "-7d", compare: Bool = false) -> Endpoint {
+        var query: [String: Any] = [
             "kind": "WebOverviewQuery",
             "dateRange": ["date_from": dateFrom],
             "properties": [],
-        ])
+        ]
+        // Asks PostHog for the previous period too, so a number can say how
+        // it moved. Omitted otherwise, keeping existing request bodies — and
+        // so their saved copies — byte-identical.
+        if compare { query["compareFilter"] = ["compare": true] }
+        return queryEndpoint(projectID: projectID, query: query)
     }
 
     /// One web-stats table, broken down by one dimension.

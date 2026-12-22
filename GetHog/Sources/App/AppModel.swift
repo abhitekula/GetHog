@@ -1232,6 +1232,8 @@ final class AppModel {
         projectsByOrganization = [:]
         organizationError = nil
         UserDefaults.standard.removeObject(forKey: "selectedOrganizationID")
+        // Today's chosen insights and snoozed problems name this account's data.
+        TodayPreferences.clearAll()
         phase = .onboarding
         return true
     }
