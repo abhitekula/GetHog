@@ -90,9 +90,9 @@ final class TodayFeedStore {
         let alertsEndpoint = PostHogAPI.alerts(projectID: projectID, insightID: nil)
         let healthEndpoint = PostHogAPI.healthIssues(projectID: projectID)
         let signalsEndpoint = PostHogAPI.signalReports(projectID: projectID)
-        // Ten, not the Inbox's fifty: each task embeds its runs, and fifty
+        // Five, not the Inbox's fifty: each task embeds its runs, and fifty
         // can run to megabytes. Today needs only the newest.
-        let tasksEndpoint = PostHogAPI.tasks(projectID: projectID, limit: 10)
+        let tasksEndpoint = PostHogAPI.tasks(projectID: projectID, limit: 5)
         let errorsEndpoint = PostHogAPI.errorTrackingIssues(
             projectID: projectID,
             dateFrom: "-7d",
@@ -129,8 +129,15 @@ final class TodayFeedStore {
 
         async let alerts: Outcome<Page<InsightAlert>> = Self.read(client, alertsEndpoint)
         async let health: Outcome<Page<HealthIssue>> = Self.read(client, healthEndpoint)
-        async let signals: Outcome<Page<SignalReport>> = Self.read(client, signalsEndpoint)
-        async let tasks: Outcome<Page<AgentTask>> = Self.read(client, tasksEndpoint)
+        // Signals and Inbox are the two heavy pages (each task embeds its
+        // runs), and both change on the scale of hours. A copy younger than
+        // ten minutes is used as it is.
+        async let signals: Outcome<Page<SignalReport>> = Self.attempt {
+            try await client.sendCached(signalsEndpoint, ttl: 10 * 60)
+        }
+        async let tasks: Outcome<Page<AgentTask>> = Self.attempt {
+            try await client.sendCached(tasksEndpoint, ttl: 10 * 60)
+        }
         async let ingestion: Outcome<[IngestionWarning]> = Self.attempt {
             try IngestionWarning.decodeList(from: try await client.data(for: ingestionEndpoint))
         }

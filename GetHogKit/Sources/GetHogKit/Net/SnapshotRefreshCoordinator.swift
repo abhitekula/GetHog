@@ -220,7 +220,9 @@ public struct SnapshotRefreshCoordinator: Sendable {
         var part = PinnedMetrics()
         let summaries: Page<DashboardSummary>
         do {
-            summaries = try await client.send(PostHogAPI.dashboards(projectID: projectID, limit: 50))
+            // The same page the Dashboards tab reads, so the two share one request
+            // and one saved copy instead of fetching the list twice at launch.
+            summaries = try await client.send(PostHogAPI.dashboards(projectID: projectID))
             part.reachedTheAPI = true
         } catch {
             part.failure = failure(from: error)

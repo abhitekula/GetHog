@@ -99,7 +99,7 @@ struct GetHogApp: App {
                     AppTips.configure()
                     await model.bootstrap()
                     if let projectID = model.projectID {
-                        await SpotlightIndexer.reindex(projectID: projectID)
+                        await SpotlightIndexer.reindexIfStale(projectID: projectID)
                     }
                     QuickActions.refresh(projectID: model.projectID)
                 }

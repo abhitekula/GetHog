@@ -93,7 +93,7 @@ final class AppModel {
                 clearPublishedProjectData()
             }
             persistSelectedProject(selectedProject.id)
-            Task { await refreshCapabilities() }
+            Task { await refreshCapabilities(reuseRecent: true) }
         }
     }
 
@@ -533,7 +533,7 @@ final class AppModel {
             await selectOrganization(id: storedOrgID, restoringProjectID: storedID)
         }
 
-        await refreshCapabilities()
+        await refreshCapabilities(reuseRecent: true)
         // A snapshot built while PostHog is silent would be saved data under a
         // fresh capture time. The reconnect path publishes once it answers.
         if connectivity.isOnline {
@@ -689,8 +689,18 @@ final class AppModel {
         }
     }
 
-    func refreshCapabilities() async {
+    /// Probes what this key may read.
+    ///
+    /// `reuseRecent` lets launch and project switches reuse a verdict this
+    /// device reached for the same sign-in and project in the last few hours:
+    /// four requests that otherwise ran ahead of everything on every launch.
+    /// A "Re-check access" button always asks PostHog again.
+    func refreshCapabilities(reuseRecent: Bool = false) async {
         guard let client, let scope = flagWriteScope else { return }
+        if reuseRecent, let recent = CapabilityMemory.recall(scope: scope) {
+            capabilities = recent
+            return
+        }
         do {
             let report = try await ScopePreflight(client: client)
                 .runRequiringValidCredential(projectID: scope.projectID)
@@ -699,6 +709,7 @@ final class AppModel {
             // not whichever session happens to be current when it returns.
             guard flagWriteScope == scope else { return }
             capabilities = report
+            CapabilityMemory.remember(report, scope: scope)
         } catch PostHogError.unauthorized {
             await invalidateRejectedCredential(ifCurrent: scope)
         } catch {
@@ -1234,6 +1245,7 @@ final class AppModel {
         UserDefaults.standard.removeObject(forKey: "selectedOrganizationID")
         // Today's chosen insights and snoozed problems name this account's data.
         TodayPreferences.clearAll()
+        CapabilityMemory.clearAll()
         phase = .onboarding
         return true
     }
@@ -1326,7 +1338,7 @@ final class AppModel {
         IntentDependencies.persistSelectedProject(id)
         Task {
             await publishWidgetSnapshot()
-            await SpotlightIndexer.reindex(projectID: id)
+            await SpotlightIndexer.reindexIfStale(projectID: id)
         }
     }
 

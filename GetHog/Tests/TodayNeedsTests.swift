@@ -68,3 +68,26 @@ struct TodayNeedsTests {
         #expect(!preferences.isSnoozed("error.a", now: Self.now))
     }
 }
+
+@Suite("Capability memory")
+struct CapabilityMemoryTests {
+    @Test("only a verdict PostHog gave is remembered, and only for its own sign-in")
+    func onlyAnsweredVerdictsAreKept() throws {
+        let defaults = try #require(UserDefaults(suiteName: "CapabilityMemoryTests-\(UUID().uuidString)"))
+        let scope = FlagWriteScope(projectID: 1, projectRegion: .usCloud, authSessionID: UUID())
+        let other = FlagWriteScope(projectID: 1, projectRegion: .usCloud, authSessionID: UUID())
+        var answered: [Capability: CapabilityStatus] = [:]
+        for capability in Capability.allCases { answered[capability] = .available }
+        answered[.flags] = .locked(scope: "feature_flag:read")
+
+        CapabilityMemory.remember(CapabilityReport(results: answered), scope: scope, defaults: defaults)
+        #expect(CapabilityMemory.recall(scope: scope, defaults: defaults)?.isAvailable(.flags) == false)
+        #expect(CapabilityMemory.recall(scope: other, defaults: defaults) == nil)
+        #expect(CapabilityMemory.recall(scope: scope, now: Date().addingTimeInterval(CapabilityMemory.lifetime + 1), defaults: defaults) == nil)
+
+        var flaky = answered
+        flaky[.events] = .failed("timed out")
+        CapabilityMemory.remember(CapabilityReport(results: flaky), scope: scope, defaults: defaults)
+        #expect(CapabilityMemory.recall(scope: scope, defaults: defaults) == nil)
+    }
+}

@@ -22,6 +22,28 @@ enum SpotlightIndexer {
     /// Three CRUD list calls, so it must stay tied to those explicit moments —
     /// the rate-limit budget is organisation-wide and shared with the user's own
     /// integrations.
+    /// How long an index stays good enough to skip rebuilding at launch.
+    static let refreshInterval: TimeInterval = 12 * 3_600
+    private static let lastIndexKey = "spotlight.lastIndex"
+
+    /// Reindexes only when this project was not indexed recently.
+    ///
+    /// Launch used to rebuild the whole index every time — the dashboard list,
+    /// a full page of insights (the heaviest read at launch) and the flags —
+    /// twice, once from bootstrap and once from restoring the project. Names
+    /// of dashboards and insights change on the scale of days; twice a day is
+    /// plenty, and a project switch still indexes the new project at once.
+    static func reindexIfStale(projectID: Int, now: Date = Date(), defaults: UserDefaults = .standard) async {
+        if let last = defaults.dictionary(forKey: lastIndexKey),
+           last["project"] as? Int == projectID,
+           let at = last["at"] as? Double,
+           now.timeIntervalSince1970 - at < refreshInterval {
+            return
+        }
+        defaults.set(["project": projectID, "at": now.timeIntervalSince1970], forKey: lastIndexKey)
+        await reindex(projectID: projectID)
+    }
+
     static func reindex(projectID: Int) async {
         guard CSSearchableIndex.isIndexingAvailable() else {
             log.debug("Spotlight indexing unavailable; skipping reindex.")
@@ -62,6 +84,7 @@ enum SpotlightIndexer {
     /// Removes everything GetHog has published. Called on sign-out and before
     /// each reindex.
     static func deindexAll() async {
+        UserDefaults.standard.removeObject(forKey: lastIndexKey)
         guard CSSearchableIndex.isIndexingAvailable() else { return }
         await delete(DashboardEntity.self)
         await delete(InsightEntity.self)
