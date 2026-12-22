@@ -187,13 +187,18 @@ final class DashboardDetailStore {
             let isBlank = computedAt == nil && !insight.hasDrawableResult
             guard isBlank || (age ?? .infinity) > Self.staleAfter else { continue }
             attempted.remove(tile.id)
-            enqueueCompute(tile.id, client: client, projectID: projectID)
+            enqueueCompute(tile.id, client: client, projectID: projectID, force: true)
         }
     }
 
-    private func enqueueCompute(_ tileID: Int, client: PostHogClient, projectID: Int) {
+    /// Tiles whose next computation must reach PostHog rather than reuse
+    /// this device's copy of an earlier one: pull-to-refresh's.
+    private var forcedComputes: Set<Int> = []
+
+    private func enqueueCompute(_ tileID: Int, client: PostHogClient, projectID: Int, force: Bool = false) {
         guard !computing.contains(tileID), !computeQueue.contains(tileID) else { return }
         attempted.insert(tileID)
+        if force { forcedComputes.insert(tileID) }
         computeQueue.append(tileID)
         pumpComputeQueue(client: client, projectID: projectID)
     }
@@ -204,23 +209,43 @@ final class DashboardDetailStore {
             guard let insightID = dashboard?.tiles.first(where: { $0.id == tileID })?.insight?.id
             else { continue }
             computing.insert(tileID)
+            let force = forcedComputes.remove(tileID) != nil
             let generation = computeGeneration
             Task { @MainActor [weak self] in
-                // Never answered from saved data: a stand-in would be stamped
-                // "computed just now" when it is nothing of the kind.
+                // Never answered from offline stand-ins: a stand-in would be
+                // stamped "computed" when it is nothing of the kind.
+                //
+                // A tile computed in the last `staleAfter` is answered from
+                // this device's copy of that computation. PostHog's dashboard
+                // read can keep returning no result for a tile long after the
+                // tile was computed on its own, and without this every visit —
+                // and every relaunch — computed the same tiles again.
+                //
+                // PostHog's own staleness decides first: a copy whose
+                // `cache_target_age` has passed is computed again. The hour is
+                // only the limit for a result that carries no such field.
+                let endpoint = PostHogAPI.computeInsight(projectID: projectID, insightID: insightID)
                 let result: Insight? = try? await PostHogClient.$allowsSavedStandIns.withValue(false) {
-                    try await client.send(
-                        PostHogAPI.computeInsight(projectID: projectID, insightID: insightID)
-                    )
+                    if !force {
+                        let saved: Insight = try await client.sendCached(endpoint, ttl: Self.staleAfter)
+                        if !Self.isPastTargetAge(saved) { return saved }
+                    }
+                    return try await client.send(endpoint)
                 }
                 guard let self, generation == self.computeGeneration else { return }
                 self.computing.remove(tileID)
                 if let result, result.hasDrawableResult {
-                    self.computed[tileID] = (result, Date())
+                    self.computed[tileID] = (result, result.lastRefresh ?? Date())
                 }
                 self.pumpComputeQueue(client: client, projectID: projectID)
             }
         }
+    }
+
+    /// Whether PostHog has said this result is due for recomputation.
+    static func isPastTargetAge(_ insight: Insight, now: Date = Date()) -> Bool {
+        guard let target = insight.cacheTargetAge else { return false }
+        return target <= now
     }
 
     private func resetComputed() {
@@ -229,6 +254,7 @@ final class DashboardDetailStore {
         computing = []
         attempted = []
         computeQueue = []
+        forcedComputes = []
     }
 
     var selectedPresentation: DashboardRenderedTile? {

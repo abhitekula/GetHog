@@ -36,6 +36,9 @@ public struct Insight: Sendable, Decodable, Identifiable {
     /// this app avoids showing stale numbers silently.
     public let lastRefresh: Date?
     public let isCached: Bool
+    /// When PostHog considers `result` due for recomputation. Absent on
+    /// older responses and on insights it never computed.
+    public let cacheTargetAge: Date?
 
     /// Ids of the dashboards this insight is a tile on. Empty is normal: an
     /// insight saved from the console's own editor belongs to no dashboard, and
@@ -76,6 +79,7 @@ public struct Insight: Sendable, Decodable, Identifiable {
         case createdAt = "created_at"
         case lastRefresh = "last_refresh"
         case isCached = "is_cached"
+        case cacheTargetAge = "cache_target_age"
     }
 
     public init(from decoder: any Decoder) throws {
@@ -114,6 +118,7 @@ public struct Insight: Sendable, Decodable, Identifiable {
         lastModifiedAt = date(.lastModifiedAt)
         createdAt = date(.createdAt)
         lastRefresh = date(.lastRefresh)
+        cacheTargetAge = date(.cacheTargetAge)
     }
 
     public var title: String {

@@ -85,6 +85,65 @@ struct DashboardTileComputeTests {
         #expect(await transport.computeRequests == 1)
     }
 
+    @Test("a tile computed on an earlier visit is drawn from this device, not computed again")
+    func computedTileIsReusedOnTheNextVisit() async throws {
+        let transport = UncomputedDashboardTransport()
+        let cache = ResponseCache(subdirectory: "DashboardTileComputeTests-\(UUID().uuidString)")
+        func client() -> PostHogClient {
+            PostHogClient(
+                auth: PersonalKeyAuthProvider(key: "phx_synthetic", region: .usCloud),
+                transport: transport,
+                responseCache: cache,
+                responseCacheNamespace: "synthetic-auth-epoch"
+            )
+        }
+
+        // First visit: PostHog's dashboard read has no result, so the tile is
+        // computed.
+        let first = DashboardDetailStore()
+        let firstClient = client()
+        await first.load(client: firstClient, projectID: 1, dashboardID: 9_301, refresh: false)
+        let tile = try #require(first.dashboard?.tiles.first)
+        first.computeIfNeeded(tileID: tile.id, client: firstClient, projectID: 1)
+        try await waitUntil { first.presentation(for: tile).computedAt != nil }
+        #expect(await transport.computeRequests == 1)
+
+        // Next visit, a fresh screen and client as after a relaunch: the
+        // dashboard read still has no result, and the tile draws at once.
+        let second = DashboardDetailStore()
+        let secondClient = client()
+        await second.load(client: secondClient, projectID: 1, dashboardID: 9_301, refresh: false)
+        second.computeIfNeeded(tileID: tile.id, client: secondClient, projectID: 1)
+        try await waitUntil { second.presentation(for: tile).computedAt != nil }
+        #expect(await transport.computeRequests == 1)
+
+        // Pull-to-refresh asks PostHog again.
+        second.recomputeStale(
+            visible: [tile.id],
+            client: secondClient,
+            projectID: 1,
+            now: Date().addingTimeInterval(DashboardDetailStore.staleAfter + 60)
+        )
+        try await waitUntil { !second.computing.contains(tile.id) }
+        #expect(await transport.computeRequests == 2)
+    }
+
+    @Test("PostHog's own target age decides when a reused tile is computed again")
+    func targetAgeRetiresReusedTile() throws {
+        func insight(_ extra: String) throws -> Insight {
+            try JSONDecoder().decode(Insight.self, from: Data("""
+            {"id": 1, "name": "Synthetic", "last_refresh": "2026-02-02T10:00:00Z"\(extra)}
+            """.utf8))
+        }
+        let now = try #require(PostHogDate.parse("2026-02-02T10:30:00Z"))
+        let due = try insight(#", "cache_target_age": "2026-02-02T10:15:00Z""#)
+        let notYet = try insight(#", "cache_target_age": "2026-02-02T11:00:00Z""#)
+        let unstated = try insight("")
+        #expect(DashboardDetailStore.isPastTargetAge(due, now: now))
+        #expect(!DashboardDetailStore.isPastTargetAge(notYet, now: now))
+        #expect(!DashboardDetailStore.isPastTargetAge(unstated, now: now))
+    }
+
     @Test("a failed computation is not retried by scrolling, only by refresh")
     func failedComputeWaitsForRefresh() async throws {
         let transport = UncomputedDashboardTransport(computeSucceeds: false)
