@@ -44,3 +44,18 @@ struct ActivityLogTests {
         #expect(page.totalCount == 12)
     }
 }
+
+/// Organization members, in the shape of PostHog's `OrganizationMember`
+/// serializer. Synthetic values.
+@Suite("Organization members")
+struct OrganizationMemberTests {
+    @Test("levels decode from PostHog's numbers, and an unknown one claims the least access")
+    func levels() throws {
+        let json = #"{"results":[{"id":"a","level":15,"user":{"first_name":"Ada","email":"ada@example.net"}},{"id":"b","level":99,"user":{"email":"bo@example.net"}},{"id":"c","level":8,"user":{"first_name":"Cy"},"last_login":null}]}"#
+        let page = try JSONDecoder().decode(Page<OrganizationMember>.self, from: Data(json.utf8))
+        let ordered = OrganizationMember.ordered(page.results)
+        #expect(ordered.map(\.level) == [.owner, .admin, .member])
+        #expect(ordered.last?.displayName == "bo@example.net")
+        #expect(ordered[1].lastLogin == nil)
+    }
+}

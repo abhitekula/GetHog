@@ -42,3 +42,28 @@ public extension PostHogAPI {
         )
     }
 }
+
+public extension PostHogAPI {
+
+    // MARK: - Members and roles
+
+    /// Everyone in the organization, with their membership level.
+    /// Needs `organization_member:read`, which onboarding does not ask for.
+    static func organizationMembers(organizationID: String, limit: Int = 200) -> Endpoint {
+        Endpoint(
+            path: "/api/organizations/\(organizationID)/members/",
+            query: [URLQueryItem(name: "limit", value: String(limit))],
+            category: .crud
+        )
+    }
+
+    /// The organization's roles. Needs `organization:read`, which the key
+    /// already has for the project switcher.
+    static func organizationRoles(organizationID: String, limit: Int = 100) -> Endpoint {
+        Endpoint(
+            path: "/api/organizations/\(organizationID)/roles/",
+            query: [URLQueryItem(name: "limit", value: String(limit))],
+            category: .crud
+        )
+    }
+}

@@ -123,6 +123,13 @@ struct SettingsAccountSection: View {
                 }
             }
             .typesettingLanguage(Locale.Language(identifier: "zxx"))
+            if model.selectedOrganizationID != nil {
+                NavigationLink {
+                    OrganizationMembersView()
+                } label: {
+                    Label("Members and roles", systemImage: "person.2")
+                }
+            }
         } header: {
             SectionLabel(text: "Account", systemImage: "person.crop.circle")
         }

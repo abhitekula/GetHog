@@ -1,0 +1,33 @@
+{
+  "count": 2,
+  "next": null,
+  "previous": null,
+  "results": [
+    {
+      "id": "role-example-1",
+      "name": "Engineering",
+      "members": [
+        {
+          "id": "membership-example-1"
+        },
+        {
+          "id": "membership-example-2"
+        },
+        {
+          "id": "membership-example-3"
+        }
+      ],
+      "is_default": true
+    },
+    {
+      "id": "role-example-2",
+      "name": "Growth",
+      "members": [
+        {
+          "id": "membership-example-4"
+        }
+      ],
+      "is_default": false
+    }
+  ]
+}

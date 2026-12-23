@@ -1244,6 +1244,8 @@ struct DemoTransport: HTTPTransport {
         // different projects and serving one fixture to both would show the
         // second organization the first's project — the class of wrong answer
         // the experiment and survey routes are split to avoid.
+        if path.hasPrefix("/api/organizations/") && path.hasSuffix("/members/") { return load("organization_members") }
+        if path.hasPrefix("/api/organizations/") && path.hasSuffix("/roles/") { return load("organization_roles") }
         if path.hasPrefix("/api/organizations/") && path.hasSuffix("/projects/") {
             return path.contains(secondDemoOrganization)
                 ? load("organization_projects_second")

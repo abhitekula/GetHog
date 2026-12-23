@@ -1,0 +1,67 @@
+{
+  "count": 5,
+  "next": null,
+  "previous": null,
+  "results": [
+    {
+      "id": "member-example-1",
+      "user": {
+        "first_name": "Zadie",
+        "last_name": "Quell",
+        "email": "zadie.quell@example.net"
+      },
+      "level": 15,
+      "joined_at": "2026-01-02T09:00:00Z",
+      "last_login": "2026-01-20T08:10:00Z",
+      "is_2fa_enabled": true
+    },
+    {
+      "id": "member-example-2",
+      "user": {
+        "first_name": "Ilo",
+        "last_name": "Brandt",
+        "email": "ilo.brandt@example.net"
+      },
+      "level": 8,
+      "joined_at": "2026-01-02T09:00:00Z",
+      "last_login": "2026-01-19T17:45:00Z",
+      "is_2fa_enabled": true
+    },
+    {
+      "id": "member-example-3",
+      "user": {
+        "first_name": "Mira",
+        "last_name": "Lane",
+        "email": "mira.lane@example.net"
+      },
+      "level": 1,
+      "joined_at": "2026-01-02T09:00:00Z",
+      "last_login": "2026-01-18T11:30:00Z",
+      "is_2fa_enabled": true
+    },
+    {
+      "id": "member-example-4",
+      "user": {
+        "first_name": "Orin",
+        "last_name": "Woods",
+        "email": "orin.woods@example.net"
+      },
+      "level": 1,
+      "joined_at": "2026-01-02T09:00:00Z",
+      "last_login": null,
+      "is_2fa_enabled": false
+    },
+    {
+      "id": "member-example-5",
+      "user": {
+        "first_name": "Tavi",
+        "last_name": "Chen",
+        "email": "tavi.chen@example.net"
+      },
+      "level": 1,
+      "joined_at": "2026-01-02T09:00:00Z",
+      "last_login": "2026-01-12T14:05:00Z",
+      "is_2fa_enabled": false
+    }
+  ]
+}
