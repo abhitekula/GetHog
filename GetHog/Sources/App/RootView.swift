@@ -24,6 +24,19 @@ struct RootView: View {
     @Environment(AppModel.self) private var model
     @Environment(NavPreferences.self) private var nav
     @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+
+    /// The five area tabs, rather than the grouped sidebar layout.
+    ///
+    /// Narrow width, and also any short window: a Max-size iPhone in
+    /// landscape is regular width but compact height, where the sidebar
+    /// layout has no room for a sidebar and iOS flattens the first group's
+    /// screens into the tab bar in place of the five areas. Wide and tall —
+    /// an iPad, an open iPhone Duo — keeps the sidebar layout, whose top bar
+    /// is the same five areas.
+    private var usesAreaTabs: Bool {
+        sizeClass == .compact || verticalSizeClass == .compact
+    }
     /// The tab, or in regular width the sidebar row, that is showing.
     @SceneStorage("rootSelection") private var selection: RootSelection = .area(.today)
     /// The screen the Search tab has pushed, if any, so a resize into regular
@@ -86,7 +99,7 @@ struct RootView: View {
                 // Regular width only, where there is a sidebar to arrange. The
                 // binding, not the view tree, is what changes across the
                 // boundary, so the single `TabView` stays single.
-                .tabViewCustomization(sizeClass == .regular ? $sidebarCustomization : nil)
+                .tabViewCustomization(usesAreaTabs ? nil : $sidebarCustomization)
                 // The five tabs across the top; the grouped sidebar is one
                 // tap away and sits beside the content when opened.
                 .defaultAdaptableTabBarPlacement(.tabBar)
@@ -213,7 +226,7 @@ struct RootView: View {
                 // A Max-size iPhone in landscape and an iPad in narrow
                 // multitasking both cross the size-class boundary while running,
                 // which moves a destination between the sidebar and the index.
-                .onChange(of: sizeClass) { _, _ in restorePushedTab() }
+                .onChange(of: usesAreaTabs) { _, _ in restorePushedTab() }
                 .onChange(of: searchPath.isEmpty) { _, isEmpty in
                     if isEmpty { searchPushedScreen = nil }
                 }
@@ -266,7 +279,7 @@ struct RootView: View {
     /// by `NavPreferences` and restored on the other side.
     private var tabs: some View {
         TabView(selection: tabSelection) {
-            if sizeClass == .compact {
+            if usesAreaTabs {
                 ForEach(nav.barAreas, id: \.self) { area in
                     areaTab(area)
                 }
@@ -357,6 +370,7 @@ struct RootView: View {
                 .navigationDestination(for: PostHogLink.self) { LinkDestinationView(link: $0) }
         }
         .environment(\.openIndexedScreen) { tab in open(tab) }
+        .environment(\.usesAreaTabs, usesAreaTabs)
     }
 
     /// The stack a screen navigates in.
@@ -453,7 +467,7 @@ struct RootView: View {
     private var tabSelection: Binding<RootSelection> {
         Binding(
             get: {
-                switch (sizeClass == .compact, selection) {
+                switch (usesAreaTabs, selection) {
                 case (true, .screen(let tab)):
                     if let area = AppArea.home(of: tab), nav.barAreas.contains(area) { return .area(area) }
                     return .area(.search)
@@ -487,7 +501,7 @@ struct RootView: View {
         if let area = AppArea.home(of: tab), nav.barAreas.contains(area) {
             nav.show(tab, in: area)
             selection = .area(area)
-        } else if sizeClass != .compact {
+        } else if !usesAreaTabs {
             selection = .screen(tab)
         } else {
             var path = NavigationPath()
@@ -630,7 +644,7 @@ struct RootView: View {
     /// becomes its area's tab or a push inside Search, and a screen pushed in
     /// Search becomes its sidebar row.
     private func restorePushedTab() {
-        if sizeClass == .compact {
+        if usesAreaTabs {
             guard case .screen(let tab) = selection else { return }
             open(tab)
         } else if selection == .area(.search), let pushed = searchPushedScreen,

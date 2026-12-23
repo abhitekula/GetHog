@@ -39,6 +39,7 @@ struct ScreenIndexSections: View {
     @Environment(AppModel.self) private var model
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.openIndexedScreen) private var openScreen
+    @Environment(\.usesAreaTabs) private var usesAreaTabs
 
     var body: some View {
         ForEach(visibleSections) { section in
@@ -101,7 +102,7 @@ struct ScreenIndexSections: View {
         // A screen whose area is a tab opens there, not a second copy inside
         // Search; so does every screen in regular width, where the sidebar
         // holds it.
-        if let openScreen, nav.isInBar(tab) || sizeClass != .compact {
+        if let openScreen, nav.isInBar(tab) || !usesAreaTabs {
             Button {
                 openScreen(tab)
             } label: {

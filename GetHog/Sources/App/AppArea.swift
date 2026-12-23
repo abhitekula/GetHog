@@ -97,6 +97,9 @@ extension EnvironmentValues {
     /// Opens a screen from Search's index: its area's tab when the area is
     /// in the bar, otherwise its sidebar row. Set by `RootView`.
     @Entry var openIndexedScreen: (@MainActor (AppTab) -> Void)? = nil
+    /// Whether the root shows the five area tabs (narrow or short windows)
+    /// rather than the grouped sidebar. Set by `RootView`.
+    @Entry var usesAreaTabs: Bool = true
 }
 
 extension View {

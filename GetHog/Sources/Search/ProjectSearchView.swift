@@ -939,10 +939,11 @@ private struct PinnedSearchRow: View {
     @Environment(NavPreferences.self) private var nav
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.openIndexedScreen) private var openScreen
+    @Environment(\.usesAreaTabs) private var usesAreaTabs
 
     var body: some View {
         if let tab = pin.screen {
-            if let openScreen, nav.isInBar(tab) || sizeClass != .compact {
+            if let openScreen, nav.isInBar(tab) || !usesAreaTabs {
                 Button { openScreen(tab) } label: {
                     DataRow(glyph: tab.systemImage, title: tab.title, accessory: .chevron)
                         .contentShape(.rect)
