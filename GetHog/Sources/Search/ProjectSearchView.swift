@@ -112,6 +112,16 @@ struct ProjectSearchView: View {
         // offered once and then chosen from climbing back to the top of the
         // list on its own.
         .onSubmit(of: .search) { recents.record(query) }
+        // Crossing the size-class boundary (an iPhone Duo folding) rebuilds
+        // the search bar empty while `query` keeps its value, so the results
+        // matched a term the field no longer showed. Writing it again on the
+        // next turn puts the text back.
+        .onChange(of: sizeClass) { _, _ in
+            let typed = query
+            guard !typed.isEmpty else { return }
+            query = ""
+            Task { @MainActor in query = typed }
+        }
         // One rotor, over the screen index, and this screen wants it more than
         // any other list in the app: on a phone it is the *only* route to every
         // screen in `AppTab.secondary`, so it is the one list where "scroll
