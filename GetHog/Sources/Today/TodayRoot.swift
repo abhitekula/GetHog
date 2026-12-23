@@ -27,7 +27,12 @@ struct TodayRoot: View {
             .task(id: model.projectID) {
                 RequestTrace.record("ui today-task")
                 model.reloadBriefingSnapshot()
-                guard revisit.shouldLoad(model.projectID, isShowingData: feed.checkedAt != nil) else { return }
+                // Settled, not merely on screen: a hidden Today is rebuilt when
+                // an iPhone Duo unfolds, and its load is cancelled once the saved
+                // copies are up and before PostHog answers. Counting that as
+                // showing data left the partial list and the placeholders below
+                // it in place on every return inside the revisit window.
+                guard revisit.shouldLoad(model.projectID, isShowingData: feed.needsSettled) else { return }
                 await loadNeeds()
             }
             .sheet(isPresented: $editsNumbers) {
