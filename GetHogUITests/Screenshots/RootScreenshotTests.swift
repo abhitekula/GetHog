@@ -44,7 +44,7 @@ final class RootScreenshotTests: ScreenshotCase {
 
     func testInsights() { captureRoot("insights", titled: "Insights") }
     func testWebAnalytics() { captureRoot("webAnalytics", titled: "Web") }
-    func testClickmap() { captureRoot("clickmap", titled: "Clickmap") }
+    func testClickmap() { captureRoot("clickmap", titled: "Heatmaps") }
     func testPeople() { captureRoot("people", titled: "People") }
     func testGroups() { captureRoot("groups", titled: "Groups") }
     func testSQL() { captureRoot("sql", titled: "SQL") }
@@ -81,7 +81,7 @@ final class RootScreenshotTests: ScreenshotCase {
 
     func testNotebooks() { captureRoot("notebooks", titled: "Notebooks") }
     func testMax() { captureRoot("max", titled: "Max") }
-    func testRenders() { captureRoot("renders", titled: "Renders") }
+    func testRenders() { captureRoot("renders", titled: "Exports") }
     func testTemplates() { captureRoot("templates", titled: "Templates") }
 
     // MARK: Utility

@@ -383,9 +383,23 @@ struct AutomationRoot: View {
             case .endpoints:
                 EmptyView()
             case .alerts:
-                ForEach(store.alerts) {
-                    InsightAlertRowView(alert: $0).automationRowCard()
+                // Alerts have a screen of their own in Issues; this entry opens
+                // that same screen rather than keeping a second list.
+                let firing = store.alerts.filter { $0.state == .firing }.count
+                NavigationLink {
+                    AlertsRoot()
+                } label: {
+                    DataRow(
+                        glyph: firing > 0 ? "bell.badge" : "bell",
+                        tint: firing > 0 ? Theme.Status.critical : Theme.accent,
+                        title: "Alerts",
+                        subtitle: firing > 0
+                            ? "\(store.alerts.count) alerts · \(firing) firing"
+                            : "\(store.alerts.count) alerts · none firing",
+                        accessory: .none
+                    )
                 }
+                .automationRowCard()
             case .subscriptions:
                 ForEach(store.subscriptions) {
                     SubscriptionRowView(subscription: $0).automationRowCard()

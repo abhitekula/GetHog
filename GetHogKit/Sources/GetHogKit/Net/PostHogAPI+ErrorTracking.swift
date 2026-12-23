@@ -60,6 +60,23 @@ public extension PostHogAPI {
         return hogql(projectID: projectID, sql: sql)
     }
 
+    /// The sessions in which one issue's exceptions were captured, most
+    /// recent first: the way from an error to the replays that show it.
+    public static func errorIssueSessions(projectID: Int, issueID: String, limit: Int = 5) -> Endpoint {
+        let sql = """
+            SELECT properties.$session_id AS session_id, max(timestamp) AS last_seen
+            FROM events
+            WHERE event = '$exception'
+              AND properties.$exception_issue_id = '\(escape(issueID))'
+              AND timestamp > now() - INTERVAL 30 DAY
+              AND notEmpty(toString(properties.$session_id))
+            GROUP BY session_id
+            ORDER BY last_seen DESC
+            LIMIT \(limit)
+            """
+        return hogql(projectID: projectID, sql: sql)
+    }
+
     // MARK: - Triage (write)
     //
     // Everything below mutates shared state in a real project. They follow the

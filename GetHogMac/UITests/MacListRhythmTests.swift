@@ -22,7 +22,7 @@ final class MacListRhythmTests: XCTestCase {
         ListCase(title: "Sessions", route: "sessions"),
         ListCase(title: "Notebooks", route: "notebooks"),
         ListCase(title: "Max", route: "max"),
-        ListCase(title: "Renders", route: "renders"),
+        ListCase(title: "Exports", route: "renders"),
     ]
 
     override func setUpWithError() throws {

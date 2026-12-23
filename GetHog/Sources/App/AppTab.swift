@@ -32,7 +32,7 @@ enum AppTab: String, Hashable, CaseIterable {
     /// this tab existed the app could not reach it by any route.
     case insights
     case webAnalytics, clickmap, people, sql
-    case errorTracking, sessionSummaries, tracing, logs
+    case errorTracking, alerts, sessionSummaries, tracing, logs
     case support, inbox, signals, health, ingestion
     case experiments, surveys, earlyAccess
     case llm, warehouse, pipelines, automation, actions, annotations
@@ -90,10 +90,11 @@ enum AppTab: String, Hashable, CaseIterable {
         // single page image backs them, and what is drawn is discrete points
         // rather than a smoothed density field. "Heatmap" would promise the
         // picture on every visit and deliver it almost never.
-        case .clickmap: "Clickmap"
+        case .clickmap: "Heatmaps"
         case .people: "People"
         case .sql: "SQL"
         case .errorTracking: "Errors"
+        case .alerts: "Alerts"
         // "Summaries", not "AI summaries": the screen's own header says a model
         // wrote them, and the tab has to fit a sidebar row beside "Ingestion".
         case .sessionSummaries: "Summaries"
@@ -125,7 +126,7 @@ enum AppTab: String, Hashable, CaseIterable {
         // "Renders", not "Exports": `GET /exports/` is named for chart exports
         // and returns none — every row is a video render of a session recording,
         // and a tab called "Exports" would promise CSVs that are not on it.
-        case .renders: "Renders"
+        case .renders: "Exports"
         // "Templates", not "Dashboard templates": the word already sits under a
         // sidebar heading, and the longer name is the one that truncates.
         case .templates: "Templates"
@@ -154,6 +155,7 @@ enum AppTab: String, Hashable, CaseIterable {
         case .people: "person.2"
         case .sql: "terminal"
         case .errorTracking: "exclamationmark.triangle"
+        case .alerts: "bell"
         // The Sessions glyph with sparkles on it: these *are* sessions, read by
         // a model, and the family resemblance is the point.
         case .sessionSummaries: "sparkles.rectangle.stack"
@@ -293,7 +295,7 @@ extension AppTab {
         ),
         AppTabSection(
             title: AppArea.issues.title,
-            tabs: [.errorTracking, .health, .ingestion, .logs, .tracing, .signals, .inbox]
+            tabs: [.errorTracking, .alerts, .health, .ingestion, .logs, .tracing, .signals, .inbox]
         ),
         AppTabSection(
             title: AppArea.releases.title,

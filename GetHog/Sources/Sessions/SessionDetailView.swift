@@ -572,7 +572,25 @@ struct SessionHeaderCard: View {
     var body: some View {
         Card {
             VStack(alignment: .leading, spacing: 14) {
-                identity
+                // The person behind the recording, one tap away.
+                if let distinctID = recording.distinctID, !distinctID.isEmpty {
+                    NavigationLink {
+                        PersonByDistinctIDView(distinctID: distinctID, name: recording.personDisplayName)
+                    } label: {
+                        HStack(spacing: Theme.Space.s) {
+                            identity
+                            Image(systemName: "chevron.right")
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(Theme.Ink.tertiary)
+                                .accessibilityHidden(true)
+                        }
+                        .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint("Opens this person")
+                } else {
+                    identity
+                }
                 Divider()
                 VStack(alignment: .leading, spacing: 8) {
                     ForEach(detailRows, id: \.label) { row in

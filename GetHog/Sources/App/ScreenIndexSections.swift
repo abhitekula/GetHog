@@ -33,8 +33,10 @@ import SwiftUI
 struct ScreenIndexSections: View {
     let query: String
     let rotorNamespace: Namespace.ID
+    var pins: SearchPins? = nil
 
     @Environment(NavPreferences.self) private var nav
+    @Environment(AppModel.self) private var model
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.openIndexedScreen) private var openScreen
 
@@ -58,6 +60,40 @@ struct ScreenIndexSections: View {
                 SectionLabel(text: "App", systemImage: "macwindow")
             }
         }
+
+        // Screens this key cannot open, folded into one row that says why,
+        // rather than a dozen rows that each open onto a lock.
+        if !unavailable.isEmpty {
+            Section {
+                NavigationLink {
+                    UnavailableScreensView(tabs: unavailable)
+                } label: {
+                    DataRow(
+                        glyph: "lock",
+                        tint: Theme.neutralMark,
+                        title: "Not available here",
+                        subtitle: unavailableSummary,
+                        accessory: .none
+                    )
+                }
+                .listRowBackground(
+                    Theme.cardBackground
+                        .clipShape(.rect(cornerRadius: Theme.Radius.medium, style: .continuous))
+                        .padding(.vertical, PlatformPresentationMetrics.listCardVerticalInset)
+                )
+                .listRowSeparator(.hidden)
+            }
+        }
+    }
+
+    private var unavailable: [AppTab] {
+        Self.matching(Self.indexedScreens, query: query).filter { !model.canOpen($0) }
+    }
+
+    private var unavailableSummary: String {
+        let names = unavailable.prefix(3).map(\.title).joined(separator: ", ")
+        let more = unavailable.count > 3 ? " and \(unavailable.count - 3) more" : ""
+        return "\(names)\(more) · your API key lacks a permission"
     }
 
     @ViewBuilder
@@ -73,6 +109,7 @@ struct ScreenIndexSections: View {
                     .contentShape(.rect)
             }
             .buttonStyle(.plain)
+            .modifier(PinMenu(tab: tab, pins: pins))
             .modifier(IndexRowChrome(tab: tab, rotorNamespace: rotorNamespace))
         } else {
             NavigationLink(value: tab) {
@@ -80,6 +117,7 @@ struct ScreenIndexSections: View {
                 // disclosure indicator, and `DataRow`'s would sit beside it.
                 DataRow(glyph: tab.systemImage, title: tab.title, accessory: .none)
             }
+            .modifier(PinMenu(tab: tab, pins: pins))
             .modifier(IndexRowChrome(tab: tab, rotorNamespace: rotorNamespace))
         }
     }
@@ -96,12 +134,12 @@ struct ScreenIndexSections: View {
 
     private var visibleSections: [AppTabSection] {
         Self.orderedSections(fourth: nav.fourth).compactMap { section in
-            let tabs = Self.matching(section.tabs, query: query)
+            let tabs = Self.matching(section.tabs, query: query).filter(model.canOpen)
             return tabs.isEmpty ? nil : AppTabSection(title: section.title, tabs: tabs)
         }
     }
 
-    private var visibleUtility: [AppTab] { Self.matching(AppTab.utility, query: query) }
+    private var visibleUtility: [AppTab] { Self.matching(AppTab.utility, query: query).filter(model.canOpen) }
 
     static var indexedScreens: [AppTab] { AppTab.sections.flatMap(\.tabs) + AppTab.utility }
 
@@ -112,7 +150,31 @@ struct ScreenIndexSections: View {
     static func matching(_ tabs: [AppTab], query: String) -> [AppTab] {
         let needle = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !needle.isEmpty else { return tabs }
-        return tabs.filter { $0.title.localizedCaseInsensitiveContains(needle) }
+        return tabs.filter { $0.matchesSearch(needle) }
+    }
+}
+
+/// Pinning a screen is a leading swipe rather than a long-press: a context
+/// menu on each of the index's forty rows kept the main thread at 100% (measured
+/// in the simulator, demo data too), while a swipe action costs nothing until used.
+private struct PinMenu: ViewModifier {
+    let tab: AppTab
+    let pins: SearchPins?
+
+    func body(content: Content) -> some View {
+        if let pins {
+            // Reads nothing from `pins` while drawing; see `SearchPins.pin(_:)`.
+            content.swipeActions(edge: .leading) {
+                Button {
+                    pins.pin(.screen(tab))
+                } label: {
+                    Label("Pin", systemImage: "pin")
+                }
+                .tint(Theme.accent)
+            }
+        } else {
+            content
+        }
     }
 }
 

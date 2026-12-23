@@ -75,7 +75,7 @@ final class MacSurfaceSweepTests: XCTestCase {
         .init(4, "sessions", "Sessions", "Alex Example", search: "Search person email"),
         .init(5, "insights", "Insights", "Example meteor report", search: "Search insight names"),
         .init(6, "webAnalytics", "Web", "sample visitors", search: "Filter pages"),
-        .init(7, "clickmap", "Clickmap", "Pages with a render"),
+        .init(7, "clickmap", "Heatmaps", "Pages with a render"),
         .init(8, "people", "People", "Sable Okafor", search: "Search persons"),
         .init(9, "groups", "Groups", "example-team"),
         .init(10, "sql", "SQL", "Browse tables and columns"),
@@ -145,7 +145,7 @@ final class MacSurfaceSweepTests: XCTestCase {
         .init(
             33,
             "renders",
-            "Renders",
+            "Exports",
             "Example filename 0312",
             search: "Search filename or session"
         ),
@@ -556,7 +556,7 @@ final class MacSurfaceSweepTests: XCTestCase {
         ("Sessions", "Alex Example", "d15-replay-detail"),
         ("Insights", "Example meteor report", "d16-insight-detail"),
         ("Notebooks", "Orbit field log", "d17-notebook-detail"),
-        ("Renders", "Example filename 0312", "d18-render-detail"),
+        ("Exports", "Example filename 0312", "d18-render-detail"),
         ("Templates", "Example App metric 125", "d19-template-detail"),
     ]
 

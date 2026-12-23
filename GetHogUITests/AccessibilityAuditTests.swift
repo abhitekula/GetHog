@@ -121,7 +121,7 @@ final class AccessibilityAuditTests: XCTestCase {
     func testClickmap() {
         auditSurface(
             "clickmap",
-            titled: "Clickmap",
+            titled: "Heatmaps",
             witnesses: [
                 (
                     .contains("Pages with a render"),
@@ -229,7 +229,7 @@ final class AccessibilityAuditTests: XCTestCase {
     func testRenders() {
         auditList(
             "renders",
-            titled: "Renders",
+            titled: "Exports",
             rows: [(
                 "Example filename 0312",
                 "Renders drew no row for Example filename 0312 from its demo fixture."

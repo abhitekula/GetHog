@@ -778,7 +778,7 @@ final class StateScreenshotTests: ScreenshotCase {
     }
 
     func testRenderDetail() {
-        capturePushedDetail(tab: "renders", titled: "Renders", named: "render-detail")
+        capturePushedDetail(tab: "renders", titled: "Exports", named: "render-detail")
     }
 
     func testGroupTypeDetail() {
@@ -973,7 +973,7 @@ final class StateScreenshotTests: ScreenshotCase {
             launching: { Screenshot.launch($0, tab: "clickmap") },
             steps: [
                 ScreenshotStep("clickmap-page-overlay") { app in
-                    guard DemoLaunch.wait(for: app.navigationBars["Clickmap"]) else { return false }
+                    guard DemoLaunch.wait(for: app.navigationBars["Heatmaps"]) else { return false }
                     // Scrolled to the *row*, not to its section header: the
                     // header is a `SectionLabel`, whose glyph-and-text pair does
                     // not publish the plain string as one element, so waiting on
@@ -993,7 +993,7 @@ final class StateScreenshotTests: ScreenshotCase {
                     return self.waitUntil {
                         app.otherElements.containing(
                             NSPredicate(format: "label CONTAINS %@", "click")
-                        ).firstMatch.exists || !app.navigationBars["Clickmap"].exists
+                        ).firstMatch.exists || !app.navigationBars["Heatmaps"].exists
                     }
                 }
             ]

@@ -108,6 +108,9 @@ extension View {
 private struct AreaTitleMenuModifier: ViewModifier {
     @Environment(\.areaScreenMenu) private var menu
     @Environment(\.showAreaScreen) private var show
+    #if os(iOS)
+    @Environment(AppModel.self) private var model
+    #endif
 
     func body(content: Content) -> some View {
         #if os(iOS)
@@ -118,7 +121,7 @@ private struct AreaTitleMenuModifier: ViewModifier {
             // left the area's other screens undiscoverable.
             .toolbarTitleDisplayMode(.inline)
             .toolbarTitleMenu {
-                ForEach(menu.area.screens, id: \.self) { tab in
+                ForEach(menu.area.screens.filter { model.canOpen($0) || $0 == menu.current }, id: \.self) { tab in
                     Button {
                         show(tab)
                     } label: {
@@ -151,3 +154,57 @@ extension SearchFieldPlacement {
         #endif
     }
 }
+
+extension AppTab {
+    /// Other words people use for a screen, so Search finds it by the name
+    /// they have in mind: PostHog's own product names, older names in this
+    /// app, and the everyday word.
+    var searchTerms: [String] {
+        switch self {
+        case .today: ["home", "overview", "needs"]
+        case .dashboards: ["boards", "reports"]
+        case .insights: ["charts", "trends", "funnels", "retention", "graphs"]
+        case .webAnalytics: ["web analytics", "traffic", "pageviews", "visitors", "referrers"]
+        case .llm: ["AI", "LLM analytics", "generations", "AI costs", "tokens"]
+        case .sql: ["HogQL", "query", "SQL editor"]
+        case .templates: ["dashboard templates"]
+        case .sessions: ["replay", "session replay", "recordings", "videos"]
+        case .people: ["persons", "users", "cohorts", "customers"]
+        case .events: ["activity", "live events", "event stream"]
+        case .groups: ["companies", "accounts", "organizations"]
+        case .clickmap: ["heatmap", "clickmap", "clicks", "scroll map"]
+        case .sessionSummaries: ["AI", "replay summaries", "session summaries"]
+        case .surveys: ["feedback", "NPS", "questionnaire"]
+        case .support: ["tickets", "help desk", "conversations"]
+        case .errorTracking: ["exceptions", "crashes", "error tracking", "bugs"]
+        case .alerts: ["alerts", "notifications", "thresholds", "monitors"]
+        case .health: ["SDK health", "SDKs", "outdated"]
+        case .ingestion: ["ingestion warnings", "warnings", "dropped events"]
+        case .logs: ["logging", "log messages"]
+        case .tracing: ["traces", "spans", "APM"]
+        case .signals: ["anomalies", "signal reports"]
+        case .inbox: ["tasks", "agent tasks"]
+        case .flags: ["feature flags", "toggles", "rollouts"]
+        case .experiments: ["A/B tests", "AB tests", "split tests"]
+        case .earlyAccess: ["beta", "feature previews", "early access"]
+        case .annotations: ["notes", "markers", "releases"]
+        case .warehouse: ["data warehouse", "sources", "tables"]
+        case .pipelines: ["CDP", "destinations", "transformations", "batch exports"]
+        case .automation: ["workflows", "messaging", "endpoints", "subscriptions"]
+        case .actions: ["action definitions"]
+        case .taxonomy: ["data management", "properties", "event definitions", "definitions"]
+        case .notebooks: ["docs", "notes"]
+        case .max: ["AI", "assistant", "chat", "PostHog AI"]
+        case .renders: ["exports", "renders", "downloads", "video exports"]
+        case .settings: ["account", "sign out", "preferences", "fourth tab"]
+        case .search: []
+        }
+    }
+
+    /// Whether Search should offer this screen for what was typed.
+    func matchesSearch(_ needle: String) -> Bool {
+        title.localizedCaseInsensitiveContains(needle)
+            || searchTerms.contains { $0.localizedCaseInsensitiveContains(needle) }
+    }
+}
+

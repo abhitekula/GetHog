@@ -43,6 +43,7 @@ struct TabRootView: View {
         case .warehouse: WarehouseRoot()
         case .pipelines: PipelinesRoot()
         case .automation: AutomationRoot()
+        case .alerts: AlertsRoot()
         case .actions: ActionsRoot()
         case .annotations: AnnotationsRoot()
         case .taxonomy: TaxonomyRoot()

@@ -35,6 +35,7 @@ struct ProjectSearchView: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var store = ProjectSearchStore()
     @State private var recents = RecentSearchStore()
+    @State private var pins = SearchPins()
     @State private var query = ""
     @Namespace private var screenRotor
     /// A survey needs its own request because the project index carries only an
@@ -71,9 +72,12 @@ struct ProjectSearchView: View {
             // match), then where to go. One order for both states: moving the
             // objects between positions as the first letter landed rebuilt the
             // list under the search field and dropped keystrokes.
+            if query.isEmpty && !pins.pins.isEmpty {
+                pinnedSection
+            }
             objects
             if showsScreens {
-                ScreenIndexSections(query: query, rotorNamespace: screenRotor)
+                ScreenIndexSections(query: query, rotorNamespace: screenRotor, pins: pins)
             }
             if !store.entries.isEmpty {
                 summary
@@ -139,7 +143,10 @@ struct ProjectSearchView: View {
         .onAppear {
             if let term = LinkInbox.consumeQuery(for: .search) { query = term }
         }
-        .task(id: model.projectID) { await load(force: false) }
+        .task(id: model.projectID) {
+            pins.load(projectID: model.projectID)
+            await load(force: false)
+        }
         #if os(visionOS)
         .navigationDestination(item: $surveyRequest) { request in
             SurveySearchDestination(
@@ -264,7 +271,7 @@ struct ProjectSearchView: View {
         guard showsScreens else { return [] }
         let needle = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !needle.isEmpty else { return indexedScreens }
-        return indexedScreens.filter { $0.title.localizedCaseInsensitiveContains(needle) }
+        return indexedScreens.filter { $0.matchesSearch(needle) }
     }
 
     // MARK: - Objects
@@ -342,6 +349,28 @@ struct ProjectSearchView: View {
     /// varying number of rows every time you open it is worse than a shortcut you
     /// scroll to. In regular width there is no index above it, so recents are the
     /// top of the screen — which is where they belong when nothing else competes.
+    /// What the person pinned, first: screens and objects in the order pinned.
+    private var pinnedSection: some View {
+        Section {
+            ForEach(pins.pins) { pin in
+                pinnedRow(pin)
+                    .listRowBackground(
+                        Theme.cardBackground
+                            .clipShape(.rect(cornerRadius: Theme.Radius.medium, style: .continuous))
+                            .padding(.vertical, PlatformPresentationMetrics.listCardVerticalInset)
+                    )
+                    .listRowSeparator(.hidden)
+                    .searchUnpinMenu(pin, in: pins)
+            }
+        } header: {
+            SectionLabel(text: "Pinned", systemImage: "pin")
+        }
+    }
+
+    private func pinnedRow(_ pin: SearchPin) -> some View {
+        PinnedSearchRow(pin: pin)
+    }
+
     @ViewBuilder
     private var recentSection: some View {
         let recent = ProjectSearchIndex.recentlyViewed(in: store.entries)
@@ -472,6 +501,11 @@ struct ProjectSearchView: View {
         )
         .listRowSeparator(.hidden)
         .contextMenu {
+            if let push = route.push(named: entry.name), let pin = SearchPin(push: push) {
+                Button { pins.pin(pin) } label: {
+                    Label("Pin to Search", systemImage: "pin")
+                }
+            }
             // Offered on the rows that open in the app, because the console is
             // where an object is edited and this app can only read. A row that
             // already links out needs no menu item repeating its own tap.
@@ -684,7 +718,8 @@ private struct PlaylistSearchDestination: View {
 /// fetching by hand so the deleted-flag filtering and the toggle controller are
 /// the ones the Flags screen already uses.
 struct FlagSearchDestination: View {
-    let flagID: Int
+    /// Nil when only the key is known, as from an experiment.
+    let flagID: Int?
     /// The key as the index spelled it, so the screen has a title before the
     /// flag itself has arrived. Nil when a link supplied nothing but an id,
     /// which is all a console URL carries.
@@ -693,7 +728,9 @@ struct FlagSearchDestination: View {
     @Environment(AppModel.self) private var model
     @State private var store = FlagsStore()
 
-    private var flag: FeatureFlag? { store.flags.first { $0.id == flagID } }
+    private var flag: FeatureFlag? {
+        store.flags.first { flag in flagID.map { flag.id == $0 } ?? (flag.key == key) }
+    }
 
     /// The flag's own key once it has loaded, so a link that started with only
     /// an id ends up titled the same as one that came from the index.
@@ -726,7 +763,7 @@ struct FlagSearchDestination: View {
                     systemImage: "flag.slash",
                     message: key.map {
                         "“\($0)” is in this project's index but is no longer among its feature flags. It was probably deleted."
-                    } ?? "Flag \(flagID) is not among this project's feature flags. It was probably deleted, or it belongs to another project."
+                    } ?? "Flag \(flagID.map(String.init) ?? "") is not among this project's feature flags. It was probably deleted, or it belongs to another project."
                 )
             }
         }
@@ -890,5 +927,36 @@ struct SurveySearchSheet: View {
             name: name,
             presentation: .sheet
         )
+    }
+}
+
+/// One pinned row. Its own view so that only it reads `openIndexedScreen`, a
+/// closure that is new on every render of the root and would otherwise
+/// invalidate the whole search list each time.
+private struct PinnedSearchRow: View {
+    let pin: SearchPin
+
+    @Environment(NavPreferences.self) private var nav
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.openIndexedScreen) private var openScreen
+
+    var body: some View {
+        if let tab = pin.screen {
+            if let openScreen, nav.isInBar(tab) || sizeClass != .compact {
+                Button { openScreen(tab) } label: {
+                    DataRow(glyph: tab.systemImage, title: tab.title, accessory: .chevron)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+            } else {
+                NavigationLink(value: tab) {
+                    DataRow(glyph: tab.systemImage, title: tab.title, accessory: .none)
+                }
+            }
+        } else if let push = pin.push {
+            NavigationLink(value: push) {
+                DataRow(glyph: pin.systemImage, title: pin.name, accessory: .none)
+            }
+        }
     }
 }

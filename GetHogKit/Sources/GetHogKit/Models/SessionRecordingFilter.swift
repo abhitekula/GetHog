@@ -243,6 +243,8 @@ public struct SessionRecordingFilter: Sendable, Hashable, Equatable {
     /// value tried, including ones known to be present.
     public var urlSearch: String?
     public var distinctIDs: [String] = []
+    /// Specific sessions, as from the exceptions on one error.
+    public var sessionIDs: [String] = []
     public var order: Order = .startTime
     /// Clauses inherited from a saved filter that have no control on the sheet.
     public var inheritedProperties: [PropertyClause] = []
@@ -308,6 +310,10 @@ public struct SessionRecordingFilter: Sendable, Hashable, Equatable {
 
         if !distinctIDs.isEmpty {
             items.append(URLQueryItem(name: "distinct_ids", value: encode(distinctIDs)))
+        }
+
+        if !sessionIDs.isEmpty {
+            items.append(URLQueryItem(name: "session_ids", value: encode(sessionIDs)))
         }
 
         // Only when it differs from PostHog's own default, so the common

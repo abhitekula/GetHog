@@ -14,8 +14,8 @@ import SwiftUI
 
 /// The words this screen uses for its own subject.
 let rendersCopy = ResourceCopy(
-    subject: "Renders",
-    itemNoun: "renders",
+    subject: "Exports",
+    itemNoun: "exports",
     emptyHint: "Nobody has exported a session recording to video in this project yet."
 )
 
@@ -395,7 +395,7 @@ struct RendersRoot: View {
         @Bindable var store = store
 
         content
-            .navigationTitle("Renders")
+            .navigationTitle("Exports")
             .navigationDestination(item: selection) {
                 RenderDetailView(export: $0, asOf: store.asOf)
             }

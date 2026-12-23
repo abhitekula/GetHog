@@ -1296,6 +1296,11 @@ final class AppModel {
         UserDefaults.standard.removeObject(forKey: "selectedOrganizationID")
         // Today's chosen insights and snoozed problems name this account's data.
         TodayPreferences.clearAll()
+        // Search pins carry object names, so none outlive the session. Spelled
+        // out rather than calling `SearchPins`, which not every shell compiles.
+        for key in UserDefaults.standard.dictionaryRepresentation().keys where key.hasPrefix("search.pins.") {
+            UserDefaults.standard.removeObject(forKey: key)
+        }
         CapabilityMemory.clearAll()
         phase = .onboarding
         return true

@@ -42,7 +42,7 @@ final class LiveSweepTests: LiveScreenshotCase {
 
     func testInsights() throws { try captureLiveRoot("insights", titled: "Insights") }
     func testWebAnalytics() throws { try captureLiveRoot("webAnalytics", titled: "Web") }
-    func testClickmap() throws { try captureLiveRoot("clickmap", titled: "Clickmap") }
+    func testClickmap() throws { try captureLiveRoot("clickmap", titled: "Heatmaps") }
     func testPeople() throws { try captureLiveRoot("people", titled: "People") }
     func testGroups() throws { try captureLiveRoot("groups", titled: "Groups") }
     func testSQL() throws { try captureLiveRoot("sql", titled: "SQL") }
@@ -79,7 +79,7 @@ final class LiveSweepTests: LiveScreenshotCase {
 
     func testNotebooks() throws { try captureLiveRoot("notebooks", titled: "Notebooks") }
     func testMax() throws { try captureLiveRoot("max", titled: "Max") }
-    func testRenders() throws { try captureLiveRoot("renders", titled: "Renders") }
+    func testRenders() throws { try captureLiveRoot("renders", titled: "Exports") }
     func testTemplates() throws { try captureLiveRoot("templates", titled: "Templates") }
 
     // MARK: Utility

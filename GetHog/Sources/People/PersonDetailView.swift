@@ -152,6 +152,8 @@ struct PersonDetailView: View {
             }
 
             recentEventsSection
+
+            LinkedRecordingsSection.person(person)
         } secondary: {
             propertiesSection
         }

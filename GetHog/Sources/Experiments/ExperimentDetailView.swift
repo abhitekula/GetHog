@@ -488,10 +488,14 @@ struct ExperimentDetailSheet: View {
                 )
             }
             if let key = current.featureFlagKey, !key.isEmpty {
-                LabeledContent("Feature flag") {
-                    Text(key)
-                        .font(.caption.monospaced())
-                        .textSelection(.enabled)
+                // The flag that runs this experiment, one tap away.
+                NavigationLink {
+                    FlagSearchDestination(flagID: nil, key: key)
+                } label: {
+                    LabeledContent("Feature flag") {
+                        Text(key)
+                            .font(.caption.monospaced())
+                    }
                 }
             }
             if let start = current.startDate {

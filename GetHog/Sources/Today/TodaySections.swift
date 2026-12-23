@@ -96,8 +96,7 @@ struct TodayNeedsSection: View {
         NavigationLink {
             switch need.destination {
             case .error(let issue): ErrorIssueDetailView(issue: issue, triage: triage)
-            case .alert(let insightID?): SavedInsightDetailView(identifier: String(insightID))
-            case .alert(nil): TabRootView(tab: .automation)
+            case .alert: TabRootView(tab: .alerts)
             case .screen(let tab): TabRootView(tab: tab)
             }
         } label: {

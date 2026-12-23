@@ -398,7 +398,7 @@ struct HeatmapsRoot: View {
 
     var body: some View {
         content
-            .navigationTitle("Clickmap")
+            .navigationTitle("Heatmaps")
             .toolbar { ProjectSwitcher() }
             .projectSubtitle()
             .screenRefreshable { await load() }

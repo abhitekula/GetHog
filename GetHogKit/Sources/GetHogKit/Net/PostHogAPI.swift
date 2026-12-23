@@ -422,9 +422,13 @@ public enum PostHogAPI {
         projectID: Int,
         limit: Int = 50,
         search: String? = nil,
-        cohort: Int? = nil
+        cohort: Int? = nil,
+        distinctID: String? = nil
     ) -> Endpoint {
         var query = [URLQueryItem(name: "limit", value: String(limit))]
+        if let distinctID, !distinctID.isEmpty {
+            query.append(URLQueryItem(name: "distinct_id", value: distinctID))
+        }
         if let search, !search.isEmpty {
             query.append(URLQueryItem(name: "search", value: search))
         }

@@ -54,6 +54,9 @@ struct ErrorIssueDetailView: View {
                     .padding(.horizontal, Theme.Space.l)
                 stackSection
                     .padding(.horizontal, Theme.Space.l)
+                // The replays that show this error happening.
+                LinkedRecordingsSection.error(issueID: issue.id)
+                    .padding(.horizontal, Theme.Space.l)
             }
             .padding(.vertical, Theme.Space.l)
         }
