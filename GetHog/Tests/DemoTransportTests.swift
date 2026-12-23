@@ -2736,3 +2736,17 @@ extension DemoTransportTests {
         }
     }
 }
+
+extension DemoTransportTests {
+    /// Production mutation caught: the flags route matches any path containing
+    /// `/feature_flags/`, so a flag's history placed after it would answer with
+    /// the flag list, which decodes as an empty history.
+    @Test("a flag's history is routed before the flag list, and carries only that flag")
+    func flagHistoryIsNotShadowedByTheFlagList() async throws {
+        let data = try await fixture(for: PostHogAPI.featureFlagActivity(projectID: Self.projectID, flagID: 710301))
+        let page = try JSONDecoder().decode(ActivityPage.self, from: data)
+        #expect(!page.results.isEmpty)
+        #expect(page.results.allSatisfy { $0.scope == "FeatureFlag" && $0.itemID == "710301" })
+        #expect(page.results.allSatisfy { $0.createdAt != nil })
+    }
+}

@@ -79,6 +79,7 @@ struct FlagDetailView: View {
             rolloutSection
                 .disabled(!isCurrentProject)
             if flag.isMultivariate { variantsSection }
+            FlagHistorySection(flagID: flag.id, projectID: projectID)
         }
         .pageSurface()
         .navigationTitle(flag.key)
