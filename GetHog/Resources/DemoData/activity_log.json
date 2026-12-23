@@ -1,0 +1,232 @@
+{
+  "count": 9,
+  "next": null,
+  "previous": null,
+  "results": [
+    {
+      "id": "activity-example-1",
+      "user": {
+        "id": 710031,
+        "uuid": "018f9000-0000-7000-8000-000000000438",
+        "first_name": "Zadie",
+        "last_name": "Quell",
+        "email": "zadie.quell@example.net"
+      },
+      "activity": "updated",
+      "scope": "FeatureFlag",
+      "item_id": "710301",
+      "detail": {
+        "name": "example-navigation",
+        "changes": [
+          {
+            "type": "FeatureFlag",
+            "action": "changed",
+            "field": "rollout_percentage",
+            "before": 20,
+            "after": 50
+          }
+        ]
+      },
+      "minutes_ago": 35,
+      "is_system": false
+    },
+    {
+      "id": "activity-example-2",
+      "user": {
+        "id": 710399,
+        "first_name": "Ilo",
+        "last_name": "Brandt",
+        "email": "ilo.brandt@example.net"
+      },
+      "activity": "updated",
+      "scope": "Dashboard",
+      "item_id": "725101",
+      "detail": {
+        "name": "Example App metric 33",
+        "changes": [
+          {
+            "type": "Dashboard",
+            "action": "changed",
+            "field": "name",
+            "before": "Example App metrics",
+            "after": "Example App metric 33"
+          }
+        ]
+      },
+      "minutes_ago": 95,
+      "is_system": false
+    },
+    {
+      "id": "activity-example-3",
+      "user": {
+        "id": 710399,
+        "first_name": "Ilo",
+        "last_name": "Brandt",
+        "email": "ilo.brandt@example.net"
+      },
+      "activity": "created",
+      "scope": "Insight",
+      "item_id": "710103",
+      "detail": {
+        "name": "Example orbit checkout",
+        "changes": [],
+        "short_id": "example-orbit-checkout"
+      },
+      "minutes_ago": 180,
+      "is_system": false
+    },
+    {
+      "id": "activity-example-4",
+      "user": {
+        "id": 710031,
+        "uuid": "018f9000-0000-7000-8000-000000000438",
+        "first_name": "Zadie",
+        "last_name": "Quell",
+        "email": "zadie.quell@example.net"
+      },
+      "activity": "updated",
+      "scope": "FeatureFlag",
+      "item_id": "710304",
+      "detail": {
+        "name": "example-chart-density",
+        "changes": [
+          {
+            "type": "FeatureFlag",
+            "action": "changed",
+            "field": "active",
+            "before": false,
+            "after": true
+          }
+        ]
+      },
+      "minutes_ago": 1560,
+      "is_system": false
+    },
+    {
+      "id": "activity-example-5",
+      "user": {
+        "id": 710399,
+        "first_name": "Ilo",
+        "last_name": "Brandt",
+        "email": "ilo.brandt@example.net"
+      },
+      "activity": "updated",
+      "scope": "FeatureFlag",
+      "item_id": "710301",
+      "detail": {
+        "name": "example-navigation",
+        "changes": [
+          {
+            "type": "FeatureFlag",
+            "action": "changed",
+            "field": "rollout_percentage",
+            "before": 5,
+            "after": 20
+          },
+          {
+            "type": "FeatureFlag",
+            "action": "changed",
+            "field": "filters",
+            "before": {
+              "groups": []
+            },
+            "after": {
+              "groups": [
+                {
+                  "rollout_percentage": 20
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "minutes_ago": 1680,
+      "is_system": false
+    },
+    {
+      "id": "activity-example-6",
+      "user": {
+        "id": 710031,
+        "uuid": "018f9000-0000-7000-8000-000000000438",
+        "first_name": "Zadie",
+        "last_name": "Quell",
+        "email": "zadie.quell@example.net"
+      },
+      "activity": "updated",
+      "scope": "Experiment",
+      "item_id": "0",
+      "detail": {
+        "name": "Example checkout copy",
+        "changes": [
+          {
+            "type": "Experiment",
+            "action": "changed",
+            "field": "end_date",
+            "before": null,
+            "after": "2026-01-09T10:00:00Z"
+          }
+        ]
+      },
+      "minutes_ago": 3000,
+      "is_system": false
+    },
+    {
+      "id": "activity-example-7",
+      "user": null,
+      "activity": "updated",
+      "scope": "FeatureFlag",
+      "item_id": "710302",
+      "detail": {
+        "name": "example-import-orbit-log",
+        "changes": [
+          {
+            "type": "FeatureFlag",
+            "action": "changed",
+            "field": "deleted",
+            "before": false,
+            "after": false
+          }
+        ]
+      },
+      "minutes_ago": 3120,
+      "is_system": true
+    },
+    {
+      "id": "activity-example-8",
+      "user": {
+        "id": 710399,
+        "first_name": "Ilo",
+        "last_name": "Brandt",
+        "email": "ilo.brandt@example.net"
+      },
+      "activity": "deleted",
+      "scope": "FeatureFlag",
+      "item_id": "710399",
+      "detail": {
+        "name": "example-retired-banner",
+        "changes": []
+      },
+      "minutes_ago": 4500,
+      "is_system": false
+    },
+    {
+      "id": "activity-example-9",
+      "user": {
+        "id": 710031,
+        "uuid": "018f9000-0000-7000-8000-000000000438",
+        "first_name": "Zadie",
+        "last_name": "Quell",
+        "email": "zadie.quell@example.net"
+      },
+      "activity": "created",
+      "scope": "Survey",
+      "item_id": "0",
+      "detail": {
+        "name": "Example onboarding pulse",
+        "changes": []
+      },
+      "minutes_ago": 6000,
+      "is_system": false
+    }
+  ]
+}

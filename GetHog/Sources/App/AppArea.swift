@@ -191,6 +191,7 @@ extension AppTab {
         case .experiments: ["A/B tests", "AB tests", "split tests"]
         case .earlyAccess: ["beta", "feature previews", "early access"]
         case .annotations: ["notes", "markers", "releases"]
+        case .activity: ["activity log", "audit", "history", "changes", "who changed"]
         case .warehouse: ["data warehouse", "sources", "tables"]
         case .pipelines: ["CDP", "destinations", "transformations", "batch exports"]
         case .automation: ["workflows", "messaging", "endpoints", "subscriptions"]

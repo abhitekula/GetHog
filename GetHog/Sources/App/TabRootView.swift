@@ -46,6 +46,7 @@ struct TabRootView: View {
         case .alerts: AlertsRoot()
         case .actions: ActionsRoot()
         case .annotations: AnnotationsRoot()
+        case .activity: ActivityRoot()
         case .taxonomy: TaxonomyRoot()
         case .experiments: ExperimentsRoot()
         case .surveys: SurveysRoot()

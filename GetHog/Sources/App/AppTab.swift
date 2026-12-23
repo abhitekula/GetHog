@@ -35,7 +35,7 @@ enum AppTab: String, Hashable, CaseIterable {
     case errorTracking, alerts, sessionSummaries, tracing, logs
     case support, inbox, signals, health, ingestion
     case experiments, surveys, earlyAccess
-    case llm, warehouse, pipelines, automation, actions, annotations
+    case llm, warehouse, pipelines, automation, actions, annotations, activity
     case notebooks, max, renders, templates
     case groups, taxonomy
     case settings
@@ -121,6 +121,7 @@ enum AppTab: String, Hashable, CaseIterable {
         case .automation: "Automation"
         case .actions: "Actions"
         case .annotations: "Annotations"
+        case .activity: "Activity"
         case .notebooks: "Notebooks"
         case .max: "Max"
         // "Renders", not "Exports": `GET /exports/` is named for chart exports
@@ -183,6 +184,7 @@ enum AppTab: String, Hashable, CaseIterable {
         // what an action matches and remained stable across repeated launches.
         case .actions: "cursorarrow.click"
         case .annotations: "note.text"
+        case .activity: "clock.arrow.circlepath"
         case .notebooks: "book"
         case .max: "bubble.left.and.bubble.right"
         case .renders: "film"
@@ -299,7 +301,7 @@ extension AppTab {
         ),
         AppTabSection(
             title: AppArea.releases.title,
-            tabs: [.flags, .experiments, .earlyAccess, .annotations]
+            tabs: [.flags, .experiments, .earlyAccess, .annotations, .activity]
         ),
         AppTabSection(
             title: AppArea.dataAndToolsTitle,

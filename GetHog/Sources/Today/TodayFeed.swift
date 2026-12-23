@@ -37,6 +37,10 @@ final class TodayFeedStore {
 
     // MARK: What changed
 
+    /// The latest changes people made to flags, dashboards, insights,
+    /// experiments and surveys since the last visit. Empty, never an error, when
+    /// the key lacks `activity_log:read`: Today does not nag about a scope.
+    private(set) var recentActivity: [ActivityLogEntry] = []
     private(set) var annotations: [Annotation] = []
     private(set) var runningExperiments: [Experiment] = []
     private(set) var runningSurveys: [Survey] = []
@@ -80,7 +84,7 @@ final class TodayFeedStore {
         needs = []; rawNeeds = []; rawInboxTasks = []; checks = [:]; checkedAt = nil; snoozedCount = 0
         needsSettled = false
         numbers = []; numbersLoaded = false
-        annotations = []; runningExperiments = []; runningSurveys = []; surveyResponses = [:]
+        recentActivity = []; annotations = []; runningExperiments = []; runningSurveys = []; surveyResponses = [:]
         changesLoaded = false
         watching = []; watchingLoaded = false
         since = TodayPreferences(projectID: projectID).lastVisit
@@ -331,6 +335,19 @@ final class TodayFeedStore {
 
     // MARK: - What changed
 
+    static let activityScopes = ["FeatureFlag", "Dashboard", "Insight", "Experiment", "Survey"]
+
+    /// People's changes since `from`, newest first, at most four. A change
+    /// PostHog made itself is left out: it is not news someone needs to hear.
+    static func recent(_ entries: [ActivityLogEntry], since from: Date) -> [ActivityLogEntry] {
+        Array(
+            entries
+                .filter { !$0.isSystem && ($0.createdAt ?? .distantPast) > from }
+                .sorted { ($0.createdAt ?? .distantPast) > ($1.createdAt ?? .distantPast) }
+                .prefix(4)
+        )
+    }
+
     func loadChanges(client: PostHogClient, projectID: Int, now: Date = Date()) async {
         reset(for: projectID)
         let from = since ?? now.addingTimeInterval(-7 * 86_400)
@@ -338,8 +355,14 @@ final class TodayFeedStore {
         async let annotationPage: Page<Annotation>? = try? client.send(PostHogAPI.annotations(projectID: projectID, limit: 50))
         async let experimentPage: Page<Experiment>? = try? client.send(PostHogAPI.experiments(projectID: projectID))
         async let surveyPage: Page<Survey>? = try? client.send(PostHogAPI.surveys(projectID: projectID))
-        let (annotationResult, experimentResult, surveyResult) = await (annotationPage, experimentPage, surveyPage)
+        async let activityPage: Page<ActivityLogEntry>? = try? client.send(
+            PostHogAPI.activityLog(projectID: projectID, scopes: Self.activityScopes, pageSize: 10)
+        )
+        let (annotationResult, experimentResult, surveyResult, activityResult) =
+            await (annotationPage, experimentPage, surveyPage, activityPage)
         guard self.projectID == projectID else { return }
+
+        recentActivity = Self.recent(activityResult?.results ?? [], since: from)
 
         annotations = (annotationResult?.results ?? [])
             .filter { ($0.createdAt ?? $0.dateMarker ?? .distantPast) > from }

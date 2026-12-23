@@ -186,20 +186,28 @@ struct TodayChangesSection: View {
             SectionLabel(text: store.since == nil ? "This week" : "Since your last visit", systemImage: "clock.arrow.circlepath")
             if !store.changesLoaded {
                 TodayRowCard {
-                    TodayRow(glyph: "clock", tint: Theme.Ink.secondary, title: "Checking annotations, experiments and surveys", detail: " ", showsChevron: false)
+                    TodayRow(glyph: "clock", tint: Theme.Ink.secondary, title: "Checking recent changes, experiments and surveys", detail: " ", showsChevron: false)
                         .redacted(reason: .placeholder)
                 }
             } else if rows.isEmpty {
-                Text("No new annotations, and no experiments or surveys running.")
+                Text("No new changes or annotations, and no experiments or surveys running.")
                     .font(.footnote)
                     .foregroundStyle(Theme.Ink.secondary)
             } else {
                 TodayRowCard {
                     ForEach(rows) { row in
-                        NavigationLink {
-                            TabRootView(tab: row.tab)
-                        } label: {
-                            TodayRow(glyph: row.glyph, tint: Theme.Ink.secondary, title: row.title, detail: row.detail)
+                        Group {
+                            if let entry = row.activity {
+                                ActivityLink(entry: entry, fallsBackToScreen: true) {
+                                    TodayRow(glyph: row.glyph, tint: Theme.Ink.secondary, title: row.title, detail: row.detail)
+                                }
+                            } else {
+                                NavigationLink {
+                                    TabRootView(tab: row.tab)
+                                } label: {
+                                    TodayRow(glyph: row.glyph, tint: Theme.Ink.secondary, title: row.title, detail: row.detail)
+                                }
+                            }
                         }
                         .buttonStyle(.plain)
                         if row.id != rows.last?.id {
@@ -218,10 +226,25 @@ struct TodayChangesSection: View {
         let title: String
         let detail: String
         let tab: AppTab
+        var activity: ActivityLogEntry? = nil
     }
 
     private var rows: [Row] {
         var rows: [Row] = []
+        rows += store.recentActivity.map { entry in
+            var detail = "\(entry.displayActor) \(entry.verb) this \(entry.scopeNoun)"
+            if let when = entry.createdAt {
+                detail += " · \(when.formatted(.relative(presentation: .named)))"
+            }
+            return Row(
+                id: "activity.\(entry.id)",
+                glyph: ActivityRowView.glyph(for: entry.scope),
+                title: entry.itemName?.isEmpty == false ? entry.itemName! : "Untitled \(entry.scopeNoun)",
+                detail: detail,
+                tab: .activity,
+                activity: entry
+            )
+        }
         rows += store.annotations.prefix(3).map { note in
             Row(
                 id: "annotation.\(note.id)",

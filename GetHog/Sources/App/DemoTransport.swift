@@ -789,6 +789,38 @@ struct DemoTransport: HTTPTransport {
         return Reply(filtered)
     }
 
+    /// `activity_log.json` with each row's `minutes_ago` turned into a real
+    /// `created_at`, so "since your last visit" always has something to say.
+    /// Narrowed by `scopes` for the Activity filter, and to one flag for a
+    /// flag's own history, which answers in the `total_count` envelope.
+    private static func activityLog(query: String, flagID: Int?) -> Reply {
+        guard let data = loadData("activity_log"),
+              let page = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              var rows = page["results"] as? [[String: Any]]
+        else { return unrouted("/activity_log/") }
+        let now = Date()
+        rows = rows.map { row in
+            var row = row
+            let minutes = row.removeValue(forKey: "minutes_ago") as? Double ?? 0
+            row["created_at"] = PostHogDate.iso8601(now.addingTimeInterval(-minutes * 60))
+            return row
+        }
+        let items = URLComponents(string: "x?\(query)")?.queryItems ?? []
+        if let scopes = items.first(where: { $0.name == "scopes" })?.value, !scopes.isEmpty {
+            let wanted = Set(scopes.split(separator: ",").map(String.init))
+            rows = rows.filter { wanted.contains($0["scope"] as? String ?? "") }
+        }
+        let body: [String: Any]
+        if let flagID {
+            rows = rows.filter { $0["scope"] as? String == "FeatureFlag" && $0["item_id"] as? String == String(flagID) }
+            body = ["results": rows, "next": NSNull(), "previous": NSNull(), "total_count": rows.count]
+        } else {
+            body = ["results": rows, "next": NSNull(), "previous": NSNull(), "count": rows.count]
+        }
+        guard let out = try? JSONSerialization.data(withJSONObject: body) else { return unrouted("/activity_log/") }
+        return Reply(out)
+    }
+
     /// The demo identity, in the `UserBasicSerializer` shape alerts embed.
     ///
     /// Read out of `users_me.json` rather than written twice, so the byline on a
@@ -1245,6 +1277,11 @@ struct DemoTransport: HTTPTransport {
             return unrouted(path)
         }
 
+        if path.hasSuffix("/activity_log/") { return activityLog(query: query, flagID: nil) }
+        if path.contains("/feature_flags/"), path.hasSuffix("/activity/") {
+            let id = path.split(separator: "/").dropLast().last.flatMap { Int($0) }
+            return activityLog(query: query, flagID: id)
+        }
         if path.contains("/feature_flags/") { return load("feature_flags") }
         if path.contains("/exports/") { return load("exports") }
 

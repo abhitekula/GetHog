@@ -244,6 +244,7 @@ enum SyntheticFixtureCatalog {
     ])
 
     static let demoOnlyFixtureNames: Set<String> = [
+        "activity_log.json",
         "actors_property_taxonomy.json", "alerts.json", "cohorts.json",
         "data_modeling_jobs.json", "data_modeling_jobs_healthy.json",
         "endpoints_usage_overview.json", "endpoints_usage_table.json",
