@@ -25,6 +25,9 @@ struct RootView: View {
     @Environment(NavPreferences.self) private var nav
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.verticalSizeClass) private var verticalSizeClass
+    /// The front screen's refresh, for ⌘R from an iPad keyboard. The Mac's
+    /// View ▸ Refresh menu item reads the same value.
+    @FocusedValue(\.screenRefresh) private var screenRefresh
 
     /// The five area tabs, rather than the grouped sidebar layout.
     ///
@@ -133,6 +136,7 @@ struct RootView: View {
                         ) { select(area) }
                     }
                         + [KeyboardAction(key: ",", title: AppTab.settings.title) { open(.settings) }]
+                        + iPadKeyboardActions
                 )
                 // Attached **here**, to the one view in the tree that a resize
                 // never rebuilds, rather than inside the four screens that own
@@ -484,6 +488,20 @@ struct RootView: View {
                 selection = newValue
             }
         )
+    }
+
+    /// ⌘F and ⌘R, the two an iPad keyboard user reaches for first. The Mac
+    /// owns both through its menu bar, so they stay off it here.
+    private var iPadKeyboardActions: [KeyboardAction] {
+        #if os(iOS)
+        var actions = [KeyboardAction(key: "f", title: "Search") { open(.search) }]
+        if let screenRefresh {
+            actions.append(KeyboardAction(key: "r", title: "Refresh") { Task { await screenRefresh() } })
+        }
+        return actions
+        #else
+        return []
+        #endif
     }
 
     private func select(_ area: AppArea) {
