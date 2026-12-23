@@ -163,6 +163,9 @@ struct ActivityRoot: View {
         }
         do {
             let result: Page<ActivityLogEntry> = try await client.send(first)
+            // Today stops asking after a refusal; a screen that just got an
+            // answer tells it to ask again.
+            ActivityAccessMemory.record(refusedAt: nil, projectID: projectID)
             guard projectID == model.projectID else { return }
             entries = result.results
             page = 1

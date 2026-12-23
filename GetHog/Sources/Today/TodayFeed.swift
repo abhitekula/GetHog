@@ -348,6 +348,26 @@ final class TodayFeedStore {
         )
     }
 
+    private static func fetchActivity(client: PostHogClient, projectID: Int, now: Date) async -> Page<ActivityLogEntry>? {
+        guard ActivityAccessMemory.shouldAsk(projectID: projectID, now: now) else { return nil }
+        do {
+            let page: Page<ActivityLogEntry> = try await client.send(
+                PostHogAPI.activityLog(projectID: projectID, scopes: activityScopes, pageSize: 10)
+            )
+            ActivityAccessMemory.record(refusedAt: nil, projectID: projectID)
+            return page
+        } catch let error as PostHogError {
+            switch error {
+            case .paymentRequired, .forbidden, .accessDenied:
+                ActivityAccessMemory.record(refusedAt: now, projectID: projectID)
+            default: break
+            }
+            return nil
+        } catch {
+            return nil
+        }
+    }
+
     func loadChanges(client: PostHogClient, projectID: Int, now: Date = Date()) async {
         reset(for: projectID)
         let from = since ?? now.addingTimeInterval(-7 * 86_400)
@@ -355,9 +375,7 @@ final class TodayFeedStore {
         async let annotationPage: Page<Annotation>? = try? client.send(PostHogAPI.annotations(projectID: projectID, limit: 50))
         async let experimentPage: Page<Experiment>? = try? client.send(PostHogAPI.experiments(projectID: projectID))
         async let surveyPage: Page<Survey>? = try? client.send(PostHogAPI.surveys(projectID: projectID))
-        async let activityPage: Page<ActivityLogEntry>? = try? client.send(
-            PostHogAPI.activityLog(projectID: projectID, scopes: Self.activityScopes, pageSize: 10)
-        )
+        async let activityPage: Page<ActivityLogEntry>? = Self.fetchActivity(client: client, projectID: projectID, now: now)
         let (annotationResult, experimentResult, surveyResult, activityResult) =
             await (annotationPage, experimentPage, surveyPage, activityPage)
         guard self.projectID == projectID else { return }

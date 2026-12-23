@@ -181,3 +181,21 @@ public struct ActivityPage: Sendable, Decodable {
             ?? ((try? c.decodeIfPresent(Int.self, forKey: .count)) ?? nil)
     }
 }
+
+/// When PostHog last refused a project's activity log: a plan without audit
+/// logs, or a key without `activity_log:read`. That answer does not change
+/// from one launch to the next, so a passive reader (Today's "What changed")
+/// stops asking for a day rather than spending a request on every launch to
+/// hear it again. The Activity screen still asks, and its success clears it.
+public enum ActivityAccessMemory {
+    private static func key(_ projectID: Int) -> String { "activity.refusedAt.\(projectID)" }
+
+    public static func record(refusedAt date: Date?, projectID: Int, defaults: UserDefaults = .standard) {
+        defaults.set(date, forKey: key(projectID))
+    }
+
+    public static func shouldAsk(projectID: Int, now: Date, defaults: UserDefaults = .standard) -> Bool {
+        guard let refused = defaults.object(forKey: key(projectID)) as? Date else { return true }
+        return now.timeIntervalSince(refused) > 86_400
+    }
+}
