@@ -113,6 +113,7 @@ private struct AreaTitleMenuModifier: ViewModifier {
     @Environment(\.showAreaScreen) private var show
     #if os(iOS)
     @Environment(AppModel.self) private var model
+    @Environment(\.horizontalSizeClass) private var sizeClass
     #endif
 
     func body(content: Content) -> some View {
@@ -136,6 +137,15 @@ private struct AreaTitleMenuModifier: ViewModifier {
                     }
                 }
             }
+        } else if menu != nil, sizeClass == .compact {
+            // An area root with no screens to switch between (Today, Search).
+            // A plain large title took a row of its own under the toolbar,
+            // so the screen started a whole row below the button beside it.
+            // Inline-large puts the same large title on the button's row and
+            // still collapses to inline on scroll; with no menu to hide, the
+            // caveat above does not apply. Compact width only: under iPad's
+            // top tab bar an inline-large title was not drawn at all.
+            content.toolbarTitleDisplayMode(.inlineLarge)
         } else {
             content
         }

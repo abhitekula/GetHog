@@ -86,6 +86,11 @@ struct ProjectSearchView: View {
         .listRowSpacing(Theme.Space.xs)
         .pinnedSearchSurface()
         .navigationTitle("Search")
+        #if os(iOS)
+        // On the switcher's row, like Today: Search has no screen menu for a
+        // large title to hide.
+        .toolbarTitleDisplayMode(sizeClass == .compact ? .inlineLarge : .automatic)
+        #endif
         .toolbar { ProjectSwitcher() }
         .projectSubtitle()
         .screenRefreshable { await load(force: true) }
