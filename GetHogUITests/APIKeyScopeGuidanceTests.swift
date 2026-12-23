@@ -22,6 +22,15 @@ final class APIKeyScopeGuidanceTests: XCTestCase {
         "project:read",
     ]
 
+    /// Shown beside the core list under "For more screens", never required.
+    private static let optionalReadScopes = [
+        "activity_log:read",
+        "organization_member:read",
+        "llm_prompt:read",
+        "sharing_configuration:read",
+        "comment:read",
+    ]
+
     private static let optionalWriteScopes = [
         "feature_flag:write",
         "alert:write",
@@ -29,6 +38,8 @@ final class APIKeyScopeGuidanceTests: XCTestCase {
         "error_tracking:write",
         "experiment:write",
         "survey:write",
+        "sharing_configuration:write",
+        "comment:write",
     ]
 
     /// `LabeledContent` exposes each visible pair as one customer-readable
@@ -42,6 +53,8 @@ final class APIKeyScopeGuidanceTests: XCTestCase {
         "Triage error issues, error_tracking:write",
         "End, pause, or resume experiments, experiment:write",
         "Launch, stop, or resume surveys, survey:write",
+        "Create and turn off public links, sharing_configuration:write",
+        "Post comments on recordings, comment:write",
     ]
 
     func testOnboardingOffersOnlyCoreReadScopes() {
@@ -72,8 +85,8 @@ final class APIKeyScopeGuidanceTests: XCTestCase {
         )
         XCTAssertEqual(
             renderedCoreScopes,
-            Set(Self.coreReadScopes),
-            "Onboarding did not render exactly the independently inventoried core-read list."
+            Set(Self.coreReadScopes + Self.optionalReadScopes),
+            "Onboarding did not render exactly the core reads plus the optional screen reads."
         )
 
         for scope in Self.optionalWriteScopes {

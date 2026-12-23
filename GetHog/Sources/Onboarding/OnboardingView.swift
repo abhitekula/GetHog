@@ -536,13 +536,42 @@ struct OnboardingView: View {
                 }
             }
 
-            Button {
-                UIPasteboard.general.string = APIKeyScopeGuidance.coreReadScopes
-                    .map(\.scope)
-                    .joined(separator: "\n")
-            } label: {
-                Label("Copy scope list", systemImage: "doc.on.doc")
-                    .font(.caption.weight(.medium))
+            Text("For more screens")
+                .font(.subheadline.weight(.semibold))
+                .padding(.top, Theme.Space.xs)
+
+            Text("Optional. Each unlocks one screen; without it, only that screen stays locked.")
+                .font(.caption)
+                .foregroundStyle(Theme.Ink.secondary)
+
+            ForEach(APIKeyScopeGuidance.optionalReadScopes) { descriptor in
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(descriptor.scope)
+                        .font(.footnote.monospaced())
+                    Text(descriptor.action)
+                        .font(.caption)
+                        .foregroundStyle(Theme.Ink.secondary)
+                }
+                .accessibilityElement(children: .combine)
+            }
+
+            HStack(spacing: Theme.Space.m) {
+                Button {
+                    UIPasteboard.general.string = APIKeyScopeGuidance.coreReadScopes
+                        .map(\.scope)
+                        .joined(separator: "\n")
+                } label: {
+                    Label("Copy core scopes", systemImage: "doc.on.doc")
+                        .font(.caption.weight(.medium))
+                }
+                Button {
+                    UIPasteboard.general.string = (APIKeyScopeGuidance.coreReadScopes + APIKeyScopeGuidance.optionalReadScopes)
+                        .map(\.scope)
+                        .joined(separator: "\n")
+                } label: {
+                    Label("Copy all reads", systemImage: "doc.on.doc.fill")
+                        .font(.caption.weight(.medium))
+                }
             }
         }
         .padding()

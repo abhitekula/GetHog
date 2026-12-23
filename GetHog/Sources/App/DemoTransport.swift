@@ -110,6 +110,25 @@ private actor DemoScheduleState {
     }
 }
 
+/// Comments posted during a demo run, so the composer's re-read finds them.
+private actor DemoCommentState {
+    private var posted: [String: [Data]] = [:]
+
+    func add(_ comment: Data, itemID: String) { posted[itemID, default: []].append(comment) }
+
+    /// The thread fixture with this item's posted comments added, newest first
+    /// as PostHog answers.
+    func thread(base: Data, itemID: String?) -> Data {
+        guard let itemID, let extra = posted[itemID], !extra.isEmpty,
+              var page = (try? JSONSerialization.jsonObject(with: base)) as? [String: Any],
+              let rows = page["results"] as? [Any]
+        else { return base }
+        let added = extra.reversed().compactMap { try? JSONSerialization.jsonObject(with: $0) }
+        page["results"] = added + rows
+        return (try? JSONSerialization.data(withJSONObject: page)) ?? base
+    }
+}
+
 private actor DemoRendersScenarioState {
     private var requestCount = 0
 
@@ -193,6 +212,7 @@ struct DemoTransport: HTTPTransport {
     private let rendersRequests: DemoRendersScenarioState
     private let sharing = DemoSharingState()
     private let schedules = DemoScheduleState()
+    private let postedComments = DemoCommentState()
     private let surfaceNoMatchProbeEnabled: Bool
     private let dashboardListDelayMilliseconds: Int
     private let dashboardListFailure: Bool
@@ -397,7 +417,14 @@ struct DemoTransport: HTTPTransport {
                 "version": 0,
             ]
             let data = (try? JSONSerialization.data(withJSONObject: comment)) ?? Data()
+            await postedComments.add(data, itemID: posted["item_id"] as? String ?? "")
             return Self.jsonReply(url: request.url!, data: data, status: 201)
+        }
+        if path.hasSuffix("/comments/"), (request.httpMethod ?? "GET") == "GET",
+           let base = Self.loadData("comments") {
+            let itemID = URLComponents(string: "x?\(query)")?.queryItems?.first { $0.name == "item_id" }?.value
+            let data = await postedComments.thread(base: base, itemID: itemID)
+            return Self.jsonReply(url: request.url!, data: data, status: 200)
         }
 
         if path.hasSuffix("/sharing/") {

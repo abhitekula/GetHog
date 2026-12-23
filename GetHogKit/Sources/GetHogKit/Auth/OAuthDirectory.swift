@@ -82,6 +82,14 @@ public struct OAuthDirectory: Sendable, Hashable, Equatable {
         "error_tracking:write",
         "experiment:write",
         "survey:write",
+        "sharing_configuration:write",
+        "comment:write",
+        // Optional reads: each unlocks one screen and nothing else needs it.
+        "activity_log:read",
+        "organization_member:read",
+        "llm_prompt:read",
+        "sharing_configuration:read",
+        "comment:read",
     ]
 
     public static var requestedScopes: [String] {

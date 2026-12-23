@@ -60,6 +60,16 @@ struct APIKeyScopeContractTests {
                 action: .surveys,
                 scope: SurveyLifecycleController().requiredWriteScope
             ),
+            Contract(
+                consumer: "public links",
+                action: .sharing,
+                scope: ShareLinkSheet.requiredWriteScope
+            ),
+            Contract(
+                consumer: "recording comments",
+                action: .comments,
+                scope: CommentsSection.requiredWriteScope
+            ),
         ]
 
         // This is intentionally a per-consumer inventory, not a Set of action
@@ -75,6 +85,8 @@ struct APIKeyScopeContractTests {
             "error tracking",
             "experiments",
             "surveys",
+            "public links",
+            "recording comments",
         ])
         #expect(contracts.map(\.action) == [
             .featureFlags,
@@ -85,6 +97,8 @@ struct APIKeyScopeContractTests {
             .errorTracking,
             .experiments,
             .surveys,
+            .sharing,
+            .comments,
         ])
 
         for contract in contracts {

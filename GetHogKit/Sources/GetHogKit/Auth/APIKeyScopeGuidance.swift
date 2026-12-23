@@ -8,6 +8,10 @@ public enum APIKeyScopeGuidance {
 
     public enum Kind: Sendable, Equatable {
         case coreRead
+        /// Read access to a screen outside the main ones. Asked for, never
+        /// required: a key without it locks only that screen, and an existing
+        /// key keeps working unchanged.
+        case optionalRead
         case optionalWrite
     }
 
@@ -20,6 +24,8 @@ public enum APIKeyScopeGuidance {
         case errorTracking
         case experiments
         case surveys
+        case sharing
+        case comments
     }
 
     /// Write surfaces differ by shell even though they share the same catalog.
@@ -83,6 +89,42 @@ public enum APIKeyScopeGuidance {
         projectRead,
     ]
 
+    public static let activityLogRead = Descriptor(
+        scope: "activity_log:read",
+        action: "See who changed what: Activity and flag history",
+        kind: .optionalRead
+    )
+    public static let organizationMemberRead = Descriptor(
+        scope: "organization_member:read",
+        action: "List the organization's members",
+        kind: .optionalRead
+    )
+    public static let llmPromptRead = Descriptor(
+        scope: "llm_prompt:read",
+        action: "Read the LLM prompt library",
+        kind: .optionalRead
+    )
+    public static let sharingConfigurationRead = Descriptor(
+        scope: "sharing_configuration:read",
+        action: "See public links on dashboards, insights and recordings",
+        kind: .optionalRead
+    )
+    public static let commentRead = Descriptor(
+        scope: "comment:read",
+        action: "Read comments on insights and recordings",
+        kind: .optionalRead
+    )
+
+    /// Screens beyond the main ones, each locked only on its own without its
+    /// scope. Shown beside the core list so a new key can unlock them at once.
+    public static let optionalReadScopes: [Descriptor] = [
+        activityLogRead,
+        organizationMemberRead,
+        llmPromptRead,
+        sharingConfigurationRead,
+        commentRead,
+    ]
+
     /// The descriptor owned by a named live mutation. This switch is the only
     /// production source of write-scope spellings and their customer-facing
     /// action descriptions.
@@ -122,6 +164,18 @@ public enum APIKeyScopeGuidance {
             Descriptor(
                 scope: "survey:write",
                 action: "Launch, stop, or resume surveys",
+                kind: .optionalWrite
+            )
+        case .sharing:
+            Descriptor(
+                scope: "sharing_configuration:write",
+                action: "Create and turn off public links",
+                kind: .optionalWrite
+            )
+        case .comments:
+            Descriptor(
+                scope: "comment:write",
+                action: "Post comments on recordings",
                 kind: .optionalWrite
             )
         }

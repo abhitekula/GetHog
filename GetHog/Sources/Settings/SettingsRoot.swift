@@ -274,6 +274,22 @@ struct SettingsPermissionsSection: View {
             Text("Scopes are chosen when you create a personal API key. Add a missing one in PostHog, then re-check.")
         }
 
+        #if !os(tvOS) && !os(watchOS)
+        Section {
+            ForEach(APIKeyScopeGuidance.optionalReadScopes) { descriptor in
+                LabeledContent(descriptor.action) {
+                    Text(descriptor.scope)
+                        .font(.footnote.monospaced())
+                        .typesettingLanguage(Locale.Language(identifier: "zxx"))
+                }
+            }
+        } header: {
+            SectionLabel(text: "Optional screens", systemImage: "lock.open")
+        } footer: {
+            Text("Each scope unlocks one screen. A key without it still works everywhere else.")
+        }
+        #endif
+
         if !APIKeyScopeGuidance.currentPlatformOptionalWriteActions.isEmpty {
             Section {
                 ForEach(APIKeyScopeGuidance.currentPlatformOptionalWriteActions) { descriptor in

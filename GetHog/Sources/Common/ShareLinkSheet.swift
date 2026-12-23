@@ -11,6 +11,8 @@ import SwiftUI
 /// first. Turning it off is confirmed too, because it breaks every place the
 /// link was pasted.
 struct ShareLinkSheet: View {
+    static let requiredWriteScope = APIKeyScopeGuidance.optionalWriteDescriptor(for: .sharing).scope
+
     let target: SharingTarget
     let title: String
     /// Captured when the sheet opened; a write never follows a project switch.
@@ -142,7 +144,7 @@ struct ShareLinkSheet: View {
             state = .loaded
         } catch is CancellationError {
         } catch {
-            state = ResourceAccessState(failure: error, resource: "sharing", defaultScope: "sharing_configuration:read")
+            state = ResourceAccessState(failure: error, resource: "sharing", defaultScope: APIKeyScopeGuidance.sharingConfigurationRead.scope)
         }
     }
 
@@ -153,17 +155,26 @@ struct ShareLinkSheet: View {
         isWriting = true
         defer { isWriting = false }
         do {
-            let data = try await client.data(for: endpoint)
-            configuration = (try? SharingConfiguration.decode(data))
-                ?? SharingConfiguration(enabled: enabled, accessToken: configuration?.accessToken)
-            message = nil
+            _ = try await client.data(for: endpoint)
+            // The write's own reply is not trusted: PostHog's published API
+            // documents no write on this path, so a server that ignored the
+            // request could still answer 200. What PostHog says on a fresh read
+            // is what the sheet shows.
+            let reread = try await client.data(for: PostHogAPI.sharing(projectID: projectID, target: target))
+            let actual = try SharingConfiguration.decode(reread)
+            configuration = actual
             copied = false
+            message = actual.enabled == enabled ? nil : WriteOutcomeMessage(
+                kind: .failure,
+                text: "PostHog answered, but the link is still \(actual.enabled ? "on" : "off"). Nothing changed. "
+                    + "Change it in PostHog's share dialog instead."
+            )
         } catch {
             message = WriteFailure.message(
                 for: error,
                 object: "“\(title)”",
                 action: enabled ? "create a public link for" : "turn off the public link for",
-                writeScope: "sharing_configuration:write"
+                writeScope: Self.requiredWriteScope
             )
         }
     }

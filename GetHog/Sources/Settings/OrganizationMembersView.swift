@@ -123,7 +123,7 @@ struct OrganizationMembersView: View {
             state = ResourceAccessState(
                 failure: error,
                 resource: "organization members",
-                defaultScope: "organization_member:read"
+                defaultScope: APIKeyScopeGuidance.organizationMemberRead.scope
             )
         }
         roles = (await rolePage)?.results ?? []

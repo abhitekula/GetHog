@@ -78,7 +78,7 @@ struct FlagHistorySection: View {
         } catch is CancellationError {
         } catch {
             if entries.isEmpty {
-                state = ResourceAccessState(failure: error, resource: "flag history", defaultScope: "activity_log:read")
+                state = ResourceAccessState(failure: error, resource: "flag history", defaultScope: APIKeyScopeGuidance.activityLogRead.scope)
             }
         }
     }

@@ -171,7 +171,7 @@ struct ActivityRoot: View {
             state = .resolved(rowCount: entries.count)
         } catch is CancellationError {
         } catch {
-            state = ResourceAccessState(failure: error, resource: "activity log", defaultScope: "activity_log:read")
+            state = ResourceAccessState(failure: error, resource: "activity log", defaultScope: APIKeyScopeGuidance.activityLogRead.scope)
         }
     }
 

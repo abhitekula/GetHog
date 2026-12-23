@@ -67,6 +67,8 @@ final class CommentsStore {
 /// Read-only. Posting needs `comment:write`, a scope this app does not ask for;
 /// see `PostHogAPI.comments`.
 struct CommentsSection: View {
+    static let requiredWriteScope = APIKeyScopeGuidance.optionalWriteDescriptor(for: .comments).scope
+
     let scope: CommentScope
     let itemID: String
     /// Whether this object takes new comments from here. On for recordings,
@@ -199,19 +201,31 @@ struct CommentsSection: View {
         defer { isPosting = false }
         do {
             let data = try await client.data(for: endpoint)
-            if let created = try? JSONDecoder().decode(GetHogKit.Comment.self, from: data) {
-                store.append(created)
-            } else {
-                await load()
+            let created = try? JSONDecoder().decode(GetHogKit.Comment.self, from: data)
+            // Re-read the thread rather than trusting the reply: PostHog's
+            // published API gives no list of valid scopes, and a comment filed
+            // under one this thread doesn't read would look posted and then
+            // vanish. Only a comment the thread itself returns counts.
+            await store.load(client: client, projectID: projectID, scope: scope, itemID: itemID)
+            let landed = store.comments.contains { comment in
+                comment.id == created?.id || comment.content == text
             }
-            draft = ""
-            postMessage = nil
+            if landed {
+                draft = ""
+                postMessage = nil
+            } else {
+                postMessage = WriteOutcomeMessage(
+                    kind: .failure,
+                    text: "PostHog answered, but the comment isn't in this \(noun)'s thread. "
+                        + "Your text is still here; check the \(noun) in PostHog before posting again."
+                )
+            }
         } catch {
             postMessage = WriteFailure.message(
                 for: error,
                 object: "this \(noun)",
                 action: "comment on",
-                writeScope: "comment:write"
+                writeScope: Self.requiredWriteScope
             )
         }
     }

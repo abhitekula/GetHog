@@ -48,6 +48,7 @@ struct OAuthDirectoryTests {
         // user intent. A declined write fails only its own action.
         #expect(Set(OAuthDirectory.optionalScopes) == Set(
             APIKeyScopeGuidance.optionalWriteActions(for: .fullClient).map(\.scope)
+                + APIKeyScopeGuidance.optionalReadScopes.map(\.scope)
         ))
         #expect(Set(OAuthDirectory.requestedScopes) ==
             Set(OAuthDirectory.requiredScopes + OAuthDirectory.optionalScopes))

@@ -120,7 +120,7 @@ struct LLMPromptsView: View {
             state = .resolved(rowCount: prompts.count)
         } catch is CancellationError {
         } catch {
-            state = ResourceAccessState(failure: error, resource: "prompts", defaultScope: "llm_prompt:read")
+            state = ResourceAccessState(failure: error, resource: "prompts", defaultScope: APIKeyScopeGuidance.llmPromptRead.scope)
         }
     }
 }
