@@ -79,6 +79,7 @@ struct FlagDetailView: View {
             rolloutSection
                 .disabled(!isCurrentProject)
             if flag.isMultivariate { variantsSection }
+            FlagScheduleSection(flag: flag, projectID: projectID, isActive: isActive)
             FlagHistorySection(flagID: flag.id, projectID: projectID)
         }
         .pageSurface()

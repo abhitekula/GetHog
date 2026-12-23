@@ -55,9 +55,11 @@ struct FlagHistorySection: View {
                 }
             }
         } header: {
+            // On the header, not the Section: List repeats a Section's
+            // modifiers on every row, which would load once per row.
             SectionLabel(text: "History", systemImage: "clock.arrow.circlepath")
+                .task(id: flagID) { await load() }
         }
-        .task(id: flagID) { await load() }
     }
 
     private func load() async {

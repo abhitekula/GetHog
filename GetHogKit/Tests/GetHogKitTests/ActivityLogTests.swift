@@ -114,3 +114,44 @@ struct SharingConfigurationTests {
         #expect(String(decoding: endpoint.body ?? Data(), as: UTF8.self) == #"{"enabled":true}"#)
     }
 }
+
+/// Scheduled flag changes: what is sent, and what counts as still to happen.
+@Suite("Scheduled flag changes")
+struct ScheduledFlagChangeTests {
+    private func change(_ json: String) throws -> ScheduledFlagChange {
+        try JSONDecoder().decode(ScheduledFlagChange.self, from: Data(json.utf8))
+    }
+
+    @Test("a schedule sends update_status for exactly this flag, at the chosen time")
+    func requestBody() throws {
+        let when = Date(timeIntervalSince1970: 1_767_960_000)
+        let endpoint = try #require(PostHogAPI.scheduleFlagStatus(projectID: 1, flagID: 42, enable: false, at: when, repeating: .weekly))
+        #expect(endpoint.method == "POST")
+        let body = try #require(endpoint.body)
+        let object = try #require(try JSONSerialization.jsonObject(with: body) as? [String: Any])
+        #expect(object["record_id"] as? String == "42")
+        #expect(object["model_name"] as? String == "FeatureFlag")
+        let payload = try #require(object["payload"] as? [String: Any])
+        #expect(payload["operation"] as? String == "update_status")
+        #expect(payload["value"] as? Bool == false)
+        #expect(object["is_recurring"] as? Bool == true)
+        #expect(object["recurrence_interval"] as? String == "weekly")
+        #expect(PostHogDate.parse(object["scheduled_at"] as? String ?? "") == when)
+    }
+
+    @Test("operations read from the payload; a run or failed one-off is no longer pending")
+    func operationsAndPending() throws {
+        let on = try change(#"{"id":1,"record_id":"42","payload":{"operation":"update_status","value":true},"executed_at":null}"#)
+        #expect(on.operation == .turnOn)
+        #expect(on.isPending())
+        let ran = try change(#"{"id":2,"record_id":42,"payload":{"operation":"add_release_condition","value":{}},"executed_at":"2026-01-05T10:00:00Z"}"#)
+        #expect(ran.operation == .releaseConditions)
+        #expect(ran.recordID == "42")
+        #expect(!ran.isPending())
+        let failed = try change(#"{"id":3,"record_id":"42","payload":{"operation":"update_status","value":false},"failure_reason":"Flag deleted"}"#)
+        #expect(!failed.isPending())
+        let repeating = try change(#"{"id":4,"record_id":"42","payload":{"operation":"update_status","value":false},"is_recurring":true,"recurrence_interval":"daily","executed_at":"2026-01-05T10:00:00Z"}"#)
+        #expect(repeating.recurrence == .daily)
+        #expect(repeating.isPending())
+    }
+}

@@ -58,6 +58,58 @@ private actor DemoSharingState {
     }
 }
 
+/// The demo's scheduled flag changes, for this run only: one pending
+/// switch-off on the first demo flag and one that already ran.
+private actor DemoScheduleState {
+    private var nextID = 7_401
+    private var rows: [[String: Any]] = []
+    private var seeded = false
+
+    private func seed() {
+        guard !seeded else { return }
+        seeded = true
+        let now = Date()
+        let user: [String: Any] = ["first_name": "Ilo", "last_name": "Brandt", "email": "ilo.brandt@example.net"]
+        rows = [
+            ["id": 7_403, "record_id": "710301", "model_name": "FeatureFlag",
+             "payload": ["operation": "update_status", "value": false],
+             "scheduled_at": PostHogDate.iso8601(now.addingTimeInterval(3 * 86_400)),
+             "executed_at": NSNull(), "failure_reason": NSNull(), "is_recurring": false, "created_by": user],
+            ["id": 7_405, "record_id": "710301", "model_name": "FeatureFlag",
+             "payload": ["operation": "update_status", "value": true],
+             "scheduled_at": PostHogDate.iso8601(now.addingTimeInterval(-4 * 86_400)),
+             "executed_at": PostHogDate.iso8601(now.addingTimeInterval(-4 * 86_400)),
+             "failure_reason": NSNull(), "is_recurring": false, "created_by": user],
+        ]
+    }
+
+    /// A page of the rows for one flag, encoded here so no dictionary leaves
+    /// the actor.
+    func listPage(recordID: String?) -> Data {
+        seed()
+        let found = rows.filter { recordID == nil || $0["record_id"] as? String == recordID }
+        let page: [String: Any] = ["count": found.count, "next": NSNull(), "previous": NSNull(), "results": found]
+        return (try? JSONSerialization.data(withJSONObject: page)) ?? Data()
+    }
+
+    func create(_ body: Data) -> Data {
+        seed()
+        guard var row = (try? JSONSerialization.jsonObject(with: body)) as? [String: Any] else { return Data() }
+        row["id"] = nextID
+        nextID += 2
+        row["executed_at"] = NSNull()
+        row["failure_reason"] = NSNull()
+        row["created_by"] = ["first_name": "Zadie", "last_name": "Quell", "email": "zadie.quell@example.net"]
+        rows.append(row)
+        return (try? JSONSerialization.data(withJSONObject: row)) ?? Data()
+    }
+
+    func delete(id: Int) {
+        seed()
+        rows.removeAll { $0["id"] as? Int == id }
+    }
+}
+
 private actor DemoRendersScenarioState {
     private var requestCount = 0
 
@@ -140,6 +192,7 @@ struct DemoTransport: HTTPTransport {
     private let rendersLoadingDelayMilliseconds: Int
     private let rendersRequests: DemoRendersScenarioState
     private let sharing = DemoSharingState()
+    private let schedules = DemoScheduleState()
     private let surfaceNoMatchProbeEnabled: Bool
     private let dashboardListDelayMilliseconds: Int
     private let dashboardListFailure: Bool
@@ -311,6 +364,21 @@ struct DemoTransport: HTTPTransport {
                 data: Data(#"{"detail":"Synthetic replay source failed"}"#.utf8),
                 status: 503
             )
+        }
+
+        if path.contains("/scheduled_changes/") {
+            let method = request.httpMethod ?? "GET"
+            if method == "POST" {
+                let data = await schedules.create(request.httpBody ?? Data())
+                return Self.jsonReply(url: request.url!, data: data, status: 201)
+            }
+            if method == "DELETE", let id = path.split(separator: "/").last.flatMap({ Int($0) }) {
+                await schedules.delete(id: id)
+                return Self.jsonReply(url: request.url!, data: Data(), status: 204)
+            }
+            let recordID = URLComponents(string: "x?\(query)")?.queryItems?.first { $0.name == "record_id" }?.value
+            let data = await schedules.listPage(recordID: recordID)
+            return Self.jsonReply(url: request.url!, data: data, status: 200)
         }
 
         if path.hasSuffix("/sharing/") {
