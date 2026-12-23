@@ -317,6 +317,7 @@ struct TaxonomyRoot: View {
         .listRowSpacing(Theme.Space.xs)
         .accessibilityIdentifier("gethog.taxonomy-events-list")
         .pageSurface()
+        .listStartsUnderChrome()
         .skeleton(store.isLoading && store.isEmpty)
     }
 
@@ -456,6 +457,7 @@ struct TaxonomyRoot: View {
         }
         .listRowSpacing(Theme.Space.xs)
         .pageSurface()
+        .listStartsUnderChrome()
         .skeleton(store.propertiesLoading && store.properties.isEmpty)
     }
 

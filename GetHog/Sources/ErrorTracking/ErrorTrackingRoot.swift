@@ -453,6 +453,7 @@ struct ErrorTrackingRoot: View {
             // Pinned rather than scrolled away: the filter explains what the list is
             // showing, so it has to stay visible while reading it.
             .safeAreaInset(edge: .top) {
+            .listStartsUnderChrome()
                 GlassFilterBar { statusFilter }
                     .padding(.bottom, Theme.Space.s)
             }

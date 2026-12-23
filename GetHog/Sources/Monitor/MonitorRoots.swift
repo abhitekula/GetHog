@@ -76,6 +76,7 @@ struct InboxRoot: View {
             }
             .listRowSpacing(Theme.Space.xs)
             .pageSurface()
+            .listStartsUnderChrome()
             .skeleton(store.isLoading && store.tasks.isEmpty)
         }
     }
@@ -260,6 +261,7 @@ struct SignalsRoot: View {
         }
         .listRowSpacing(Theme.Space.xs)
         .pageSurface()
+        .listStartsUnderChrome()
     }
 
     private func row(_ report: SignalReport) -> some View {
@@ -384,6 +386,7 @@ struct HealthRoot: View {
             }
             .listRowSpacing(Theme.Space.xs)
             .pageSurface()
+            .listStartsUnderChrome()
             .sparseCollectionSurface()
             .skeleton(store.isLoading && store.issues.isEmpty)
         }

@@ -404,6 +404,7 @@ struct IngestionWarningsRoot: View {
             // categories are product nouns — so the hyphenation dictionary has no
             // business splitting them. `zxx` is the ISO code for "no linguistic
             // content", which is the same fix `DataRow` uses.
+        .listStartsUnderChrome()
             .typesettingLanguage(Locale.Language(identifier: "zxx"))
             .padding(.vertical, Theme.Space.xs)
             .accessibilityElement(children: .combine)

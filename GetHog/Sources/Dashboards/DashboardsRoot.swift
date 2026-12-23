@@ -520,6 +520,7 @@ struct DashboardsRoot: View {
         .scrollMemory(scrollKey, ids: filtered(store.pinned) + filtered(store.others))
         .listRowSpacing(Theme.Space.xs)
         .pageSurface()
+        .listStartsUnderChrome()
         .skeleton(
             loadScope.isAvailable && store.isLoading && store.dashboards.isEmpty
         )

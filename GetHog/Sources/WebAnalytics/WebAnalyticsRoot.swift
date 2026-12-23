@@ -662,6 +662,7 @@ struct WebAnalyticsRoot: View {
             .padding(.vertical, Theme.Space.l)
         }
         .pageSurface()
+        .listStartsUnderChrome()
     }
 
     // MARK: - Controls

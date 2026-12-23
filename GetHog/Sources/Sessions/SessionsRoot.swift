@@ -883,9 +883,11 @@ struct SessionsRoot: View {
                 .listRowSeparator(.hidden)
             }
             if store.filter.isNarrowed {
-                ActiveFilterSummary(filter: store.filter, onClear: store.clearFilters)
-                    .listRowBackground(Color.clear)
-                    .listRowSeparator(.hidden)
+                ActiveFilterRow(
+                    summary: store.filter.summarySentence,
+                    clearLabel: "Clear all session filters",
+                    onClear: store.clearFilters
+                )
             }
 
             ForEach(store.recordings) { recording in
@@ -1032,71 +1034,6 @@ struct SessionsRoot: View {
 /// filter button says *that* the list is narrowed and this says *how* — and
 /// "why am I only seeing four sessions" is a question asked while looking at
 /// the list, not at the toolbar.
-/// Not `SectionEmptyState`, which is documented for a section that has nothing
-/// in it — this describes a section that has something in it, and borrowing
-/// that component would have made its contract mean two things.
-///
-/// **Not `ViewThatFits` either**, which is the obvious answer and does not work
-/// here. Rendered and looked at: a wrapping `Text` reports that it fits any
-/// width, so the horizontal candidate always won and the vertical fallback was
-/// unreachable. At accessibility sizes that produced a "Clear" button floating
-/// beside the first word with six lines of sentence flowing underneath it.
-/// The size class is asked directly instead — the same test `PeopleRoot` uses.
-struct ActiveFilterSummary: View {
-    let filter: SessionRecordingFilter
-    var onClear: () -> Void
-
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
-    var body: some View {
-        Group {
-            if dynamicTypeSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: Theme.Space.s) {
-                    sentence
-                    clearButton
-                }
-            } else {
-                HStack(alignment: .center, spacing: Theme.Space.s) {
-                    sentence
-                    Spacer(minLength: Theme.Space.s)
-                    clearButton
-                }
-            }
-        }
-        .padding(.vertical, Theme.Space.xs)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .contain)
-    }
-
-    /// The icon and sentence share a text baseline. The outer row itself is
-    /// centred so the visible `Clear` glyph—not the top edge of its 44-point
-    /// hit target—aligns with a one-line sentence.
-    private var sentence: some View {
-        HStack(alignment: .firstTextBaseline, spacing: Theme.Space.s) {
-            Image(systemName: "line.3.horizontal.decrease.circle.fill")
-                .font(.subheadline)
-                .foregroundStyle(Theme.accent)
-                .accessibilityHidden(true)
-            Text(filter.summarySentence)
-                .font(.subheadline)
-                .foregroundStyle(Theme.Ink.secondary)
-                // Wraps rather than truncates: this is the explanation for a
-                // short list, and half an explanation is not one. It is kept
-                // short at the source instead — see `summarySentence`.
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    private var clearButton: some View {
-        Button("Clear", action: onClear)
-            .font(.subheadline.weight(.medium))
-            .buttonStyle(.plain)
-            .foregroundStyle(Theme.accent)
-            .minimumHitTarget()
-            .accessibilityLabel("Clear all session filters")
-    }
-}
-
 extension SessionRecordingFilter {
     /// The active narrowings, in the order the sheet lists them.
     ///
@@ -1107,7 +1044,7 @@ extension SessionRecordingFilter {
     var summarySentence: String {
         var parts: [String] = []
         if filterTestAccounts { parts.append("excluding test users") }
-        if let signal { parts.append(signal.title.lowercased()) }
+        if let signal { parts.append("with \(signal.title.lowercased())") }
         if dateWindow != .allTime { parts.append(dateWindow.title.lowercased()) }
         if let minimum = minimumDuration, minimum > 0 {
             // The metric is named because the two numbers differ by an order of
@@ -1125,11 +1062,15 @@ extension SessionRecordingFilter {
             parts.append("\(count) saved clause\(count == 1 ? "" : "s")")
         }
 
-        guard !parts.isEmpty else { return "Showing all sessions." }
+        guard !parts.isEmpty else { return "All sessions" }
         let named = parts.prefix(Self.namedSummaryClauses)
         let remainder = parts.count - named.count
         let tail = remainder > 0 ? " +\(remainder) more" : ""
-        return "Showing " + named.joined(separator: " · ") + tail + "."
+        // A label for the list, not a sentence: "Excluding test users", not
+        // "Showing excluding test users." Only the first clause is capitalised,
+        // so a combination still reads as one phrase.
+        let phrase = named.joined(separator: " · ") + tail
+        return phrase.prefix(1).uppercased() + phrase.dropFirst()
     }
 
     /// Three fits two lines at the largest non-accessibility size, measured.

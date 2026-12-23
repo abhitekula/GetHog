@@ -134,6 +134,7 @@ struct ActionsRoot: View {
         }
         .listRowSpacing(Theme.Space.xs)
         .pageSurface()
+        .listStartsUnderChrome()
         .skeleton(store.isLoading && store.isEmpty)
     }
 

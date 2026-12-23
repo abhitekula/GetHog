@@ -539,6 +539,7 @@ struct RendersRoot: View {
     private var noMatchesMessage: String {
         guard !store.search.isEmpty else {
             // Unreachable with `.all` selected: an empty search on every state
+        .listStartsUnderChrome()
             // can only be empty when the project is, which the screen above
             // already answered.
             return "This project has \(store.exports.count.counted("render")), none of them \(store.filter.title.lowercased())."

@@ -404,6 +404,7 @@ struct SupportRoot: View {
         }
         .listRowSpacing(Theme.Space.xs)
         .pageSurface()
+        .listStartsUnderChrome()
     }
 
     private var cardRowBackground: some View {

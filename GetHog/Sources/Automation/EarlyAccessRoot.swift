@@ -139,6 +139,7 @@ struct EarlyAccessRoot: View {
         }
         .listRowSpacing(Theme.Space.xs)
         .pageSurface()
+        .listStartsUnderChrome()
         .skeleton(store.isLoading && store.features.isEmpty)
     }
 

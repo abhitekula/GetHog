@@ -688,6 +688,7 @@ struct TracingRoot: View {
             ),
             currentAuthority: { requestAuthority }
         )
+        .listStartsUnderChrome()
         store.completeSearchSession(submittedQuery: submittedQuery, currentQuery: store.spanName)
     }
 }

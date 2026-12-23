@@ -432,6 +432,7 @@ struct PeopleRoot: View {
             }
             .listRowSpacing(Theme.Space.xs)
             .pageSurface()
+            .listStartsUnderChrome()
             .skeleton(store.isLoadingPersons && store.persons.isEmpty)
         }
     }
@@ -491,6 +492,7 @@ struct PeopleRoot: View {
             .listRowSpacing(Theme.Space.xs)
             .accessibilityIdentifier("gethog.people-cohorts-list")
             .pageSurface()
+            .listStartsUnderChrome()
             .skeleton(store.isLoadingCohorts && store.cohorts.isEmpty)
         }
     }

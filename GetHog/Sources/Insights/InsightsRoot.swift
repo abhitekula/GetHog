@@ -370,6 +370,7 @@ struct InsightsRoot: View {
         }
         .listRowSpacing(Theme.Space.xs)
         .pageSurface()
+        .listStartsUnderChrome()
         .skeleton(store.isLoading && store.insights.isEmpty)
         // Pinned rather than scrolled away, as the Errors filter is: these two
         // controls are what explains *which* of 140 insights the list is

@@ -377,6 +377,7 @@ struct FlagsRoot: View {
         }
         .listRowSpacing(Theme.Space.xs)
         .pageSurface()
+        .listStartsUnderChrome()
         .skeleton(store.isLoading && store.flags.isEmpty)
         .overlay {
             if !search.isEmpty && store.matchCount(search: search) == 0 {

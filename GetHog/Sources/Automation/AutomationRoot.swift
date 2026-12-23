@@ -349,6 +349,7 @@ struct AutomationRoot: View {
         }
         .listRowSpacing(Theme.Space.xs)
         .pageSurface()
+        .listStartsUnderChrome()
         .sparseCollectionSurface()
         .skeleton(store.isLoading && store.isEmpty)
     }

@@ -392,6 +392,7 @@ struct WarehouseRoot: View {
         }
         .listRowSpacing(Theme.Space.xs)
         .pageSurface()
+        .listStartsUnderChrome()
         .sparseCollectionSurface()
         .skeleton(isInitialLoading, label: Self.loadingLabel)
     }

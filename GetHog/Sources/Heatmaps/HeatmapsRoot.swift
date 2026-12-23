@@ -513,6 +513,7 @@ struct HeatmapsRoot: View {
         }
         .accessibilityIdentifier("gethog.clickmap-report")
         .pageSurface()
+        .listStartsUnderChrome()
     }
 
     /// A compact Mac window has one short initial viewport for both the answer

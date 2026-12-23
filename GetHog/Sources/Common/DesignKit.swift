@@ -277,10 +277,27 @@ extension View {
     @ViewBuilder
     func pinnedSearchSurface() -> some View {
         #if os(iOS)
-        pageSurface().scrollEdgeEffectStyle(.hard, for: .top)
+        pageSurface().scrollEdgeEffectStyle(.hard, for: .top).listStartsUnderChrome()
         #else
-        pageSurface()
+        pageSurface().listStartsUnderChrome()
         #endif
+    }
+
+    /// For a screen's root `List` that starts under a search field or a filter
+    /// bar: its first row starts just below them, at the list's own row spacing.
+    ///
+    /// An inset-grouped list keeps a band at its top for the first section's
+    /// header, about 35 points, and keeps it when there is no header. Under the
+    /// title alone that band reads as breathing room. Under a search field or a
+    /// filter bar, which already end in their own padding, it read as an empty
+    /// gap: on Sessions it was most of the distance between the field and the
+    /// first recording. A list that does have a header gets it drawn in the
+    /// same place, with the header's own top padding.
+    ///
+    /// Zero is also every `ScrollView`'s default, so a horizontal strip inside
+    /// a row, which inherits this, is not moved by it.
+    func listStartsUnderChrome() -> some View {
+        contentMargins(.top, 0, for: .scrollContent)
     }
 
     /// Shows the current project under the title, on the app's ground.

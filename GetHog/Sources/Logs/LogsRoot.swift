@@ -660,6 +660,7 @@ struct LogsRoot: View {
     private func load() async {
         guard let client = model.client, let authority = requestAuthority else {
             store.invalidate()
+        .listStartsUnderChrome()
             return
         }
         let submittedQuery = store.search

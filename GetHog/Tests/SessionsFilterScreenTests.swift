@@ -760,11 +760,11 @@ struct SessionsFilterScreenTests {
     @Test("the summary names every active narrowing")
     func summarySentence() {
         var filter = SessionRecordingFilter()
-        #expect(filter.summarySentence == "Showing all sessions.")
+        #expect(filter.summarySentence == "All sessions")
 
         var testUsers = SessionRecordingFilter()
         testUsers.filterTestAccounts = true
-        #expect(testUsers.summarySentence == "Showing excluding test users.")
+        #expect(testUsers.summarySentence == "Excluding test users")
 
         filter.signal = .rageClick
         filter.dateWindow = .last7Days
@@ -778,7 +778,7 @@ struct SessionsFilterScreenTests {
         let sentence = filter.summarySentence
         #expect(sentence.contains("rage clicks"))
         #expect(sentence.contains("last 7 days"))
-        #expect(sentence.hasSuffix("+2 more."))
+        #expect(sentence.hasSuffix("+2 more"))
         #expect(!sentence.contains("nina"))
 
         // The metric is named, because "2 min" is ambiguous between two numbers
@@ -793,7 +793,7 @@ struct SessionsFilterScreenTests {
         var two = SessionRecordingFilter()
         two.signal = .exception
         two.dateWindow = .last24Hours
-        #expect(two.summarySentence == "Showing exceptions · last 24 hours.")
+        #expect(two.summarySentence == "With exceptions · last 24 hours")
     }
 }
 

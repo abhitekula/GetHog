@@ -113,6 +113,7 @@ struct SessionSummariesRoot: View {
         store.rows.filter { row in
             guard !store.frictionOnly || row.hasFriction else { return false }
             guard !search.isEmpty else { return true }
+        .listStartsUnderChrome()
             return [row.title, row.summary, row.intent, row.outcome, row.id]
                 .contains { $0.localizedCaseInsensitiveContains(search) }
         }

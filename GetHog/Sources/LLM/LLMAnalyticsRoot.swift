@@ -272,6 +272,7 @@ struct LLMAnalyticsRoot: View {
         .listRowSpacing(Theme.Space.xs)
         .accessibilityIdentifier("gethog.llm-list")
         .pageSurface()
+        .listStartsUnderChrome()
     }
 
     /// The heading states the sort, because a list ordered by cost and a list
