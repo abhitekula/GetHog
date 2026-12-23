@@ -10,11 +10,11 @@ enum BrandEmblem: String, CaseIterable, Equatable {
 
     init?(sectionTitle: String) {
         switch sectionTitle {
-        case "Analyze": self = .analyze
-        case "Monitor": self = .monitor
-        case "Data": self = .data
-        case "Experiment": self = .experiment
-        case "Workspace": self = .workspace
+        case "Metrics": self = .analyze
+        case "Users": self = .workspace
+        case "Issues": self = .monitor
+        case "Releases": self = .experiment
+        case "Data and tools": self = .data
         default: return nil
         }
     }

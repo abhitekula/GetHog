@@ -67,7 +67,7 @@ struct ActionsRoot: View {
             .toolbar { ProjectSwitcher() }
             .projectSubtitle()
             .screenRefreshable { await load() }
-            .searchable(text: $search, prompt: "Search actions")
+            .searchable(text: $search, placement: .rootScreen, prompt: "Search actions")
             .task(id: model.projectID) { await load() }
             .navigationDestination(item: selection) { action in
                 ActionDetailView(action: action)

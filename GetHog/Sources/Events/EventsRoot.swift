@@ -670,6 +670,7 @@ struct EventsRoot: View {
             #else
             NavigationSplitView {
                 listChrome
+                    .areaTitleMenu()
                     // Sized to the monospaced line under the event name, which
                     // is a path or a distinct id — and a distinct id is a
                     // 36-character UUID, ~300pt set monospaced. At the ~320pt

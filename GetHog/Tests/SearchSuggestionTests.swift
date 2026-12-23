@@ -132,39 +132,4 @@ struct SearchSuggestionTests {
         #expect(offered.isEmpty)
     }
 
-    // MARK: - Why there are no search scopes
-
-    /// The authored overlap contract behind the decision on `ProjectSearchView`.
-    ///
-    /// A `.searchScopes` control would split this field into "screens" and
-    /// "objects" and show one at a time. This counts how often that would be a
-    /// lie: how many of the app's own screen names are *also* matched by an
-    /// object name or folder in the same project, so that a scoped field would
-    /// answer the query with half the truth and no sign that it had.
-    ///
-    /// The number is asserted rather than merely printed, so the screen's
-    /// explanation cannot drift away from the deterministic demo contract.
-    @Test("a scope would hide real results for a measurable share of queries")
-    func scopeWouldHideResults() async throws {
-        let index = try await demoIndex()
-        let ambiguous = AppTab.secondary.filter { tab in
-            !ProjectSearchIndex.results(in: index, query: tab.title).isEmpty
-        }
-
-        #expect(AppTab.secondary.count == 31)
-        #expect(ambiguous.count == 2)
-        #expect(ambiguous.map(\.title).sorted() == ["Groups", "Surveys"])
-
-        // And the other half of the trade, which is what settles it: the screen
-        // rows never bury the object rows, so a scope would not be rescuing
-        // anything. Both overlapping queries match exactly one screen,
-        // so the object results begin one row down — the position a scope bar
-        // would itself have occupied.
-        for tab in ambiguous {
-            let screens = AppTab.secondary.filter {
-                $0.title.localizedCaseInsensitiveContains(tab.title)
-            }
-            #expect(screens.count == 1, "\(tab.title) matched \(screens.count) screens")
-        }
-    }
 }

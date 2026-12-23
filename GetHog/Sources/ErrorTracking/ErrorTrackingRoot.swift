@@ -245,6 +245,7 @@ struct ErrorTrackingRoot: View {
                 #else
                 NavigationSplitView {
                     issueList
+                        .areaTitleMenu()
                         // This list needs sufficient width for status, message, and
                         // impact information to remain readable.
                         .navigationSplitViewColumnWidth(min: 320, ideal: 400, max: 460)

@@ -40,7 +40,7 @@ struct SessionSummariesRoot: View {
             .projectSubtitle()
             .screenRefreshable { await load() }
             #if !os(tvOS)
-            .searchable(text: $search, prompt: "Search summaries")
+            .searchable(text: $search, placement: .rootScreen, prompt: "Search summaries")
             #endif
             .onChange(of: requestAuthority, initial: true) { _, authority in
                 store.prepare(authority: authority)

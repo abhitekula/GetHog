@@ -46,7 +46,7 @@ struct NotebooksRoot: View {
             .toolbar { ProjectSwitcher() }
             .projectSubtitle()
             .screenRefreshable { await load() }
-            .searchable(text: $search, prompt: "Search notebooks")
+            .searchable(text: $search, placement: .rootScreen, prompt: "Search notebooks")
             .task(id: model.projectID) { await load() }
             .navigationDestination(item: selection) { notebook in
                 NotebookDetailView(summary: notebook)

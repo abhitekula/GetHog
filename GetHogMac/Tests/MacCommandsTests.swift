@@ -35,7 +35,7 @@ struct GoMenuLayoutTests {
     }
 
     /// The digits are positional, not a hand-tuned map — which is the whole
-    /// reason the layout is derived. ⌘3 landing on Sessions is that rule's
+    /// reason the layout is derived. ⌘3 landing on Web is that rule's
     /// observable consequence today.
     ///
     /// Third in `AppTab.sections`, which is the sidebar's *fourth* row: the
@@ -45,7 +45,7 @@ struct GoMenuLayoutTests {
     @Test("⌘3 is the third destination in AppTab.sections")
     func thirdShortcutIsSessions() {
         let entries = GoMenuLayout.sections().flatMap(\.entries)
-        #expect(entries.first { $0.shortcut == "3" }?.tab == .sessions)
+        #expect(entries.first { $0.shortcut == "3" }?.tab == .webAnalytics)
     }
 
     /// Flags leads the Experiment section, well past the ninth position, so it

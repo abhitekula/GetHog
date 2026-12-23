@@ -439,7 +439,7 @@ struct TracingRoot: View {
         if model.isAvailable(.events) && store.ownsSearch {
             content
                 .screenRefreshable { await load() }
-                .searchable(text: $store.spanName, prompt: "Filter by span name")
+                .searchable(text: $store.spanName, placement: .rootScreen, prompt: "Filter by span name")
         } else {
             content.screenRefreshable { await load() }
         }

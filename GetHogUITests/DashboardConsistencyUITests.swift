@@ -33,6 +33,10 @@ final class DashboardConsistencyUITests: XCTestCase {
         guard DemoLaunch.wait(for: row, timeout: 60) else {
             return XCTFail("The compact dashboard row never rendered.")
         }
+        // Measured once the list has stopped moving: the search drawer settles
+        // in after the first rows, and a frame caught mid-move draws the
+        // chevron twice.
+        DemoLaunch.settle(app)
 
         let screenshot = XCUIScreen.main.screenshot()
         XCTAssertEqual(
@@ -773,10 +777,12 @@ final class DashboardConsistencyUITests: XCTestCase {
         let source = try XCTUnwrap(screenshot.image.cgImage)
         let scaleX = CGFloat(source.width) / screenFrame.width
         let scaleY = CGFloat(source.height) / screenFrame.height
+        // The accessory column only: wider, and a long title reaching toward
+        // the chevron counted as a second indicator.
         let sampleFrame = CGRect(
-            x: rowFrame.maxX - 128,
+            x: rowFrame.maxX - 72,
             y: rowFrame.midY - 18,
-            width: 112,
+            width: 56,
             height: 36
         )
         let cropRect = CGRect(

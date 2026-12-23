@@ -1,111 +1,126 @@
 import Foundation
 import SwiftUI
 
-/// Which four product screens the user has put in the phone's tab bar.
+/// The tab bar's two kinds of memory: which set holds the fourth tab, and
+/// which screen each area last showed.
 ///
-/// The bar holds five: four product surfaces and Search, which is structurally
-/// the fifth because it is the only route to every other screen on a phone. So
-/// what is a preference here is the four, and only the four.
-///
-/// `UserDefaults.standard` rather than the App Group, for the reason
-/// `SearchSuggestions` records about its own store: this is one person's
-/// arrangement of one app's chrome on one device, and no widget or intent reads
-/// it.
-///
-/// An injected `@Observable` rather than `@AppStorage` in `RootView`, because
-/// the editor and the bar have to be one object. Two `@AppStorage` views of one
-/// key agree eventually, and an editor whose effect on the bar is not immediate
-/// reads as broken.
+/// One instance per process, injected at the app root, so every shell reads
+/// the same choice.
 @MainActor
 @Observable
 final class NavPreferences {
 
-    /// Four, and not a preference itself. The bar draws five, Search takes the
-    /// fifth, and a user-chosen count buys nothing but a bar with holes in it.
-    static let slotCount = 4
-
-    private static let defaultsKey = "tabBarTabs"
+    private static let fourthKey = "tabs.fourth"
+    private static let fourthChosenKey = "tabs.fourthChosen"
+    private static let screenKeyPrefix = "tabs.screen."
+    /// The four-slot bar this replaced. Read once, to carry a person's choice
+    /// over, then removed.
+    private static let legacyBarKey = "tabBarTabs"
 
     @ObservationIgnored private let defaults: UserDefaults
 
-    private(set) var barTabs: [AppTab]
+    /// Issues or Releases.
+    private(set) var fourth: AppArea
+    /// False until the fourth tab has been chosen for this sign-in, by the
+    /// project's contents or by the person.
+    private(set) var fourthIsSettled: Bool
+    private var screens: [AppArea: AppTab] = [:]
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
+        let stored = defaults.string(forKey: Self.fourthKey).flatMap(AppArea.init(rawValue:))
+        fourth = stored.flatMap { AppArea.fourthChoices.contains($0) ? $0 : nil } ?? .issues
+        fourthIsSettled = stored != nil
+        for area in AppArea.allCases {
+            if let raw = defaults.string(forKey: Self.screenKeyPrefix + area.rawValue),
+               let tab = AppTab(rawValue: raw), area.screens.contains(tab) {
+                screens[area] = tab
+            }
+        }
+        migrateLegacyBar()
         #if DEBUG
-        // A verification run's bar, set before any body has read it. Sanitised
-        // like anything else, so a typo in the launch environment degrades to
-        // the default four rather than to an empty bar.
-        if let launched = DebugLaunch.tabBar {
-            barTabs = Self.sanitised(launched)
-            return
+        if let raw = DebugLaunch.fourthTab, let area = AppArea(rawValue: raw),
+           AppArea.fourthChoices.contains(area) {
+            fourth = area
+            fourthIsSettled = true
         }
         #endif
-        barTabs = Self.sanitised(defaults.stringArray(forKey: Self.defaultsKey) ?? [])
     }
 
-    /// The five the phone's bar draws, in order.
-    var alwaysVisible: [AppTab] { barTabs + [.search] }
+    /// The five tabs, in order.
+    var barAreas: [AppArea] { [.today, .metrics, .users, fourth, .search] }
 
-    /// Everything reached through the index instead, in the order it is listed.
-    var indexedScreens: [AppTab] {
-        AppTab.groupedScreens(excluding: barTabs).flatMap(\.tabs) + AppTab.utility
+    /// The fourth-tab set that is not in the bar.
+    var otherFourth: AppArea { fourth == .issues ? .releases : .issues }
+
+    /// Whether a screen is reached from a tab of its own area.
+    func isInBar(_ tab: AppTab) -> Bool {
+        guard let area = AppArea.home(of: tab) else { return false }
+        return barAreas.contains(area)
     }
 
-    /// Puts `tab` in `slot`, swapping if it already holds one.
-    ///
-    /// Swapping rather than replacing is what keeps the bar four *distinct*
-    /// screens without the editor having to explain itself: choosing Flags for
-    /// slot 1 when Flags is in slot 4 moves slot 1's screen to slot 4, which is
-    /// what the gesture looks like it should do.
-    func assign(_ tab: AppTab, to slot: Int) {
-        guard AppTab.productScreens.contains(tab), barTabs.indices.contains(slot) else { return }
-        var tabs = barTabs
-        if let existing = tabs.firstIndex(of: tab) {
-            tabs.swapAt(existing, slot)
-        } else {
-            tabs[slot] = tab
+    func screen(in area: AppArea) -> AppTab {
+        screens[area] ?? area.firstScreen
+    }
+
+    func show(_ tab: AppTab, in area: AppArea) {
+        guard area.screens.contains(tab), screens[area] != tab else { return }
+        screens[area] = tab
+        defaults.set(tab.rawValue, forKey: Self.screenKeyPrefix + area.rawValue)
+    }
+
+    /// The person's own choice. Final until sign-out.
+    func choose(fourth area: AppArea) {
+        guard AppArea.fourthChoices.contains(area) else { return }
+        fourth = area
+        fourthIsSettled = true
+        defaults.set(area.rawValue, forKey: Self.fourthKey)
+        defaults.set(true, forKey: Self.fourthChosenKey)
+    }
+
+    /// The one automatic choice, made at sign-in: Releases for a project that
+    /// ships behind flags or experiments, Issues otherwise. Does nothing once
+    /// the tab is settled.
+    func settleFourth(projectHasReleases: Bool) {
+        guard !fourthIsSettled else { return }
+        fourth = projectHasReleases ? .releases : .issues
+        fourthIsSettled = true
+        defaults.set(fourth.rawValue, forKey: Self.fourthKey)
+    }
+
+    /// Sign-out: the next sign-in chooses again, and every area opens on its
+    /// first screen.
+    func reset() {
+        defaults.removeObject(forKey: Self.fourthKey)
+        defaults.removeObject(forKey: Self.fourthChosenKey)
+        for area in AppArea.allCases {
+            defaults.removeObject(forKey: Self.screenKeyPrefix + area.rawValue)
         }
-        write(tabs)
+        fourth = .issues
+        fourthIsSettled = false
+        screens = [:]
     }
 
-    func move(fromOffsets source: IndexSet, toOffset destination: Int) {
-        var tabs = barTabs
-        tabs.move(fromOffsets: source, toOffset: destination)
-        write(tabs)
-    }
-
-    func reset() { write(AppTab.primary) }
-
-    private func write(_ tabs: [AppTab]) {
-        barTabs = Self.sanitised(tabs.map(\.rawValue))
-        defaults.set(barTabs.map(\.rawValue), forKey: Self.defaultsKey)
-    }
-
-    /// Turns whatever was stored into exactly four distinct product screens.
-    ///
-    /// Every clause here is a state a *future* build can be handed by a past
-    /// one, which is why none of them is an assertion: a screen can be deleted
-    /// between versions, and an app that trapped on its own stored preference
-    /// would not launch at all.
-    ///
-    /// `.search` and `.settings` are refused without being named: neither is in
-    /// any section, so `productScreens` does not contain them.
-    static func sanitised(_ raw: [String]) -> [AppTab] {
-        var result: [AppTab] = []
-        for value in raw {
-            guard let tab = AppTab(rawValue: value),
-                  AppTab.productScreens.contains(tab),
-                  !result.contains(tab)
-            else { continue }
-            result.append(tab)
-            if result.count == slotCount { break }
+    /// Carries the four-slot bar over: a set the person put in it decides the
+    /// fourth tab, and the first screen they kept from each area is where that
+    /// area opens.
+    private func migrateLegacyBar() {
+        guard let legacy = defaults.stringArray(forKey: Self.legacyBarKey) else { return }
+        defaults.removeObject(forKey: Self.legacyBarKey)
+        let tabs = legacy.compactMap(AppTab.init(rawValue:))
+        let homes = tabs.compactMap(AppArea.home(of:))
+        if !fourthIsSettled {
+            let releases = homes.contains(.releases), issues = homes.contains(.issues)
+            if releases != issues {
+                fourth = releases ? .releases : .issues
+                fourthIsSettled = true
+                defaults.set(fourth.rawValue, forKey: Self.fourthKey)
+            }
         }
-        // Padding is what makes "never empty" true. The defaults are the source
-        // because they are the only four guaranteed to exist.
-        for tab in AppTab.primary where result.count < slotCount {
-            if !result.contains(tab) { result.append(tab) }
+        for tab in tabs {
+            guard let area = AppArea.home(of: tab), screens[area] == nil,
+                  tab != area.firstScreen else { continue }
+            show(tab, in: area)
         }
-        return result
     }
 }

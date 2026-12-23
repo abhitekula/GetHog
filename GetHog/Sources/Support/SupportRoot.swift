@@ -171,7 +171,7 @@ struct SupportRoot: View {
         if store.resultState.ownsSearch {
             content
                 .screenRefreshable { await load() }
-                .searchable(text: $store.search, prompt: "Search tickets")
+                .searchable(text: $store.search, placement: .rootScreen, prompt: "Search tickets")
         } else {
             content.screenRefreshable { await load() }
         }

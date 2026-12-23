@@ -30,8 +30,6 @@ struct ProjectSearchView: View {
     /// The product tabs already visible in a compact bar. Supplied by the iOS
     /// root because only it owns the iPad system customization; other shells
     /// use their existing navigation preference/default.
-    let compactLooseTabs: [AppTab]?
-
     @Environment(AppModel.self) private var model
     @Environment(NavPreferences.self) private var nav
     @Environment(\.horizontalSizeClass) private var sizeClass
@@ -44,17 +42,21 @@ struct ProjectSearchView: View {
     /// existing sheet on iOS and Mac without duplicating the loader state.
     @State private var surveyRequest: SurveySearchRequest?
 
-    init(compactLooseTabs: [AppTab]? = nil) {
-        self.compactLooseTabs = compactLooseTabs
-    }
 
     /// The iPad sidebar already lists every screen, so only the phone needs the
     /// index half — and pushing a screen here would put it in this tab's stack
     /// where the sidebar's selection would not follow it.
-    private var showsScreens: Bool { sizeClass == .compact }
-    private var screenIndexLooseTabs: [AppTab] { compactLooseTabs ?? nav.barTabs }
+    /// The screen index shows at every width on iPhone and iPad: the tab bar
+    /// holds five areas, and everything else is found here.
+    private var showsScreens: Bool {
+        #if os(iOS)
+        true
+        #else
+        sizeClass == .compact
+        #endif
+    }
     private var indexedScreens: [AppTab] {
-        AppTab.groupedScreens(excluding: screenIndexLooseTabs).flatMap(\.tabs) + AppTab.utility
+        ScreenIndexSections.orderedSections(fourth: nav.fourth).flatMap(\.tabs) + AppTab.utility
     }
 
     var body: some View {
@@ -65,21 +67,21 @@ struct ProjectSearchView: View {
 
     private func content(scroller: ScrollViewProxy) -> some View {
         List {
-            if showsScreens {
-                ScreenIndexSections(
-                    query: query,
-                    loose: screenIndexLooseTabs,
-                    rotorNamespace: screenRotor
-                )
-            }
+            // What you opened (or, once something is typed, the objects that
+            // match), then where to go. One order for both states: moving the
+            // objects between positions as the first letter landed rebuilt the
+            // list under the search field and dropped keystrokes.
             objects
+            if showsScreens {
+                ScreenIndexSections(query: query, rotorNamespace: screenRotor)
+            }
             if !store.entries.isEmpty {
                 summary
             }
         }
         .listRowSpacing(Theme.Space.xs)
         .pinnedSearchSurface()
-        .navigationTitle("Browse")
+        .navigationTitle("Search")
         .toolbar { ProjectSwitcher() }
         .projectSubtitle()
         .screenRefreshable { await load(force: true) }
@@ -383,10 +385,7 @@ struct ProjectSearchView: View {
     private var resultSections: some View {
         let groups = ProjectSearchIndex.results(in: store.entries, query: query)
         if groups.isEmpty {
-            if showsScreens && ScreenIndexSections.hasMatches(
-                query: query,
-                loose: screenIndexLooseTabs
-            ) {
+            if showsScreens && ScreenIndexSections.hasMatches(query: query) {
                 // Screens matched and objects did not. Said plainly rather than
                 // left blank, or a reader would reasonably conclude the field
                 // only ever searched the app's own screens.

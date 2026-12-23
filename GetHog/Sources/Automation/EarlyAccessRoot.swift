@@ -60,7 +60,7 @@ struct EarlyAccessRoot: View {
             .toolbar { ProjectSwitcher() }
             .projectSubtitle()
             .screenRefreshable { await load() }
-            .searchable(text: $search, prompt: "Search features")
+            .searchable(text: $search, placement: .rootScreen, prompt: "Search features")
             .task(id: model.projectID) { await load() }
     }
 

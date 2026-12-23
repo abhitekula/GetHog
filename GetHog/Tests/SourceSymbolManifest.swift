@@ -55,7 +55,6 @@ let sourceSymbolManifest: [String] = [
     "chevron.left",
     "chevron.left.forwardslash.chevron.right",
     "chevron.right",
-    "chevron.up.chevron.down",
     "circle.dashed",
     "circle.fill",
     "circle.lefthalf.filled",

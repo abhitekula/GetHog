@@ -195,17 +195,22 @@ struct SettingsNavigationSection: View {
     var body: some View {
         Section {
             #if os(iOS)
-            // The four are the reader's at every width - the tab bar when the
-            // window is narrow, the top of the sidebar when it is wide - so the
-            // editor is offered on every device. The sidebar's own Edit button
-            // only exists while there is a sidebar to show it.
-            NavigationLink {
-                TabBarSettingsView()
-            } label: {
-                LabeledContent("Tab bar", value: nav.barTabs.map(\.title).joined(separator: ", "))
+            // The fourth tab is the one part of the bar a person chooses.
+            Picker("Fourth tab", selection: Binding(
+                get: { nav.fourth },
+                set: { nav.choose(fourth: $0) }
+            )) {
+                ForEach(AppArea.fourthChoices, id: \.self) { area in
+                    Label(area.title, systemImage: area.systemImage).tag(area)
+                }
             }
+            Text(nav.fourth == .issues
+                 ? "Errors, health, logs and the rest of Issues. Releases stays in Search."
+                 : "Flags, experiments and the rest of Releases. Issues stays in Search.")
+                .font(.footnote)
+                .foregroundStyle(Theme.Ink.secondary)
             if sizeClass == .regular {
-                Text("Rearrange the rest of the sidebar with Edit, at the top of the sidebar.")
+                Text("Rearrange the sidebar with Edit, at the top of the sidebar.")
                     .font(.footnote)
                     .foregroundStyle(Theme.Ink.secondary)
             }

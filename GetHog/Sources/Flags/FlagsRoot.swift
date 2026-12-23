@@ -203,6 +203,7 @@ struct FlagsRoot: View {
             #else
             NavigationSplitView {
                 listChrome
+                    .areaTitleMenu()
                     .navigationSplitViewColumnWidth(min: 280, ideal: 340, max: 400)
                     .toolbar(removing: .sidebarToggle)
             } detail: {
@@ -225,7 +226,7 @@ struct FlagsRoot: View {
                 // full-screen grid keyboard over the list it filters.
                 .screenRefreshable { await load() }
                 #if !os(tvOS)
-                .searchable(text: $search, prompt: "Search flag key or name")
+                .searchable(text: $search, placement: .rootScreen, prompt: "Search flag key or name")
                 #endif
                 .task(id: model.projectID) {
                     AppTips.refresh(from: model)

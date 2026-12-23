@@ -35,7 +35,7 @@ final class LiveSweepTests: LiveScreenshotCase {
 
     // MARK: Search — the fifth tab, and the index of everything below
 
-    func testSearch() throws { try captureLiveRoot("search", titled: "Browse") }
+    func testSearch() throws { try captureLiveRoot("search", titled: "Search") }
     func testToday() throws { try captureLiveRoot("today", titled: "Today") }
 
     // MARK: Analyze

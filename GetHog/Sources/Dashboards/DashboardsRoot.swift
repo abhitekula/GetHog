@@ -243,6 +243,7 @@ struct DashboardsRoot: View {
     private var regularHub: some View {
         NavigationStack {
             regularLanding
+                .areaTitleMenu()
                 .navigationDestination(item: selectedID) { id in
                     dashboardDetail(id: id)
                 }
@@ -271,7 +272,7 @@ struct DashboardsRoot: View {
             .projectSubtitle()
             .screenRefreshable { await load() }
 #if !os(tvOS)
-            .searchable(text: $search, prompt: "Search dashboards")
+            .searchable(text: $search, placement: .rootScreen, prompt: "Search dashboards")
 #endif
             .task(id: loadScope) {
                 if revisit.shouldLoad(
@@ -406,7 +407,7 @@ struct DashboardsRoot: View {
             // root, each pointing here.
             .screenRefreshable { await load() }
             #if !os(tvOS)
-            .searchable(text: $search, prompt: "Search dashboards")
+            .searchable(text: $search, placement: .rootScreen, prompt: "Search dashboards")
             #endif
             .task(id: loadScope) {
                 if revisit.shouldLoad(

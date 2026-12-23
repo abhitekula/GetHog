@@ -165,7 +165,7 @@ struct WarehouseRoot: View {
             .toolbar { ProjectSwitcher() }
             .projectSubtitle()
             .screenRefreshable { await load() }
-            .searchable(text: $search, prompt: "Search sources, tables and views")
+            .searchable(text: $search, placement: .rootScreen, prompt: "Search sources, tables and views")
             .task(id: model.projectID) { await load() }
             .navigationDestination(item: selection) { detail in
                 switch detail {
@@ -667,7 +667,7 @@ struct WarehouseTableDetailView: View {
         .pageSurface()
         .navigationTitle(table.name)
         .navigationBarTitleDisplayMode(.inline)
-        .searchable(text: $search, prompt: "Search columns")
+        .searchable(text: $search, placement: .rootScreen, prompt: "Search columns")
     }
 
     private var filteredColumns: [WarehouseColumn] {

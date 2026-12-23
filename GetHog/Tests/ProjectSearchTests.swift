@@ -726,291 +726,35 @@ struct ProjectSearchStoreRecoveryTests {
     }
 }
 
-/// Where search lives, and whether everything else is still reachable.
-///
-/// Written after the entry point failed on device. Search was declared as a
-/// sixth `Tab` with `TabRole.search`, on the reading that the role places it
-/// outside the four-slot bar. On an iPhone 17 running iOS 26 it did not draw at
-/// all: the bar showed `Dashboards · Events · Sessions · Flags · More` and there
-/// was no search affordance anywhere. None of that is visible from a compiler,
-/// so what can be checked is the arithmetic underneath it — five slots, and
-/// every destination reachable from one of them.
-@MainActor
-@Suite("Tab structure")
-struct AppTabStructureTests {
-
-    /// A suite of its own rather than `.standard`, so nothing here writes the
-    /// bar of whatever test runs next in the same process.
-    private func prefs() -> NavPreferences {
-        let suite = "AppTabStructureTests"
-        UserDefaults.standard.removePersistentDomain(forName: suite)
-        return NavPreferences(defaults: UserDefaults(suiteName: suite)!)
-    }
-
-
-    /// A phone's tab bar holds five. A sixth is what went missing.
-    @Test("declares exactly five tabs for the compact bar")
-    func compactBarHoldsFive() {
-        #expect(prefs().alwaysVisible.count == 5)
-        #expect(prefs().alwaysVisible.contains(.search))
-    }
-
-    @Test("the compact bar is the reader's own four on every device")
-    func compactMembershipIsTheReadersOwnFour() {
-        let chosen: [AppTab] = [.logs, .errorTracking, .inbox, .health]
-        let membership = CompactTabMembership(productTabs: chosen)
-        let indexed = AppTab.groupedScreens(excluding: membership.productTabs).flatMap(\.tabs)
-
-        #expect(membership.visibleTabs == chosen + [.search])
-        #expect(indexed.contains(.today))
-        #expect(indexed.contains(.dashboards))
-        #expect(!indexed.contains(.logs))
-    }
-
-    @Test("a screen outside the compact bar selects the Search shell")
-    func hiddenCompactIPadTabSelectsTheSearchShell() {
-        let membership = compactIPadMembershipWithHiddenEvents()
-
-        #expect(membership.shellSelection(for: .events) == .search)
-        #expect(membership.shellSelection(for: .dashboards) == .dashboards)
-    }
-
-    @Test("a screen outside the compact bar requires a Search push")
-    func hiddenCompactIPadTabRequiresSearchPush() {
-        let membership = compactIPadMembershipWithHiddenEvents()
-
-        #expect(membership.requiresSearchPush(for: .events))
-        #expect(!membership.requiresSearchPush(for: .dashboards))
-        #expect(!membership.requiresSearchPush(for: .search))
-    }
-
-    @Test("a screen outside the compact bar restores through Search only for an empty path")
-    func hiddenCompactIPadTabRestoresThroughSearchOnlyWhenPathIsEmpty() {
-        let membership = compactIPadMembershipWithHiddenEvents()
-
-        #expect(membership.shouldRestore(destination: .events, searchPathIsEmpty: true))
-        #expect(!membership.shouldRestore(destination: .events, searchPathIsEmpty: false))
-        #expect(!membership.shouldRestore(destination: .dashboards, searchPathIsEmpty: true))
-    }
-
-    @Test("a programmatic Search reset carries its visible destination across the empty-path observer once")
-    func programmaticResetCarriesVisibleDestinationAcrossEmptyObserver() {
-        var transition = SearchPathResetTransition()
-
-        transition.prepareProgrammaticReset(
-            finalSelection: .dashboards,
-            pathWasEmpty: false
-        )
-
-        #expect(
-            transition.selectionWhenPathBecomesEmpty(pathIsCurrentlyEmpty: true) == .dashboards
-        )
-        #expect(
-            transition.selectionWhenPathBecomesEmpty(pathIsCurrentlyEmpty: true) == .search
-        )
-    }
-
-    @Test("a user pop without a programmatic Search reset returns to Search")
-    func userPopWithoutProgrammaticResetReturnsToSearch() {
-        var transition = SearchPathResetTransition()
-
-        #expect(
-            transition.selectionWhenPathBecomesEmpty(pathIsCurrentlyEmpty: true) == .search
-        )
-    }
-
-    @Test("a newer visible destination supersedes a pending reset after the path already cleared")
-    func newerVisibleDestinationSupersedesPendingResetAfterPathAlreadyCleared() {
-        var transition = SearchPathResetTransition()
-
-        transition.prepareProgrammaticReset(
-            finalSelection: .dashboards,
-            pathWasEmpty: false
-        )
-        transition.prepareProgrammaticReset(
-            finalSelection: .events,
-            pathWasEmpty: true
-        )
-
-        #expect(
-            transition.selectionWhenPathBecomesEmpty(pathIsCurrentlyEmpty: true) == .events
-        )
-        #expect(
-            transition.selectionWhenPathBecomesEmpty(pathIsCurrentlyEmpty: true) == .search
-        )
-    }
-
-    @Test("a nonempty replacement invalidates a pending reset before a later user pop")
-    func nonemptyReplacementInvalidatesPendingResetBeforeLaterUserPop() {
-        var transition = SearchPathResetTransition()
-
-        transition.prepareProgrammaticReset(
-            finalSelection: .dashboards,
-            pathWasEmpty: false
-        )
-        transition.invalidateForNonemptyPath()
-
-        #expect(
-            transition.selectionWhenPathBecomesEmpty(pathIsCurrentlyEmpty: false) == nil
-        )
-        #expect(
-            transition.selectionWhenPathBecomesEmpty(pathIsCurrentlyEmpty: true) == .search
-        )
-    }
-
-    @Test("a fresh visible request on an already-empty path does not arm a later pop")
-    func freshVisibleRequestOnEmptyPathDoesNotArmLaterPop() {
-        var transition = SearchPathResetTransition()
-
-        transition.prepareProgrammaticReset(
-            finalSelection: .dashboards,
-            pathWasEmpty: true
-        )
-
-        #expect(
-            transition.selectionWhenPathBecomesEmpty(pathIsCurrentlyEmpty: true) == .search
-        )
-    }
-
-    @Test("a Search request clears a pending visible reset")
-    func searchRequestClearsPendingVisibleReset() {
-        var transition = SearchPathResetTransition()
-
-        transition.prepareProgrammaticReset(
-            finalSelection: .dashboards,
-            pathWasEmpty: false
-        )
-        transition.prepareProgrammaticReset(
-            finalSelection: .search,
-            pathWasEmpty: true
-        )
-
-        #expect(
-            transition.selectionWhenPathBecomesEmpty(pathIsCurrentlyEmpty: true) == .search
-        )
-    }
-
-    @Test("a regular visible selection supersedes a pending reset exactly once")
-    func regularVisibleSelectionSupersedesPendingResetExactlyOnce() {
-        var transition = SearchPathResetTransition()
-
-        transition.prepareProgrammaticReset(
-            finalSelection: .dashboards,
-            pathWasEmpty: false
-        )
-        transition.supersedePendingSelection(with: .events)
-
-        #expect(
-            transition.selectionWhenPathBecomesEmpty(pathIsCurrentlyEmpty: true) == .events
-        )
-        #expect(
-            transition.selectionWhenPathBecomesEmpty(pathIsCurrentlyEmpty: true) == .search
-        )
-    }
-
-    private func compactIPadMembershipWithHiddenEvents() -> CompactTabMembership {
-        // Events is not one of the four, so it lives behind Browse.
-        CompactTabMembership(productTabs: [.today, .dashboards, .sessions, .flags])
-    }
-
-    /// Every destination is reachable: it either has a tab of its own at both
-    /// widths, or it sits on the search tab's stack in compact and has a sidebar
-    /// row in regular. A case in neither list is a screen nothing can open —
-    /// which is exactly the state search was in.
-    @Test("every tab is reachable from somewhere")
-    func everyTabIsReachable() {
-        let nav = prefs()
-        let reachable = Set(nav.alwaysVisible).union(nav.indexedScreens)
-        let unreachable = Set(AppTab.allCases).subtracting(reachable)
-        #expect(unreachable.isEmpty, "unreachable: \(unreachable.map(\.title))")
-    }
-
-    @Test("no tab is declared in two places at once")
-    func noDuplicateDeclarations() {
-        let nav = prefs()
-        let declared = nav.alwaysVisible + nav.indexedScreens
-        #expect(Set(declared).count == declared.count)
-    }
-
-    /// `open(_:)` pushes exactly what `secondary` contains, so search staying out
-    /// of it is what makes `GETHOG_TAB=search` land on the *root* of the stack
-    /// rather than inside it — one navigation bar, not two.
-    @Test("search is a tab root, never something pushed onto a stack")
-    func searchIsNeverPushed() {
-        #expect(!AppTab.productScreens.contains(.search))
-        #expect(!AppTab.sections.flatMap(\.tabs).contains(.search))
-        #expect(!AppTab.utility.contains(.search))
-    }
-
-    /// The four product tabs are unchanged by all of this: search took the fifth
-    /// slot, which was the index's, not one of theirs.
-    @Test("the four product tabs kept their slots")
-    func primaryTabsUnchanged() {
-        #expect(AppTab.primary == [.today, .dashboards, .sessions, .flags])
-    }
-
-    @Test("accessibility list topology receives a host navigation stack only where required")
-    func accessibilityListTopologyUsesHostNavigation() {
-        for tab in [AppTab.events, .flags] {
-            #expect(tab.ownsNavigationContainer(compact: false, accessibilitySize: false))
-            #expect(!tab.ownsNavigationContainer(compact: false, accessibilitySize: true))
-        }
-
-        // The accepted regular-width split views remain self-hosting at the
-        // same type size; Search always owns its existing stack separately.
-        for tab in [AppTab.dashboards, .sessions, .people, .errorTracking, .insights] {
-            #expect(tab.ownsNavigationContainer(compact: false, accessibilitySize: true))
-        }
-        #expect(!AppTab.search.ownsNavigationContainer(compact: false, accessibilitySize: true))
-    }
-}
-
-/// The app's own screens, now searched by the same field as the project's
-/// objects.
+/// The app's own screens, searched by the same field as the project's
+/// objects. A screen that fell out of the index would be unreachable on a
+/// phone whenever its area is not a tab.
 @MainActor
 @Suite("Screen index")
 struct ScreenIndexTests {
 
-    @Test("finds a screen by name")
+    @Test("finds a screen by name, ignoring case")
     func findsScreen() {
-        #expect(ScreenIndexSections.hasMatches(query: "Annotations", loose: AppTab.primary))
-        #expect(ScreenIndexSections.hasMatches(query: "annotations", loose: AppTab.primary))
+        #expect(ScreenIndexSections.hasMatches(query: "Annotations"))
+        #expect(ScreenIndexSections.hasMatches(query: "annotations"))
     }
 
-    /// The no-query state is the whole index, which is what the tab has to show
-    /// when it is opened for navigation rather than for search.
-    @Test("an empty or whitespace query keeps the whole index")
-    func emptyQueryKeepsIndex() {
-        #expect(ScreenIndexSections.hasMatches(query: "", loose: AppTab.primary))
-        #expect(ScreenIndexSections.hasMatches(query: "   ", loose: AppTab.primary))
+    @Test("an empty or whitespace query keeps the whole index, and nonsense finds nothing")
+    func emptyAndNonsense() {
+        #expect(ScreenIndexSections.hasMatches(query: "   "))
+        #expect(!ScreenIndexSections.hasMatches(query: "zzzzqqq"))
     }
 
-    /// Drives which empty state the screen shows, so it has to be able to say no.
-    @Test("reports no screens when nothing matches")
-    func reportsNoMatches() {
-        #expect(!ScreenIndexSections.hasMatches(query: "zzzzqqq", loose: AppTab.primary))
-    }
-
-    /// Every screen behind the fifth tab is in the index. One that fell out of
-    /// `sections` and `utility` would be unreachable on a phone entirely.
-    @Test("indexes every screen the tab bar cannot hold")
-    func indexesEverySecondaryScreen() {
-        let suite = "ScreenIndexTests"
-        UserDefaults.standard.removePersistentDomain(forName: suite)
-        let nav = NavPreferences(defaults: UserDefaults(suiteName: suite)!)
-        for tab in nav.indexedScreens {
-            #expect(
-                ScreenIndexSections.hasMatches(query: tab.title, loose: nav.barTabs),
-                "\(tab.title) is not findable"
-            )
+    @Test("every screen that is not a tab of its own is findable")
+    func indexesEveryScreen() {
+        for tab in AppTab.allCases where tab != .today && tab != .search {
+            #expect(ScreenIndexSections.hasMatches(query: tab.title), "\(tab.title) is not findable")
         }
     }
 
-    /// The other half of the exactly-once rule, seen from the index's side.
-    @Test("the index holds exactly what the bar does not")
-    func indexIsTheComplementOfTheBar() {
-        let bar: [AppTab] = [.logs, .events, .sessions, .flags]
-        #expect(!ScreenIndexSections.hasMatches(query: "Logs", loose: bar))
-        #expect(ScreenIndexSections.hasMatches(query: "Dashboards", loose: bar))
+    @Test("Search lists the areas in the bar first, then the other set, then Data and tools")
+    func sectionOrder() {
+        #expect(ScreenIndexSections.orderedSections(fourth: .releases).map(\.title)
+            == ["Metrics", "Users", "Releases", "Issues", "Data and tools"])
     }
 }

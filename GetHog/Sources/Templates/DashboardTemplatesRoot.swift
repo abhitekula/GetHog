@@ -92,7 +92,7 @@ struct DashboardTemplatesRoot: View {
             .toolbar { ProjectSwitcher() }
             .projectSubtitle()
             .screenRefreshable { await load() }
-            .searchable(text: $store.search, prompt: "Search templates")
+            .searchable(text: $store.search, placement: .rootScreen, prompt: "Search templates")
             .task(id: model.projectID) { await load() }
     }
 

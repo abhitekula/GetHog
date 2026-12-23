@@ -237,6 +237,7 @@ struct PeopleRoot: View {
             #else
             NavigationSplitView {
                 sidebar
+                    .areaTitleMenu()
                     // Sized to the row's two identifier lines: a distinct id is
                     // a 36-character UUID set monospaced (~300pt), and the
                     // caption under it — "3 distinct IDs · First seen Jan 3,
@@ -339,6 +340,7 @@ struct PeopleRoot: View {
         #if !os(tvOS)
         .searchable(
             text: $search,
+            placement: .rootScreen,
             prompt: segment == .persons ? "Search persons" : "Filter cohorts"
         )
         #endif

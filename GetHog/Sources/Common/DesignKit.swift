@@ -146,6 +146,7 @@ extension View {
 /// and still has to, because a `List` draws over anything behind it.
 private struct ScreenChrome: ViewModifier {
     @Environment(AppModel.self) private var model
+    @Environment(\.areaScreenMenu) private var areaMenu
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
@@ -255,7 +256,10 @@ private struct ScreenChrome: ViewModifier {
     /// one address rather than as a sentence.
     private var subtitle: String {
         let project = model.selectedProject?.name ?? ""
-        guard model.isMultiOrganization,
+        // An inline title shares its line with the screen's own controls; the
+        // organization there pushed them into an overflow menu. The project
+        // switcher still names both.
+        guard areaMenu == nil, model.isMultiOrganization,
               let organization = model.selectedOrganization?.name,
               !project.isEmpty
         else { return project }

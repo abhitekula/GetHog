@@ -552,7 +552,7 @@ struct WebAnalyticsRoot: View {
             }
             .projectSubtitle()
             .screenRefreshable { await reloadAll() }
-            .searchable(text: $search, prompt: "Filter \(dimension.pluralTitle)")
+            .searchable(text: $search, placement: .rootScreen, prompt: "Filter \(dimension.pluralTitle)")
             // Two keys, not one: changing the breakdown dimension must not
             // spend a second /query/ call re-fetching identical KPIs.
             .task(id: OverviewKey(projectID: model.projectID, window: window)) {

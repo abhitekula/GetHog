@@ -539,6 +539,7 @@ struct SessionsRoot: View {
                 #else
                 NavigationSplitView {
                     listChrome
+                        .areaTitleMenu()
                         // Sized to the row's caption line, which is the longest
                         // thing here: "0:42 · 12 clicks · 3 errors · Mobile,
                         // not playable · 2d" needs ~300pt, and the glyph plus

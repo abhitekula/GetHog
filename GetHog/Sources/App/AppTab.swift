@@ -135,7 +135,7 @@ enum AppTab: String, Hashable, CaseIterable {
         // "Browse", not "Search": the tab is the index of every screen the
         // bar cannot hold, with a search field at its top. Named for the
         // larger job, so a reader looking for Logs knows where to go.
-        case .search: "Browse"
+        case .search: "Search"
         }
     }
 
@@ -188,7 +188,7 @@ enum AppTab: String, Hashable, CaseIterable {
         case .groups: "building.2"
         case .taxonomy: "list.bullet.indent"
         case .settings: "gearshape"
-        case .search: "square.stack.3d.up"
+        case .search: "magnifyingglass"
         }
     }
 
@@ -272,117 +272,52 @@ struct AppTabSection: Identifiable {
 
 extension AppTab {
 
-    /// The four that hold the iPhone tab bar. They stay loose so they occupy it
-    /// directly, which is what keeps the surface growable without crowding the
-    /// phone.
-    static let primary: [AppTab] = [.today, .dashboards, .sessions, .flags]
-
-    /// Everything with a tab of its own at *both* widths — the five a phone's
-    /// bar can hold.
+    /// Every screen but Today and Search, grouped the way the tab bar groups
+    /// them: four areas a person works in, then the tools behind them.
     ///
-    /// Search is separate from `primary` because it is not a product surface:
-    /// it is the fifth slot, and it is where every screen in `secondary` is
-    /// reached — see the note on `case search` for why that is the array's name
-    /// and not a number.
-    static let alwaysVisible: [AppTab] = primary + [.search]
-
-    /// Everything else, grouped.
-    ///
-    /// One array, two consumers: the iPad sidebar builds its `TabSection`s from
-    /// it and the iPhone index builds its list from it. Written out twice these
-    /// would drift the first time a screen was added to one and not the other,
-    /// and the difference would only ever show up on one of the two devices.
+    /// One array for every consumer — the iPhone's areas and Search index, the
+    /// iPad sidebar, the Mac sidebar and Go menu, Vision's sections — so a
+    /// screen moved here moves everywhere at once. Each area's first screen is
+    /// the one it opens on.
     static let sections: [AppTabSection] = [
-        // Insights leads Analyze rather than sitting beside the saved artefacts
-        // in Workspace: a saved insight is a live analysis surface — it is
-        // recomputed on open, scrubbed and exported — where a render or a
-        // dashboard template is a file somebody kept. It sits first in the group
-        // because it is the direct neighbour of the Dashboards tab above it, and
-        // the two answer the same question at different granularities.
         AppTabSection(
-            title: "Analyze",
-            // Dashboards, Events and Sessions lead this group, and their being
-            // here at all is what the tab bar becoming a preference required: a
-            // screen the user demotes out of the bar has to have somewhere to be
-            // listed, and before this these three — and Flags below — were in no
-            // section at all. They lead rather than sitting among the rest
-            // because they are the defaults, and a reader who has customised
-            // nothing should find them where the bar left them.
+            title: AppArea.metrics.title,
+            tabs: [.dashboards, .insights, .webAnalytics, .llm, .sql, .templates]
+        ),
+        AppTabSection(
+            title: AppArea.users.title,
             tabs: [
-                .today, .dashboards, .events, .sessions,
-                .insights, .webAnalytics, .clickmap, .people, .groups, .sql,
+                .sessions, .people, .events, .groups,
+                .clickmap, .sessionSummaries, .surveys, .support,
             ]
         ),
         AppTabSection(
-            title: "Monitor",
-            // Ingestion sits beside Health rather than under Data: it answers
-            // "is my instrumentation working", which is a monitoring question,
-            // and Health's own `ingestion_warning` issue kind is the summary
-            // this screen is the detail of.
-            // Support sits beside Inbox rather than in Workspace with Max, and
-            // the two placements are the same decision made twice. Monitor is
-            // the "what needs my attention now" group — Errors is what the
-            // machines noticed, Inbox is what the agents filed, Signals is what
-            // the scouts found. A support ticket is the same question asked by a
-            // *person*, with a deadline attached, and it is read in the same
-            // posture: a triage pass, usually not at a desk.
-            //
-            // Max stays in Workspace, which is where things you read at leisure
-            // live. Keeping the two `conversations`-prefixed products in
-            // different sections is a bonus rather than the reason, but it is a
-            // real one: the sidebar is where a reader would otherwise most
-            // easily confuse them.
-            // Summaries sits beside Errors rather than with Sessions: both
-            // answer "what went wrong, and where", and `?outcome=failure` makes
-            // this a triage queue in exactly the sense the rest of the group is.
-            // Sessions stays a primary tab for browsing; this is for reading the
-            // ones already known to have gone badly.
-            tabs: [
-                .errorTracking, .sessionSummaries, .llm, .tracing, .logs,
-                .support, .inbox, .signals, .health, .ingestion,
-            ]
+            title: AppArea.issues.title,
+            tabs: [.errorTracking, .health, .ingestion, .logs, .tracing, .signals, .inbox]
         ),
         AppTabSection(
-            title: "Data",
-            tabs: [.warehouse, .pipelines, .automation, .actions, .annotations, .taxonomy]
+            title: AppArea.releases.title,
+            tabs: [.flags, .experiments, .earlyAccess, .annotations]
         ),
-        // Flags leads Experiment rather than joining Analyze, which is where
-        // PostHog's own console files feature flags: a flag is the mechanism an
-        // experiment is run with, and the two screens link to each other.
-        AppTabSection(title: "Experiment", tabs: [.flags, .experiments, .surveys, .earlyAccess]),
-        // Renders sit with the other saved artefacts rather than with Sessions:
-        // the screen is a library of files somebody kept, not a live analysis
-        // surface, and this app can only read it.
-        // Templates join them for the same reason: the screen is a library of
-        // ready-made dashboards to read, not a live analysis surface, and this
-        // app can only read it.
-        AppTabSection(title: "Workspace", tabs: [.notebooks, .max, .renders, .templates]),
+        AppTabSection(
+            title: AppArea.dataAndToolsTitle,
+            tabs: [
+                .warehouse, .pipelines, .automation, .actions,
+                .taxonomy, .notebooks, .max, .renders,
+            ]
+        ),
     ]
 
     /// Sits below the sections rather than inside one, in the sidebar and in the
     /// index alike: settings are about the app, not about a part of PostHog.
     static let utility: [AppTab] = [.settings]
 
-    /// Every screen that can occupy a tab-bar slot.
-    ///
-    /// Defined as the sections' contents, which is what excludes `.search` and
-    /// `.settings` by construction rather than by a list that would need
-    /// maintaining: neither sits in a section, and neither should be choosable
-    /// into the four.
-    static let productScreens: [AppTab] = sections.flatMap(\.tabs)
+    /// Every product screen: Today and everything in a section. Excludes
+    /// Search and Settings by construction.
+    static let productScreens: [AppTab] = [.today] + sections.flatMap(\.tabs)
 
-    /// The sections with `loose` removed — the one rule that decides where a
-    /// screen is listed, so it is listed exactly once.
-    ///
-    /// One helper for two consumers: the compact index and the iPad sidebar.
-    /// Written twice they would drift the first time a screen moved, and the
-    /// difference would only ever show up on one of the two devices.
-    ///
-    /// This became necessary the moment the four defaults moved into sections
-    /// above. Before that they were in no group, so a sidebar could declare them
-    /// loose and render every section without listing anything twice; now it
-    /// would list each of them twice, and the compact index would offer a screen
-    /// that is already a tab.
+    /// The sections with `loose` removed, for shells that list some screens
+    /// outside them.
     static func groupedScreens(excluding loose: [AppTab]) -> [AppTabSection] {
         sections.compactMap { section in
             let tabs = section.tabs.filter { !loose.contains($0) }
@@ -390,19 +325,9 @@ extension AppTab {
         }
     }
 
-    /// Everything the phone reaches through the index rather than the tab bar,
-    /// **for the default bar only**.
-    ///
-    /// It used to be a fact about the app; it is now a fact about one
-    /// arrangement of it, because which screens the index holds depends on which
-    /// four the user put in the bar. Kept for the call sites that genuinely mean
-    /// "the default arrangement" — the demo-index ambiguity measurement in
-    /// `SearchSuggestionTests` is one — and *not* for anything that draws the
-    /// index. Those read `NavPreferences.indexedScreens`.
-    ///
-    /// Computed rather than stored, and that is load-bearing: as a `static let`
-    /// it would now hold the four as well, since they are in sections.
+    /// Every screen reached from inside an area or from Search, rather than
+    /// being a tab of its own.
     static var secondary: [AppTab] {
-        groupedScreens(excluding: primary).flatMap(\.tabs) + utility
+        sections.flatMap(\.tabs) + utility
     }
 }

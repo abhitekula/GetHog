@@ -20,7 +20,7 @@ struct InboxRoot: View {
             .toolbar { ProjectSwitcher() }
             .projectSubtitle()
             .screenRefreshable { await load() }
-            .searchable(text: $search, prompt: "Search tasks")
+            .searchable(text: $search, placement: .rootScreen, prompt: "Search tasks")
             .task(id: model.projectID) { await load() }
     }
 

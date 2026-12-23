@@ -183,7 +183,7 @@ struct IngestionWarningsRoot: View {
         if store.resultState.ownsSearch {
             content
                 .screenRefreshable { await load() }
-                .searchable(text: $store.search, prompt: "Search warnings")
+                .searchable(text: $store.search, placement: .rootScreen, prompt: "Search warnings")
         } else {
             content.screenRefreshable { await load() }
         }

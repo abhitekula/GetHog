@@ -8,11 +8,11 @@ struct BrandEmblemTests {
     @Test("Every product-family section has one emblem")
     func everyFamilyMaps() {
         let expected: [(String, BrandEmblem)] = [
-            ("Analyze", .analyze),
-            ("Monitor", .monitor),
-            ("Data", .data),
-            ("Experiment", .experiment),
-            ("Workspace", .workspace),
+            ("Metrics", .analyze),
+            ("Users", .workspace),
+            ("Issues", .monitor),
+            ("Releases", .experiment),
+            ("Data and tools", .data),
         ]
 
         #expect(AppTab.sections.count == expected.count)

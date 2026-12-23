@@ -32,25 +32,19 @@ import SwiftUI
 /// destination.
 struct ScreenIndexSections: View {
     let query: String
-    /// The screens that are in the tab bar, and therefore must not be listed
-    /// here as well.
-    ///
-    /// Passed in rather than read from `NavPreferences` directly, so this view
-    /// stays a pure function of what it is told and can be tested against an
-    /// arrangement nobody has stored.
-    let loose: [AppTab]
     let rotorNamespace: Namespace.ID
+
+    @Environment(NavPreferences.self) private var nav
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.openIndexedScreen) private var openScreen
 
     var body: some View {
         ForEach(visibleSections) { section in
             Section {
                 ForEach(section.tabs, id: \.self) { row($0) }
             } header: {
-                // Every screen header carries the same glyph, and every object
-                // header carries its own type's. That repetition is what tells a
-                // reader at a glance which half of the results they are in.
                 SectionLabel(
-                    text: "\(section.title) screens",
+                    text: section.title,
                     systemImage: nil,
                     brandEmblem: BrandEmblem(sectionTitle: section.title)
                 )
@@ -61,31 +55,47 @@ struct ScreenIndexSections: View {
             Section {
                 ForEach(visibleUtility, id: \.self) { row($0) }
             } header: {
-                SectionLabel(text: "App screens", systemImage: "macwindow")
+                SectionLabel(text: "App", systemImage: "macwindow")
             }
         }
     }
 
+    @ViewBuilder
     private func row(_ tab: AppTab) -> some View {
-        NavigationLink(value: tab) {
-            // No accessory: a `NavigationLink` in a `List` draws its own
-            // disclosure indicator, and `DataRow`'s would sit beside it.
-            DataRow(glyph: tab.systemImage, title: tab.title, accessory: .none)
+        // A screen whose area is a tab opens there, not a second copy inside
+        // Search; so does every screen in regular width, where the sidebar
+        // holds it.
+        if let openScreen, nav.isInBar(tab) || sizeClass != .compact {
+            Button {
+                openScreen(tab)
+            } label: {
+                DataRow(glyph: tab.systemImage, title: tab.title, accessory: .chevron)
+                    .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .modifier(IndexRowChrome(tab: tab, rotorNamespace: rotorNamespace))
+        } else {
+            NavigationLink(value: tab) {
+                // No accessory: a `NavigationLink` in a `List` draws its own
+                // disclosure indicator, and `DataRow`'s would sit beside it.
+                DataRow(glyph: tab.systemImage, title: tab.title, accessory: .none)
+            }
+            .modifier(IndexRowChrome(tab: tab, rotorNamespace: rotorNamespace))
         }
-        .accessibilityRotorEntry(id: tab, in: rotorNamespace)
-        .id(tab)
-        .listRowBackground(
-            Theme.cardBackground
-                .clipShape(.rect(cornerRadius: Theme.Radius.medium, style: .continuous))
-                .padding(.vertical, PlatformPresentationMetrics.listCardVerticalInset)
-        )
-        .listRowSeparator(.hidden)
     }
 
     // MARK: - Filtering
 
+    /// The areas in the bar, then the other fourth set, then Data and tools.
+    static func orderedSections(fourth: AppArea) -> [AppTabSection] {
+        let order = [AppArea.metrics.title, AppArea.users.title, fourth.title,
+                     (fourth == .issues ? AppArea.releases : AppArea.issues).title,
+                     AppArea.dataAndToolsTitle]
+        return order.compactMap { title in AppTab.sections.first { $0.title == title } }
+    }
+
     private var visibleSections: [AppTabSection] {
-        AppTab.groupedScreens(excluding: loose).compactMap { section in
+        Self.orderedSections(fourth: nav.fourth).compactMap { section in
             let tabs = Self.matching(section.tabs, query: query)
             return tabs.isEmpty ? nil : AppTabSection(title: section.title, tabs: tabs)
         }
@@ -93,23 +103,32 @@ struct ScreenIndexSections: View {
 
     private var visibleUtility: [AppTab] { Self.matching(AppTab.utility, query: query) }
 
-    /// Whether this half of the list has anything in it, so the host can tell
-    /// "no screens, but objects" from "nothing at all" and word the empty state
-    /// for what was actually searched.
-    /// Takes the same `loose` set the view does, and for the same reason: a
-    /// screen in the tab bar is not in this list, so an empty state that counted
-    /// it would claim a match the reader cannot see.
-    static func hasMatches(query: String, loose: [AppTab]) -> Bool {
-        let indexed = AppTab.groupedScreens(excluding: loose).flatMap(\.tabs) + AppTab.utility
-        return !matching(indexed, query: query).isEmpty
+    static var indexedScreens: [AppTab] { AppTab.sections.flatMap(\.tabs) + AppTab.utility }
+
+    static func hasMatches(query: String) -> Bool {
+        !matching(indexedScreens, query: query).isEmpty
     }
 
-    /// Filtered inside the groups rather than flattened into one result list.
-    /// The group is what separates "Actions" the event definition from
-    /// "Automation" the workflow, and a flat list of hits throws that away.
-    private static func matching(_ tabs: [AppTab], query: String) -> [AppTab] {
+    static func matching(_ tabs: [AppTab], query: String) -> [AppTab] {
         let needle = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !needle.isEmpty else { return tabs }
         return tabs.filter { $0.title.localizedCaseInsensitiveContains(needle) }
+    }
+}
+
+private struct IndexRowChrome: ViewModifier {
+    let tab: AppTab
+    let rotorNamespace: Namespace.ID
+
+    func body(content: Content) -> some View {
+        content
+            .accessibilityRotorEntry(id: tab, in: rotorNamespace)
+            .id(tab)
+            .listRowBackground(
+                Theme.cardBackground
+                    .clipShape(.rect(cornerRadius: Theme.Radius.medium, style: .continuous))
+                    .padding(.vertical, PlatformPresentationMetrics.listCardVerticalInset)
+            )
+            .listRowSeparator(.hidden)
     }
 }

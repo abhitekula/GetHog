@@ -50,7 +50,7 @@ struct MacRootView: View {
     /// The sidebar's shape, named statically so shell tests can pin it without
     /// mounting a view: Search loose at the top, then every section, Settings
     /// nowhere.
-    static let looseTabs: [AppTab] = [.search]
+    static let looseTabs: [AppTab] = [.search, .today]
     static let sections: [AppTabSection] = AppTab.sections
 
     var body: some View {
@@ -241,6 +241,9 @@ struct MacRootView: View {
                 Label(AppTab.search.title, systemImage: AppTab.search.systemImage)
                     .tag(AppTab.search)
                     .id(AppTab.search)
+                Label(AppTab.today.title, systemImage: AppTab.today.systemImage)
+                    .tag(AppTab.today)
+                    .id(AppTab.today)
 
                 sidebarSections
             }

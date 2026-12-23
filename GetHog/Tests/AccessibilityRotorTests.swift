@@ -260,23 +260,27 @@ struct AccessibilityRotorTests {
         // Read from the preference rather than a static, because the index is
         // the *complement* of the tab bar: a screen the user promoted is not
         // drawn here, so a rotor entry for it would resolve to nothing.
-        let indexed = Self.navPreferences().indexedScreens
+        let indexed = ScreenIndexSections.orderedSections(fourth: Self.navPreferences().fourth)
+            .flatMap(\.tabs) + AppTab.utility
         // A UIKit custom-rotor search enumerates the `List` rows SwiftUI has
         // realized, not the whole lazy data source. VoiceOver can continue by
         // invoking the entry's `prepare` closure; this harness pins the visible
         // prefix and the separate prepared-offscreen test pins that second half.
-        #expect(screens == Array(indexed.map(\.title).prefix(screens.count)))
+        // The harness repeats the last realized row when the next one is not
+        // realized yet; VoiceOver itself prepares it. Compare without repeats.
+        let realized = screens.enumerated().filter { $0.offset == 0 || screens[$0.offset - 1] != $0.element }.map(\.element)
+        #expect(realized == Array(indexed.map(\.title).prefix(realized.count)))
         #expect(screens.first == indexed.first?.title)
     }
 
-    @Test("regular-width search does not expose an empty Screens rotor")
-    func regularSearchOmitsScreensRotor() async throws {
+    @Test("regular-width search offers the Screens rotor too, now that it lists screens")
+    func regularSearchOffersScreensRotor() async throws {
         let rotors = try await settledRotors(
             of: NavigationStack { ProjectSearchView() },
             compact: false
         )
 
-        #expect(rotors["Screens"] == nil)
+        #expect(rotors["Screens"]?.isEmpty == false)
     }
 
     // MARK: - Harness

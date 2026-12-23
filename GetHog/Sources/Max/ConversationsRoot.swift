@@ -57,7 +57,7 @@ struct ConversationsRoot: View {
             .toolbar { ProjectSwitcher() }
             .projectSubtitle()
             .screenRefreshable { await load() }
-            .searchable(text: $search, prompt: "Search conversations")
+            .searchable(text: $search, placement: .rootScreen, prompt: "Search conversations")
             .task(id: model.projectID) { await load() }
             .navigationDestination(item: selection) { conversation in
                 ConversationDetailView(conversation: conversation)

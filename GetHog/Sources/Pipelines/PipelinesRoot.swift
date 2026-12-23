@@ -64,7 +64,7 @@ struct PipelinesRoot: View {
             .toolbar { ProjectSwitcher() }
             .projectSubtitle()
             .screenRefreshable { await load() }
-            .searchable(text: $search, prompt: "Search pipelines")
+            .searchable(text: $search, placement: .rootScreen, prompt: "Search pipelines")
             .task(id: model.projectID) { await load() }
     }
 

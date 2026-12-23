@@ -39,7 +39,7 @@ enum MacWindowLayout {
 /// sections cannot return as invisible persisted state.
 struct MacSidebarExpansion: Equatable {
     static let storageKey = "macSidebarExpandedSections"
-    static let defaultExpandedSectionIDs: Set<String> = ["Analyze", "Monitor"]
+    static let defaultExpandedSectionIDs: Set<String> = ["Metrics", "Users"]
 
     private(set) var expandedSectionIDs: Set<String>
 

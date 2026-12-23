@@ -207,7 +207,7 @@ struct TaxonomyRoot: View {
         .toolbar { ProjectSwitcher() }
         .projectSubtitle()
         .screenRefreshable { await refresh() }
-        .searchable(text: $search, prompt: scope.searchPrompt)
+        .searchable(text: $search, placement: .rootScreen, prompt: scope.searchPrompt)
         .task(id: model.projectID) { await load() }
         // Fires on the first switch to Properties and on a project change while
         // that half is showing. Switching back and forth does not re-request.

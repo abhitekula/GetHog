@@ -446,7 +446,7 @@ struct LogsRoot: View {
         if model.isAvailable(.events) && store.ownsSearch {
             content
                 .screenRefreshable { await load() }
-                .searchable(text: $store.search, prompt: "Search log messages")
+                .searchable(text: $store.search, placement: .rootScreen, prompt: "Search log messages")
         } else {
             content.screenRefreshable { await load() }
         }

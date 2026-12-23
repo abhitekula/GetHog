@@ -15,7 +15,7 @@ final class TabBarMinimizeTests: XCTestCase {
     func testSearchLastDestinationCenterClearsCollapsedAndExpandedTabControls() throws {
         try assertBottomTargetClearsFloatingBar(
             onTab: "search",
-            titled: "Browse",
+            titled: "Search",
             target: { app in self.listRow(labelled: "Settings", in: app) },
             kind: .actionable(expectedNavigationTitle: "Settings")
         )
@@ -46,7 +46,7 @@ final class TabBarMinimizeTests: XCTestCase {
     func testSearchLastDestinationCenterClearsCollapsedAndExpandedTabControlsInDarkMode() throws {
         try assertBottomTargetClearsFloatingBar(
             onTab: "search",
-            titled: "Browse",
+            titled: "Search",
             target: { app in self.listRow(labelled: "Settings", in: app) },
             kind: .actionable(expectedNavigationTitle: "Settings"),
             extraArguments: ["-AppleInterfaceStyle", "Dark"]

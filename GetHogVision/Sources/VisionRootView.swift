@@ -104,7 +104,7 @@ struct VisionRootView: View {
     }
 
     static func destinationID(for tab: AppTab) -> String {
-        if tab == .search || tab == .settings { return tab.rawValue }
+        if tab == .search || tab == .settings || tab == .today { return tab.rawValue }
         return sections.first(where: { $0.tabs.contains(tab) })
             .map { "section.\($0.title)" }
             ?? tab.rawValue
@@ -113,6 +113,7 @@ struct VisionRootView: View {
     static func resolvedTab(forDestinationID destinationID: String, current: AppTab) -> AppTab {
         if destinationID == AppTab.search.rawValue { return .search }
         if destinationID == AppTab.settings.rawValue { return .settings }
+        if destinationID == AppTab.today.rawValue { return .today }
 
         guard let section = sections.first(where: {
             destinationID == "section.\($0.title)"
@@ -151,6 +152,7 @@ struct VisionRootView: View {
 
     private var tabs: some View {
         TabView(selection: destinationSelection) {
+            todayTab
             searchTab
             sidebarSections
             utilitySection
@@ -314,6 +316,19 @@ struct VisionRootView: View {
             .customizationID("section.\(section.title)")
             .accessibilityIdentifier("section.\(section.title)")
         }
+    }
+
+    /// Today, above Search: one screen, so a tab of its own rather than a
+    /// section with a single row.
+    private var todayTab: some TabContent<String> {
+        Tab(
+            AppTab.today.title,
+            systemImage: AppTab.today.systemImage,
+            value: AppTab.today.rawValue
+        ) {
+            container(for: .today)
+        }
+        .customizationID(AppTab.today.rawValue)
     }
 
     /// Settings, below the sections rather than inside one — the iPad's

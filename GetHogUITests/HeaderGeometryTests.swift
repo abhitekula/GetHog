@@ -25,15 +25,15 @@ final class HeaderGeometryTests: XCTestCase {
         list.swipeDown(velocity: .slow)
 
         // Expand a minimized tab bar before choosing another tab.
-        let flags = tabButton("Flags", in: app)
-        if !flags.isHittable {
+        let today = tabButton("Today", in: app)
+        if !today.isHittable {
             app.tabBars.buttons.element(boundBy: 0).tap()
         }
-        XCTAssertTrue(DemoLaunch.wait(until: { flags.isHittable }), "The Flags tab never became reachable.")
-        flags.tap()
-        XCTAssertTrue(app.navigationBars["Flags"].waitForExistence(timeout: 10))
+        XCTAssertTrue(DemoLaunch.wait(until: { today.isHittable }), "The Today tab never became reachable.")
+        today.tap()
+        XCTAssertTrue(app.navigationBars["Today"].waitForExistence(timeout: 10))
 
-        tabButton("Sessions", in: app).tap()
+        tabButton("Users", in: app).tap()
         XCTAssertTrue(list.waitForExistence(timeout: 10))
         assertHeaderIsWhole(in: app, title: "Sessions", context: "after scrolling and a tab round trip")
 

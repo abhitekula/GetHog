@@ -2,63 +2,6 @@ import GetHogKit
 import GetHogUI
 import SwiftUI
 
-/// One effective description of the compact tab bar, shared by Search and
-/// every navigation decision that has to translate a destination into it.
-struct CompactTabMembership: Equatable {
-    let productTabs: [AppTab]
-
-    var visibleTabs: [AppTab] { productTabs + [.search] }
-
-    func shellSelection(for destination: AppTab) -> AppTab {
-        visibleTabs.contains(destination) ? destination : .search
-    }
-
-    func requiresSearchPush(for destination: AppTab) -> Bool {
-        !visibleTabs.contains(destination)
-    }
-
-    func shouldRestore(destination: AppTab, searchPathIsEmpty: Bool) -> Bool {
-        searchPathIsEmpty && requiresSearchPush(for: destination)
-    }
-}
-
-/// Carries the destination of an intentional Search-stack reset across
-/// SwiftUI's later empty-path observation. A genuine Back/pop has no pending
-/// destination and therefore returns to Search.
-struct SearchPathResetTransition: Equatable {
-    private(set) var pendingSelection: AppTab?
-
-    mutating func prepareProgrammaticReset(
-        finalSelection: AppTab,
-        pathWasEmpty: Bool
-    ) {
-        guard finalSelection != .search else {
-            pendingSelection = nil
-            return
-        }
-        guard !pathWasEmpty || pendingSelection != nil else { return }
-        pendingSelection = finalSelection
-    }
-
-    mutating func supersedePendingSelection(with finalSelection: AppTab) {
-        guard pendingSelection != nil else { return }
-        pendingSelection = finalSelection == .search ? nil : finalSelection
-    }
-
-    mutating func invalidateForNonemptyPath() {
-        pendingSelection = nil
-    }
-
-    mutating func selectionWhenPathBecomesEmpty(
-        pathIsCurrentlyEmpty: Bool
-    ) -> AppTab? {
-        guard pathIsCurrentlyEmpty else { return nil }
-        let selection = pendingSelection ?? .search
-        pendingSelection = nil
-        return selection
-    }
-}
-
 @MainActor
 enum IOSOpenDetailsAuthority {
     static func applyChange(
@@ -76,46 +19,33 @@ enum IOSOpenDetailsAuthority {
 // and `tabBarMinimizeBehavior` are all named below — and is excluded from the
 // Mac target, which needs those three.
 
+
 struct RootView: View {
     @Environment(AppModel.self) private var model
     @Environment(NavPreferences.self) private var nav
     @Environment(\.horizontalSizeClass) private var sizeClass
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @SceneStorage("selectedTab") private var selectedTab: AppTab = .today
+    /// The tab, or in regular width the sidebar row, that is showing.
+    @SceneStorage("rootSelection") private var selection: RootSelection = .area(.today)
+    /// The screen the Search tab has pushed, if any, so a resize into regular
+    /// width can hand it to the sidebar. The stack itself cannot be read back.
+    @SceneStorage("searchPushedScreen") private var searchPushedScreen: AppTab?
     /// The search tab's stack. Heterogeneous — a screen result pushes an
     /// `AppTab`, the root it lands on then pushes its own issues, logs and
     /// traces into the same stack, and an object result pushes a dashboard or a
     /// flag — so no typed path can hold it.
     @State private var searchPath = NavigationPath()
-    @State private var searchPathReset = SearchPathResetTransition()
     /// Held here rather than in the screens themselves: this view is the only
     /// thing in the tree that survives a size-class change intact.
     @State private var openDetails = OpenDetails()
     /// The optimistic state behind the survey and experiment writes, owned here
-    /// for two reasons that are the same reason `openDetails` is.
-    ///
-    /// The detail *sheets* for both are presented from this view — see
-    /// `presentedDetail` — while the lists that opened them live in a secondary
-    /// screen hosted twice across the size-class boundary. A controller declared
-    /// as `@State` in either place would be a different object from the other's,
-    /// so a survey stopped in the sheet would leave the row behind it reading
-    /// "Running", and a rotation would discard whichever copy the resize rebuilt.
-    /// One object above both, injected into both, is the only arrangement where
-    /// the list and the sheet cannot disagree.
+    /// so the list that opened a detail sheet and the sheet itself read one
+    /// object across a size-class change.
     @State private var surveyLifecycle = SurveyLifecycleController()
     @State private var experimentLifecycle = ExperimentLifecycleController()
     @State private var hasAppliedDebugTab = false
     /// SwiftUI's own record of how the iPad sidebar has been rearranged.
-    ///
-    /// **iPad only, and the gate is `tabViewCustomization`'s own optional
-    /// binding rather than a branch in the view tree** — passing `nil` switches
-    /// the whole mechanism off without changing the shape of the `TabView`, so
-    /// the single-`TabView`-across-both-widths arrangement survives intact.
-    ///
-    /// Two stores describing one bar is what this avoids. On iPhone the four
-    /// loose tabs come from `NavPreferences`; on iPad they are the static
-    /// defaults and this holds the arrangement instead. No device has both.
-    @AppStorage("sidebarCustomization") private var sidebarCustomization = TabViewCustomization()
+    /// Regular width only; a new key because the groups changed.
+    @AppStorage("sidebarCustomization.areas") private var sidebarCustomization = TabViewCustomization()
     /// Set only when a link could not do what it said. Success is silent; see
     /// `LinkNotice`.
     @State private var linkNotice: LinkNotice?
@@ -157,10 +87,9 @@ struct RootView: View {
                 // binding, not the view tree, is what changes across the
                 // boundary, so the single `TabView` stays single.
                 .tabViewCustomization(sizeClass == .regular ? $sidebarCustomization : nil)
-                // A sidebar, not the floating tab strip, whenever the width can
-                // hold one. The strip pages its overflow behind ‹ › arrows,
-                // which hid most of this app's thirty-odd screens.
-                .defaultAdaptableTabBarPlacement(.sidebar)
+                // The five tabs across the top; the grouped sidebar is one
+                // tap away and sits beside the content when opened.
+                .defaultAdaptableTabBarPlacement(.tabBar)
                 // Gives the tab bar's height back to the data while reading down a
                 // long list, which is most of what this app is. It restores itself
                 // on the first upward scroll, so nothing becomes unreachable.
@@ -181,14 +110,14 @@ struct RootView: View {
                 // takes the platform-conventional comma rather than a fifth
                 // number it would have to compete for.
                 .keyboardActions(
-                    looseTabs.enumerated().map { index, tab in
+                    nav.barAreas.enumerated().map { index, area in
                         // `KeyEquivalent` is expressible by a literal but not
                         // convertible from a `Character`, and the digit here is
                         // computed rather than written out.
                         KeyboardAction(
                             key: KeyEquivalent(Character("\(index + 1)")),
-                            title: tab.title
-                        ) { open(tab) }
+                            title: area.title
+                        ) { select(area) }
                     }
                         + [KeyboardAction(key: ",", title: AppTab.settings.title) { open(.settings) }]
                 )
@@ -220,8 +149,12 @@ struct RootView: View {
                     // switched tabs after launch.
                     if !hasAppliedDebugTab {
                         hasAppliedDebugTab = true
-                        if let raw = DebugLaunch.initialTab, let tab = AppTab(rawValue: raw) {
-                            open(tab)
+                        if let raw = DebugLaunch.initialTab {
+                            if let area = AppArea(rawValue: raw), area != .today {
+                                select(area)
+                            } else if let tab = AppTab(rawValue: raw) {
+                                open(tab)
+                            }
                         }
                     }
                     #endif
@@ -282,18 +215,9 @@ struct RootView: View {
                 // which moves a destination between the sidebar and the index.
                 .onChange(of: sizeClass) { _, _ in restorePushedTab() }
                 .onChange(of: searchPath.isEmpty) { _, isEmpty in
-                    // Popping back leaves `selectedTab` naming a screen that is no
-                    // longer showing, which the sidebar would then restore on the
-                    // next rotation into regular width. At the root it is `.search`,
-                    // unless a visible tab deliberately cleared the old Search
-                    // stack and left its final selection for this observer.
-                    if isEmpty,
-                       let finalSelection = searchPathReset.selectionWhenPathBecomesEmpty(
-                           pathIsCurrentlyEmpty: searchPath.isEmpty
-                       ) {
-                        selectedTab = finalSelection
-                    }
+                    if isEmpty { searchPushedScreen = nil }
                 }
+                .task(id: model.authSessionID) { await settleFourthTab() }
                 // **Outermost, and that is load-bearing.** Both the tab tree and
                 // the `.sheet` above have to see these, and only a modifier that
                 // encloses the sheet supplies it — see the note on `.sheet`, which
@@ -316,6 +240,10 @@ struct RootView: View {
                 openDetails: openDetails
             )
         }
+        .onChange(of: model.authSessionID) { previous, current in
+            // Sign-out: the next sign-in chooses its fourth tab again.
+            if previous != nil, current == nil { nav.reset() }
+        }
         .onChange(of: model.projectID) { _, id in
             // The dynamic quick actions name objects in one project, so they
             // have to be rebuilt whenever that project changes.
@@ -323,113 +251,123 @@ struct RootView: View {
         }
     }
 
+
     // MARK: - Structure
 
-    /// One `TabView` across both widths rather than two.
+    /// One `TabView` across both widths.
     ///
-    /// Only the trailing content differs, so the four primary tabs keep their
-    /// identity — and therefore their loaded data and scroll position — when a
-    /// Max-size iPhone is rotated across the size-class boundary. Two separate
-    /// `TabView`s threw all of that away on every rotation.
-    /// The tabs that sit loose in the bar - or, in regular width, above the
-    /// sidebar's sections.
-    ///
-    /// One list at every width, read from the reader's own choice. This used to
-    /// branch on the device idiom - the phone's four from `NavPreferences`, a
-    /// fixed four on iPad - so that a Max-size iPhone's tabs would not change on
-    /// rotation. With one list everywhere nothing changes on rotation either,
-    /// and a window that resizes while it runs (an iPad in Split View, a
-    /// foldable phone opening) keeps the same tabs and the same selection
-    /// across the size-class boundary instead of swapping to another device's
-    /// arrangement.
-    private var looseTabs: [AppTab] { nav.barTabs }
-
-    /// The effective compact bar, including the decisions Search, selection,
-    /// opening, and scene restoration all derive from.
-    private var compactMembership: CompactTabMembership {
-        CompactTabMembership(productTabs: nav.barTabs)
-    }
-
+    /// Compact width has the five area tabs. Regular width has what iPadOS
+    /// draws as both the top bar and the sidebar: Today, then each group of
+    /// screens, then Search. The groups for Metrics, Users and the fourth set
+    /// are the three middle items across the top, so the top bar reads the
+    /// same five; the other set and Data and tools wait in the sidebar.
+    /// Today and Search are the same tab at both widths, so they keep their
+    /// state when a window crosses the boundary; each group's screen is kept
+    /// by `NavPreferences` and restored on the other side.
     private var tabs: some View {
         TabView(selection: tabSelection) {
-            tabItems(for: looseTabs)
-
-            searchTab
-
-            if sizeClass != .compact {
-                sidebarSections
-                tabItems(for: AppTab.utility)
-            }
-        }
-    }
-
-    /// The index tab uses an ordinary `Tab` at both widths.
-    ///
-    /// It owns the stack, our list, our chrome. SwiftUI's generated "More" list
-    /// is what this replaces; `ScreenIndexSections` records what that list cost.
-    private var searchTab: some TabContent<AppTab> {
-        Tab(
-            AppTab.search.title,
-            systemImage: AppTab.search.systemImage,
-            value: AppTab.search
-        ) {
-            NavigationStack(path: searchPathBinding) {
-                ProjectSearchView(compactLooseTabs: compactMembership.productTabs)
-                    .navigationDestination(for: AppTab.self) { tab in
-                        TabRootView(tab: tab)
-                            // Which destination is showing, for the sidebar to
-                            // select if this scene becomes regular width, and for
-                            // scene restoration. The stack cannot be read back.
-                            .onAppear { selectedTab = tab }
+            if sizeClass == .compact {
+                ForEach(nav.barAreas, id: \.self) { area in
+                    areaTab(area)
+                }
+            } else {
+                areaTab(.today)
+                ForEach(ScreenIndexSections.orderedSections(fourth: nav.fourth)) { section in
+                    TabSection(section.title) {
+                        screenTabs(section.tabs)
                     }
-                    // Where a link lands. Registered on this stack rather than a
-                    // stack of its own because a link and a search result open
-                    // the same objects, and two stacks would mean two back
-                    // buttons that behave differently for the same dashboard.
-                    .navigationDestination(for: PostHogLink.self) { LinkDestinationView(link: $0) }
+                    .customizationID("section.\(section.title)")
+                    .defaultVisibility(
+                        nav.barAreas.contains { $0.title == section.title } ? .automatic : .hidden,
+                        for: .tabBar
+                    )
+                }
+                areaTab(.search)
+                ForEach(AppTab.utility, id: \.self) { tab in
+                    Tab(tab.title, systemImage: tab.systemImage, value: RootSelection.screen(tab)) {
+                        screenHost(tab)
+                    }
+                    .customizationID(tab.rawValue)
+                    .defaultVisibility(.hidden, for: .tabBar)
+                }
             }
         }
     }
 
-    @TabContentBuilder<AppTab>
-    private func tabItems(for tabs: [AppTab]) -> some TabContent<AppTab> {
+    private func areaTab(_ area: AppArea) -> some TabContent<RootSelection> {
+        Tab(area.title, systemImage: area.systemImage, value: RootSelection.area(area)) {
+            areaHost(area)
+        }
+        .customizationID("area.\(area.rawValue)")
+    }
+
+    @TabContentBuilder<RootSelection>
+    private func screenTabs(_ tabs: [AppTab]) -> some TabContent<RootSelection> {
         ForEach(tabs, id: \.self) { tab in
-            Tab(tab.title, systemImage: tab.systemImage, value: tab) {
-                container(for: tab)
+            Tab(tab.title, systemImage: tab.systemImage, value: RootSelection.screen(tab)) {
+                screenHost(tab)
             }
-            // Applied at both idioms, and inert on iPhone: the control run
-            // recorded on `.tabViewCustomization` above kept these ids and
-            // removed only the binding, and no editor appeared.
             .customizationID(tab.rawValue)
         }
     }
 
-    /// `.sidebarAdaptable` turns these into the iPad sidebar. That arrangement
-    /// is good and must stay; only compact width swaps them for the index inside
-    /// the search tab.
-    @TabContentBuilder<AppTab>
-    private var sidebarSections: some TabContent<AppTab> {
-        // Excluding the loose tabs is what the taxonomy change made necessary:
-        // the four defaults now live inside sections, so a sidebar that declared
-        // them loose *and* rendered every section would list each of them twice.
-        ForEach(AppTab.groupedScreens(excluding: looseTabs)) { section in
-            TabSection(section.title) {
-                tabItems(for: section.tabs)
-            }
-            .customizationID("section.\(section.title)")
+    /// A sidebar screen in regular width. Its group's other screens are in
+    /// the title menu as well as the sidebar, so the top bar alone reaches
+    /// them.
+    @ViewBuilder
+    private func screenHost(_ tab: AppTab) -> some View {
+        if let area = AppArea.home(of: tab) {
+            container(for: tab)
+                .environment(\.areaScreenMenu, AreaScreenMenu(area: area, current: tab))
+                .environment(\.showAreaScreen) { next in
+                    nav.show(next, in: area)
+                    selection = .screen(next)
+                }
+        } else {
+            container(for: tab)
         }
+    }
+
+    /// An area's tab: the screen it last showed, in its own navigation, with
+    /// the area's other screens in the title menu.
+    @ViewBuilder
+    private func areaHost(_ area: AppArea) -> some View {
+        if area == .search {
+            searchStack
+        } else {
+            let screen = nav.screen(in: area)
+            container(for: screen)
+                .id(screen)
+                .environment(\.areaScreenMenu, AreaScreenMenu(area: area, current: screen))
+                .environment(\.showAreaScreen) { tab in nav.show(tab, in: area) }
+        }
+    }
+
+    private var searchStack: some View {
+        NavigationStack(path: $searchPath) {
+            ProjectSearchView()
+                .navigationDestination(for: AppTab.self) { tab in
+                    TabRootView(tab: tab)
+                        .onAppear { searchPushedScreen = tab }
+                }
+                // Where a link lands. Registered on this stack rather than a
+                // stack of its own because a link and a search result open
+                // the same objects, and two stacks would mean two back
+                // buttons that behave differently for the same dashboard.
+                .navigationDestination(for: PostHogLink.self) { LinkDestinationView(link: $0) }
+        }
+        .environment(\.openIndexedScreen) { tab in open(tab) }
     }
 
     /// The stack a screen navigates in.
     ///
     /// Ownership sits here rather than in the roots because a root that carried
     /// its own stack would draw a redundant navigation bar when content pushed.
+    /// A root that owns a split in regular width applies the title menu inside
+    /// it; here it goes on the stack's root.
     @ViewBuilder
     private func container(for tab: AppTab) -> some View {
-        if tab.ownsNavigationContainer(
-            compact: sizeClass == .compact,
-            accessibilitySize: dynamicTypeSize.isAccessibilitySize
-        ) {
+        if tab.ownsNavigationContainer(compact: sizeClass == .compact) {
             TabRootView(tab: tab)
                 // A split's detail column states the empty or failed outcome;
                 // its list column must not say it a second time. Each detail
@@ -438,6 +376,7 @@ struct RootView: View {
         } else {
             NavigationStack {
                 TabRootView(tab: tab)
+                    .areaTitleMenu()
             }
         }
     }
@@ -476,10 +415,10 @@ struct RootView: View {
     private var presentedDetail: Binding<PresentedDetail?> {
         Binding(
             get: {
-                guard selectedTab.presentsDetailAsSheet,
-                      let detail = openDetails[selectedTab]
+                guard shownScreen.presentsDetailAsSheet,
+                      let detail = openDetails[shownScreen]
                 else { return nil }
-                return PresentedDetail(tab: selectedTab, detail: detail)
+                return PresentedDetail(tab: shownScreen, detail: detail)
             },
             set: { newValue in
                 // `.sheet(item:)` only ever writes `nil` here, and it means the
@@ -498,100 +437,86 @@ struct RootView: View {
 
     // MARK: - Selection
 
-    /// `selectedTab` names a destination; the tab bar and the sidebar can each
-    /// show only the subset they have a row for.
-    private var tabSelection: Binding<AppTab> {
-        Binding(
-            get: {
-                if sizeClass == .compact {
-                    // A destination outside the effective compact membership
-                    // sits on Search's stack. This covers secondary screens on
-                    // every device and an authored primary hidden on iPad.
-                    compactMembership.shellSelection(for: selectedTab)
-                } else {
-                    // Every tab has a sidebar row of its own in regular width,
-                    // search included, so nothing needs translating here.
-                    selectedTab
-                }
-            },
-            set: { selectedTab = $0 }
-        )
+    /// The screen on show, whichever tab or row holds it.
+    private var shownScreen: AppTab {
+        switch selection {
+        case .area(.search): searchPushedScreen ?? .search
+        case .area(let area): nav.screen(in: area)
+        case .screen(let tab): tab
+        }
     }
 
-    /// Child pushes enter through this binding; root-driven navigation goes
-    /// through `setSearchPath(_:finalSelection:)` below. A nonempty path always
-    /// supersedes a pending empty observation, while an empty child write is a
-    /// genuine Back/pop and must leave that observation for the resolver.
-    private var searchPathBinding: Binding<NavigationPath> {
+    /// Each width reads the selection in its own terms: compact has only the
+    /// five tabs, so a sidebar screen reads as its area (or as Search when its
+    /// area is not in the bar); regular has no area tabs for the groups, so
+    /// an area reads as the screen it last showed.
+    private var tabSelection: Binding<RootSelection> {
         Binding(
-            get: { searchPath },
-            set: { path in
-                if !path.isEmpty {
-                    searchPathReset.invalidateForNonemptyPath()
+            get: {
+                switch (sizeClass == .compact, selection) {
+                case (true, .screen(let tab)):
+                    if let area = AppArea.home(of: tab), nav.barAreas.contains(area) { return .area(area) }
+                    return .area(.search)
+                case (false, .area(let area)) where area.hasScreenMenu:
+                    return .screen(nav.screen(in: area))
+                default:
+                    return selection
                 }
-                searchPath = path
+            },
+            set: { newValue in
+                if case .screen(let tab) = newValue, let area = AppArea.home(of: tab) {
+                    nav.show(tab, in: area)
+                }
+                selection = newValue
             }
         )
     }
 
-    /// The one root-level write seam for the heterogeneous Search stack.
-    private func setSearchPath(_ path: NavigationPath, finalSelection: AppTab) {
-        let pathWasEmpty = searchPath.isEmpty
-        if path.isEmpty {
-            searchPathReset.prepareProgrammaticReset(
-                finalSelection: finalSelection,
-                pathWasEmpty: pathWasEmpty
-            )
-        } else {
-            searchPathReset.invalidateForNonemptyPath()
-        }
-        searchPath = path
+    private func select(_ area: AppArea) {
+        if area == .search { searchPath = NavigationPath() }
+        selection = .area(area)
     }
 
-    /// Goes to a destination by name, from a keyboard shortcut or `GETHOG_TAB`.
-    ///
-    /// In compact width a destination outside the effective membership means
-    /// selecting Search *and* pushing, replacing whatever was pushed before
-    /// rather than landing behind it: `⌘,` has to reach Settings from anywhere.
+    /// Goes to a screen: its area's tab when that area is in the bar, its
+    /// sidebar row in regular width, and otherwise a push inside Search.
     private func open(_ tab: AppTab) {
-        selectedTab = tab
-
-        // Asking for search means the field, at *both* widths. The reset used to
-        // sit behind the compact guard below, so in regular width selecting
-        // search showed whatever had last been pushed onto this stack — a link's
-        // destination, or a screen restored from a rotation — instead of the
-        // search root. The stack is shared with links precisely so a back button
-        // behaves once; that sharing is what makes clearing it necessary here.
         if tab == .search {
-            setSearchPath(NavigationPath(), finalSelection: .search)
+            select(.search)
             return
         }
-
-        // Everything past this point is compact-only: in regular width every
-        // destination has a sidebar row of its own, so selecting it is the whole
-        // job and nothing needs pushing.
-        guard sizeClass == .compact else {
-            searchPathReset.supersedePendingSelection(with: tab)
-            return
-        }
-        if compactMembership.requiresSearchPush(for: tab) {
+        if let area = AppArea.home(of: tab), nav.barAreas.contains(area) {
+            nav.show(tab, in: area)
+            selection = .area(area)
+        } else if sizeClass != .compact {
+            selection = .screen(tab)
+        } else {
             var path = NavigationPath()
             path.append(tab)
-            setSearchPath(path, finalSelection: tab)
-        } else {
-            // A destination with a bar row of its own, so nothing needs pushing
-            // - but whatever *was* pushed has to go, and that is not tidiness.
-            //
-            // **Measured**, launching with a custom bar and `GETHOG_TAB=logs`:
-            // the app came up on *Dashboards*, under the Search tab.
-            // `restorePushedTab()` runs first and pushes the scene-restored
-            // `selectedTab` - which that bar does not hold - and the pushed
-            // destination carries `.onAppear { selectedTab = tab }` so the
-            // sidebar can follow it. That write lands *after* `open(.logs)` and
-            // puts the selection back on a screen with no bar row, so
-            // `tabSelection` falls through to `.search`.
-            setSearchPath(NavigationPath(), finalSelection: tab)
+            searchPath = path
+            searchPushedScreen = tab
+            selection = .area(.search)
         }
+    }
+
+    /// The fourth tab, chosen once per sign-in: Releases when the project
+    /// already ships behind a flag or an experiment, Issues otherwise.
+    private func settleFourthTab() async {
+        guard !nav.fourthIsSettled, let client = model.client, let projectID = model.projectID else { return }
+        async let flags = Self.isEmpty(client, PostHogAPI.featureFlags(projectID: projectID, limit: 1), as: FeatureFlag.self)
+        async let experiments = Self.isEmpty(client, PostHogAPI.experiments(projectID: projectID, limit: 1), as: Experiment.self)
+        let (noFlags, noExperiments) = await (flags, experiments)
+        guard let noFlags, let noExperiments, !Task.isCancelled else { return }
+        nav.settleFourth(projectHasReleases: !noFlags || !noExperiments)
+    }
+
+    /// Whether a list is empty, or nil when PostHog could not say.
+    nonisolated private static func isEmpty<T: Decodable & Sendable>(
+        _ client: PostHogClient,
+        _ endpoint: Endpoint,
+        as _: T.Type
+    ) async -> Bool? {
+        guard let page: Page<T> = try? await client.send(endpoint) else { return nil }
+        return page.results.isEmpty
     }
 
     // MARK: - Links
@@ -690,32 +615,28 @@ struct RootView: View {
                 )
                 return
             }
-            selectedTab = .search
+            selection = .area(.search)
             // Replaces rather than stacks, for the same reason `⌘,` does: a link
             // has to arrive at its destination from wherever the app was, not
             // behind whatever was already pushed.
             var path = NavigationPath()
             path.append(target.link)
-            setSearchPath(path, finalSelection: .search)
+            searchPath = path
         }
     }
 
-    /// Puts a destination outside the effective compact membership back on the
-    /// Search tab's stack.
-    ///
-    /// `selectedTab` is scene storage and survives a relaunch; the stack is
-    /// `@State` and does not. Without this, `GETHOG_TAB=errorTracking` — and
-    /// a restored scene — would select search and stop there instead of landing
-    /// on the screen.
+
+    /// Carries the showing screen across a size-class change: a sidebar row
+    /// becomes its area's tab or a push inside Search, and a screen pushed in
+    /// Search becomes its sidebar row.
     private func restorePushedTab() {
-        guard sizeClass == .compact,
-              compactMembership.shouldRestore(
-                  destination: selectedTab,
-                  searchPathIsEmpty: searchPath.isEmpty
-              )
-        else { return }
-        var path = searchPath
-        path.append(selectedTab)
-        setSearchPath(path, finalSelection: selectedTab)
+        if sizeClass == .compact {
+            guard case .screen(let tab) = selection else { return }
+            open(tab)
+        } else if selection == .area(.search), let pushed = searchPushedScreen,
+                  !nav.isInBar(pushed), searchPath.count == 1 {
+            searchPath = NavigationPath()
+            selection = .screen(pushed)
+        }
     }
 }

@@ -523,6 +523,9 @@ targets:
       # compiles six; `GetHogApp`/`RootView`/`QuickActions`/`BackgroundRefresh`
       # are per-platform, as they are for the Mac and Vision.
       - GetHog/Sources/App/AppTab.swift
+      - GetHog/Sources/App/AppArea.swift
+      - GetHog/Sources/App/CapabilityMemory.swift
+      - GetHog/Sources/Today/TodayPreferences.swift
       - GetHog/Sources/App/AppModel.swift
       - GetHog/Sources/App/DemoTransport.swift
       - GetHog/Sources/App/DebugLaunch.swift

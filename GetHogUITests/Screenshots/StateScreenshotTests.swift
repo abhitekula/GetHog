@@ -98,7 +98,7 @@ final class StateScreenshotTests: ScreenshotCase {
     func testBrandFamilyEmblems() {
         captureBrandState(
             tab: "search",
-            title: "Browse",
+            title: "Search",
             name: "brand-family-emblems"
         )
     }
@@ -177,7 +177,7 @@ final class StateScreenshotTests: ScreenshotCase {
             launching: { Screenshot.launch($0, tab: "search") },
             steps: [
                 ScreenshotStep(name) { app in
-                    guard self.waitUntil({ app.navigationBars["Browse"].exists }) else {
+                    guard self.waitUntil({ app.navigationBars["Search"].exists }) else {
                         return false
                     }
                     let field = app.searchFields.firstMatch

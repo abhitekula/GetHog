@@ -135,7 +135,7 @@ struct LLMAnalyticsRoot: View {
         if model.isAvailable(.events) && store.resultState.ownsSearch {
             content
                 .screenRefreshable { await load() }
-                .searchable(text: $search, prompt: "Search traces")
+                .searchable(text: $search, placement: .rootScreen, prompt: "Search traces")
         } else {
             content.screenRefreshable { await load() }
         }

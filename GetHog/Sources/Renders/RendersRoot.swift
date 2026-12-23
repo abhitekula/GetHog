@@ -405,7 +405,7 @@ struct RendersRoot: View {
             .toolbar { ProjectSwitcher() }
             .projectSubtitle()
             .screenRefreshable { await load() }
-            .searchable(text: $store.search, prompt: "Search filename or session")
+            .searchable(text: $store.search, placement: .rootScreen, prompt: "Search filename or session")
             .onChange(of: requestAuthority, initial: true) { _, _ in store.invalidate() }
             .task(id: requestAuthority) { await load() }
     }

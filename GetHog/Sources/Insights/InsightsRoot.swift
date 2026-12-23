@@ -148,6 +148,7 @@ struct InsightsRoot: View {
             #else
             NavigationSplitView {
                 list
+                    .areaTitleMenu()
                     // Sized to the row: a title that wraps to two lines, the
                     // author's description under it, and a footnote carrying the
                     // kind and the modified date. Narrower than this and every
@@ -227,7 +228,7 @@ struct InsightsRoot: View {
             // full-screen grid keyboard over the list it filters.
             .screenRefreshable { await load() }
             #if !os(tvOS)
-            .searchable(text: $search, prompt: "Search insight names")
+            .searchable(text: $search, placement: .rootScreen, prompt: "Search insight names")
             #endif
             // One task covers project switches, typing and both filters.
             // Searching is server-side, so a burst of keystrokes is debounced

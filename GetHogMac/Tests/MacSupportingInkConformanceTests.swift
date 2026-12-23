@@ -146,11 +146,6 @@ struct MacSupportingInkConformanceTests {
                 name: "triage message dismiss button",
                 pattern: dismissButtonPattern
             ),
-            GlyphMarkContract(
-                path: "GetHog/Sources/Settings/TabBarSettingsView.swift",
-                name: "tab-slot menu accessory",
-                pattern: #"Image\(systemName:\s*"chevron\.up\.chevron\.down"\)\s*\.font\(\.footnote\)\s*\.foregroundStyle\(Theme\.neutralMark\)"#
-            ),
         ]
 
         for contract in contracts {

@@ -61,7 +61,7 @@ struct GroupListView: View {
             }
             .navigationBarTitleDisplayMode(.inline)
             .refreshable { await load() }
-            .searchable(text: $search, prompt: "Search \(groupType.pluralName.lowercased())")
+            .searchable(text: $search, placement: .rootScreen, prompt: "Search \(groupType.pluralName.lowercased())")
             .task(id: model.projectID) { await load() }
     }
 

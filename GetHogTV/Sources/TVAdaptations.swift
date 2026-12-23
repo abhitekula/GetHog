@@ -237,6 +237,7 @@ enum IntentDependencies {
 /// three organisation-wide API calls to fill an index nobody can query.
 enum SpotlightIndexer {
     static func reindex(projectID: Int) async {}
+    static func reindexIfStale(projectID: Int) async {}
 }
 
 /// Case-for-case shadow of `Intents/IntentDependencies.swift`'s enum, because
