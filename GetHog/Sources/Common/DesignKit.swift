@@ -540,7 +540,8 @@ struct DataRow: View {
     }
 
     private var titleText: some View {
-        Text(title)
+        Text(title.breakingAtUnderscores)
+            .accessibilityLabel(title)
             .font(Theme.Typography.title)
             .foregroundStyle(.primary)
             // Uncapped at accessibility sizes: two lines of type that large is
@@ -1124,4 +1125,15 @@ private struct AdaptivePickerStyle: ViewModifier {
 extension View {
     /// See `AdaptivePickerStyle`.
     func adaptivePickerStyle() -> some View { modifier(AdaptivePickerStyle()) }
+}
+
+extension String {
+    /// The same identifier with a line-break opportunity after each underscore,
+    /// for display only. `zxx` typesetting stops invented hyphens but leaves
+    /// `harbor_dashboard_opened` one unbreakable word, which a narrow column
+    /// then split as "harbor_dashboard_ope / ned". The marks are zero-width
+    /// and VoiceOver skips them; never copy or send the result.
+    var breakingAtUnderscores: String {
+        contains("_") ? replacingOccurrences(of: "_", with: "_\u{200B}") : self
+    }
 }

@@ -1182,6 +1182,31 @@ enum EventAppearance {
         return words.prefix(1).uppercased() + words.dropFirst()
     }
 
+    /// The name, told apart by what the event was about where PostHog says.
+    /// A feed of autocapture rows used to read "Autocapture /checkout" eight
+    /// times over, with nothing but the path to tell them apart.
+    static func displayName(for name: String, properties: JSONValue?) -> String {
+        func text(_ key: String) -> String? {
+            guard let value = properties?[key]?.stringValue?
+                .trimmingCharacters(in: .whitespacesAndNewlines), !value.isEmpty else { return nil }
+            return value.count > 60 ? String(value.prefix(59)) + "…" : value
+        }
+        switch name {
+        case "$autocapture", "$rageclick":
+            let verb: String = switch text("$event_type") {
+            case "submit": "Submitted"
+            case "change": "Changed"
+            default: name == "$rageclick" ? "Rage-clicked" : "Clicked"
+            }
+            if let label = text("$el_text") { return "\(verb) “\(label)”" }
+            if text("$event_type") != nil { return "\(verb) an element" }
+        case "$screen":
+            if let screen = text("$screen_name") { return "Screen: \(screen)" }
+        default: break
+        }
+        return displayName(for: name)
+    }
+
     /// Says what *kind* of event a row is before the name is read.
     static func glyph(for name: String) -> String {
         switch name {
@@ -1241,7 +1266,7 @@ struct EventRowView: View {
             glyph: EventAppearance.glyph(for: event.event),
             brandGlyph: EventAppearance.brandGlyph(for: event.event),
             tint: EventAppearance.tint(for: event.event),
-            title: EventAppearance.displayName(for: event.event),
+            title: EventAppearance.displayName(for: event.event, properties: event.properties),
             subtitle: presentation.subtitle,
             footnote: footnote,
             // The event name leads the row as its title now. The identifier

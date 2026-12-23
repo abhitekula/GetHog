@@ -133,7 +133,7 @@ struct TimelineEntry: Identifiable {
     var title: String {
         // Shared with the events feed, so the same event never has two names
         // in two tabs.
-        EventAppearance.displayName(for: event.event)
+        EventAppearance.displayName(for: event.event, properties: event.properties)
     }
 
     var subtitle: String? {
@@ -552,7 +552,8 @@ struct TimelineRunRowView: View {
     private var summary: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             VStack(alignment: .leading, spacing: 3) {
-                Text("\(first.title) ×\(entries.count)")
+                Text("\(first.title.breakingAtUnderscores) ×\(entries.count)")
+                    .accessibilityLabel("\(first.title) ×\(entries.count)")
                     .font(.subheadline.weight(.medium))
                 if let subtitle = first.subtitle {
                     Text(subtitle)
@@ -747,7 +748,8 @@ struct TimelineRowView: View {
         // `checkout_payment_method_selected` clipped to one line reads the same
         // as its neighbours — the tail is the part someone is scanning this
         // timeline for.
-        Text(entry.title)
+        Text(entry.title.breakingAtUnderscores)
+            .accessibilityLabel(entry.title)
             .font(.subheadline.weight(entry.isCustom ? .semibold : .regular))
             .foregroundStyle(entry.isError ? Theme.Status.criticalInk : .primary)
             // An event name is an identifier, never prose.
