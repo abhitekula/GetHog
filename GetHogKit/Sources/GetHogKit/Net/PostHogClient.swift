@@ -383,7 +383,7 @@ public actor PostHogClient {
         }
         var key = "\(request.httpMethod ?? endpoint.method) \(request.url?.absoluteString ?? endpoint.path)"
         if let body = request.httpBody ?? endpoint.body {
-            key += " " + SHA256.hash(data: body).map { String(format: "%02x", $0) }.joined()
+            key += " " + Self.bodyDigest(body)
         }
         if let joined = try await join(key) {
             return (joined.0, joined.1, true)
@@ -559,9 +559,24 @@ public actor PostHogClient {
     static func offlineKey(namespace: String, endpoint: Endpoint, url: URL?) -> String {
         var parts = ["offline", namespace, endpoint.method, url?.absoluteString ?? "<invalid-url>"]
         if let body = endpoint.body {
-            parts.append(SHA256.hash(data: body).map { String(format: "%02x", $0) }.joined())
+            parts.append(bodyDigest(body))
         }
         return parts.joined(separator: "\n")
+    }
+
+    /// A body's identity for the keys above, independent of key order.
+    ///
+    /// Query bodies are built from dictionaries, and Swift seeds dictionary
+    /// order per process: the same query serialises with its keys in a
+    /// different order on every launch. Hashing the bytes as sent therefore
+    /// gave a query a new key each launch, and no query screen ever found the
+    /// saved copy the previous launch had written. Only the key is
+    /// canonicalised; the body PostHog receives is untouched.
+    static func bodyDigest(_ body: Data) -> String {
+        let canonical = (try? JSONSerialization.jsonObject(with: body, options: [.fragmentsAllowed]))
+            .flatMap { try? JSONSerialization.data(withJSONObject: $0, options: [.sortedKeys, .fragmentsAllowed]) }
+            ?? body
+        return SHA256.hash(data: canonical).map { String(format: "%02x", $0) }.joined()
     }
 
     /// The last answer PostHog gave to this read, whatever its age, without

@@ -19,6 +19,25 @@ struct ResponseCacheKeyTests {
         )
     }
 
+    @Test("a query keeps its saved copy whatever order its keys were written in")
+    func queryKeyIgnoresKeyOrder() {
+        // Two spellings of one query, as two launches with different
+        // dictionary seeds would send it.
+        let first = Data(#"{"query":{"kind":"ErrorTrackingQuery","limit":50,"orderBy":"users"}}"#.utf8)
+        let second = Data(#"{"query":{"orderBy":"users","limit":50,"kind":"ErrorTrackingQuery"}}"#.utf8)
+        let other = Data(#"{"query":{"kind":"ErrorTrackingQuery","limit":50,"orderBy":"occurrences"}}"#.utf8)
+        let url = URL(string: "https://us.posthog.com/api/projects/1001/query/")
+        func key(_ body: Data) -> String {
+            PostHogClient.offlineKey(
+                namespace: "n",
+                endpoint: Endpoint(path: "/api/projects/1001/query/", method: "POST", body: body, category: .query),
+                url: url
+            )
+        }
+        #expect(key(first) == key(second))
+        #expect(key(first) != key(other))
+    }
+
     @Test("different keys do not collide")
     func distinct() {
         let a = ResponseCache.filename(for: "/content/?width=375")
