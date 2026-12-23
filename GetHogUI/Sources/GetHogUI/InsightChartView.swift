@@ -392,7 +392,9 @@ struct LifecycleChart: View {
                 } else {
                     AxisMarks(values: .automatic(desiredCount: xAxisTickCount)) { _ in
                         AxisGridLine()
-                        AxisValueLabel().font(.caption2)
+                        // Text categories are not thinned by a desired count;
+                        // drop the ones that would collide instead.
+                        AxisValueLabel(collisionResolution: .greedy).font(.caption2)
                     }
                 }
             }

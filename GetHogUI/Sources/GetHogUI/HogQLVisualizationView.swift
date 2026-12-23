@@ -549,7 +549,11 @@ private struct HogQLCartesianChart: View {
                 case .standard:
                     AxisMarks(values: .automatic(desiredCount: xAxisTickCount)) { _ in
                         AxisGridLine()
-                        AxisValueLabel().font(.caption2)
+                        // A desired count thins numbers and dates but not text
+                        // categories: a tile of thirty tool names drew all
+                        // thirty on top of each other. Greedy resolution keeps
+                        // the labels that fit and drops the ones that collide.
+                        AxisValueLabel(collisionResolution: .greedy).font(.caption2)
                     }
                 }
             }
