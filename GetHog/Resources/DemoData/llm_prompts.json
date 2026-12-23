@@ -1,0 +1,180 @@
+{
+  "count": 3,
+  "next": null,
+  "previous": null,
+  "results": [
+    {
+      "id": "prompt-example-1",
+      "name": "support-reply",
+      "version": 3,
+      "latest_version": 3,
+      "version_count": 3,
+      "labels": [
+        "production"
+      ],
+      "prompt": [
+        {
+          "role": "system",
+          "content": "You are a support assistant for Example Observatory. Answer in two short paragraphs, cite the help article you used, and never promise a refund."
+        },
+        {
+          "role": "user",
+          "content": "Customer message:\n{{message}}\n\nAccount plan: {{plan}}"
+        }
+      ],
+      "prompt_preview": "You are a support assistant for Example Observatory. Answer in two short paragraphs\u2026",
+      "version_description": "Shorter answers; cite the article.",
+      "created_by": {
+        "id": 710031,
+        "first_name": "Zadie",
+        "last_name": "Quell",
+        "email": "zadie.quell@example.net"
+      },
+      "updated_at": "2026-01-19T09:30:00Z",
+      "versions": [
+        {
+          "id": "prompt-version-example-1-3",
+          "version": 3,
+          "version_description": "Shorter answers; cite the article.",
+          "created_by": {
+            "id": 710031,
+            "first_name": "Zadie",
+            "last_name": "Quell",
+            "email": "zadie.quell@example.net"
+          },
+          "created_at": "2026-01-19T10:00:00Z",
+          "is_latest": false,
+          "labels": [
+            "production"
+          ]
+        },
+        {
+          "id": "prompt-version-example-1-2",
+          "version": 2,
+          "version_description": "Adds the plan variable.",
+          "created_by": {
+            "id": 710399,
+            "first_name": "Ilo",
+            "last_name": "Brandt",
+            "email": "ilo.brandt@example.net"
+          },
+          "created_at": "2026-01-14T10:00:00Z",
+          "is_latest": false,
+          "labels": [
+            "staging"
+          ]
+        },
+        {
+          "id": "prompt-version-example-1-1",
+          "version": 1,
+          "version_description": "First draft.",
+          "created_by": {
+            "id": 710399,
+            "first_name": "Ilo",
+            "last_name": "Brandt",
+            "email": "ilo.brandt@example.net"
+          },
+          "created_at": "2026-01-06T10:00:00Z",
+          "is_latest": false,
+          "labels": []
+        }
+      ]
+    },
+    {
+      "id": "prompt-example-2",
+      "name": "weekly-digest-summary",
+      "version": 2,
+      "latest_version": 2,
+      "version_count": 2,
+      "labels": [
+        "production"
+      ],
+      "prompt": "Summarise this week's product metrics for the Example Observatory team in five bullet points. Lead with the biggest change and say whether it is good or bad.\n\nMetrics:\n{{metrics}}",
+      "prompt_preview": "Summarise this week's product metrics for the Example Observatory team in five bullet points\u2026",
+      "version_description": null,
+      "created_by": {
+        "id": 710399,
+        "first_name": "Ilo",
+        "last_name": "Brandt",
+        "email": "ilo.brandt@example.net"
+      },
+      "updated_at": "2026-01-16T15:00:00Z",
+      "versions": [
+        {
+          "id": "prompt-version-example-2-2",
+          "version": 2,
+          "version_description": null,
+          "created_by": {
+            "id": 710399,
+            "first_name": "Ilo",
+            "last_name": "Brandt",
+            "email": "ilo.brandt@example.net"
+          },
+          "created_at": "2026-01-16T10:00:00Z",
+          "is_latest": false,
+          "labels": [
+            "production"
+          ]
+        },
+        {
+          "id": "prompt-version-example-2-1",
+          "version": 1,
+          "version_description": "First draft.",
+          "created_by": {
+            "id": 710399,
+            "first_name": "Ilo",
+            "last_name": "Brandt",
+            "email": "ilo.brandt@example.net"
+          },
+          "created_at": "2026-01-09T10:00:00Z",
+          "is_latest": false,
+          "labels": []
+        }
+      ]
+    },
+    {
+      "id": "prompt-example-3",
+      "name": "onboarding-tip",
+      "version": 1,
+      "latest_version": 1,
+      "version_count": 1,
+      "labels": [],
+      "prompt": [
+        {
+          "role": "system",
+          "content": [
+            {
+              "type": "text",
+              "text": "Suggest one next step for a new Example Observatory user based on what they have set up so far."
+            }
+          ]
+        }
+      ],
+      "prompt_preview": "Suggest one next step for a new Example Observatory user\u2026",
+      "version_description": "First draft.",
+      "created_by": {
+        "id": 710031,
+        "first_name": "Zadie",
+        "last_name": "Quell",
+        "email": "zadie.quell@example.net"
+      },
+      "updated_at": "2026-01-08T12:00:00Z",
+      "versions": [
+        {
+          "id": "prompt-version-example-3-1",
+          "version": 1,
+          "version_description": "First draft.",
+          "created_by": {
+            "id": 710031,
+            "first_name": "Zadie",
+            "last_name": "Quell",
+            "email": "zadie.quell@example.net"
+          },
+          "created_at": "2026-01-08T10:00:00Z",
+          "is_latest": false,
+          "labels": []
+        }
+      ]
+    }
+  ]
+}

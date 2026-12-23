@@ -789,6 +789,28 @@ struct DemoTransport: HTTPTransport {
         return Reply(filtered)
     }
 
+    /// One prompt from `llm_prompts.json` in the resolve shape: the prompt,
+    /// its `versions`, and the labels of the version asked for.
+    private static func promptResolution(path: String, query: String) -> Reply {
+        guard let data = loadData("llm_prompts"),
+              let page = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let rows = page["results"] as? [[String: Any]]
+        else { return unrouted(path) }
+        let name = path.split(separator: "/").last.map { String($0).removingPercentEncoding ?? String($0) }
+        guard var prompt = rows.first(where: { $0["name"] as? String == name }) else { return unrouted(path) }
+        let versions = prompt.removeValue(forKey: "versions") as? [[String: Any]] ?? []
+        let asked = (URLComponents(string: "x?\(query)")?.queryItems ?? [])
+            .first { $0.name == "version" }?.value.flatMap(Int.init)
+        if let asked, let entry = versions.first(where: { $0["version"] as? Int == asked }) {
+            prompt["version"] = asked
+            prompt["labels"] = entry["labels"] ?? []
+            prompt["version_description"] = entry["version_description"] ?? NSNull()
+        }
+        let body: [String: Any] = ["prompt": prompt, "versions": versions, "has_more": false]
+        guard let out = try? JSONSerialization.data(withJSONObject: body) else { return unrouted(path) }
+        return Reply(out)
+    }
+
     /// `activity_log.json` with each row's `minutes_ago` turned into a real
     /// `created_at`, so "since your last visit" always has something to say.
     /// Narrowed by `scopes` for the Activity filter, and to one flag for a
@@ -1279,6 +1301,8 @@ struct DemoTransport: HTTPTransport {
             return unrouted(path)
         }
 
+        if path.hasSuffix("/llm_prompts/") { return load("llm_prompts") }
+        if path.contains("/llm_prompts/resolve/name/") { return promptResolution(path: path, query: query) }
         if path.hasSuffix("/activity_log/") { return activityLog(query: query, flagID: nil) }
         if path.contains("/feature_flags/"), path.hasSuffix("/activity/") {
             let id = path.split(separator: "/").dropLast().last.flatMap { Int($0) }

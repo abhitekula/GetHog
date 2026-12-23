@@ -59,3 +59,35 @@ struct OrganizationMemberTests {
         #expect(ordered[1].lastLogin == nil)
     }
 }
+
+/// Prompt payloads come in three shapes; each must read as text, in order.
+@Suite("Prompt library")
+struct LLMPromptTests {
+    private func parts(_ payload: String) throws -> [PromptPart] {
+        let json = #"{"id":"p","name":"n","version":1,"prompt":\#(payload)}"#
+        return try JSONDecoder().decode(LLMPrompt.self, from: Data(json.utf8)).parts
+    }
+
+    @Test("a string template, chat messages, and content blocks all read as text")
+    func payloadShapes() throws {
+        #expect(try parts(#""Hello {{name}}""#).map(\.text) == ["Hello {{name}}"])
+        let chat = try parts(#"[{"role":"system","content":"Be brief."},{"role":"user","content":"Hi"}]"#)
+        #expect(chat.map(\.role) == ["system", "user"])
+        #expect(chat.map(\.text) == ["Be brief.", "Hi"])
+        let blocks = try parts(#"[{"role":"system","content":[{"type":"text","text":"A"},{"type":"text","text":"B"}]}]"#)
+        #expect(blocks.first?.text == "A\n\nB")
+    }
+
+    @Test("a payload that is neither is shown as JSON rather than dropped")
+    func unknownShape() throws {
+        let other = try parts(#"{"template":"x"}"#)
+        #expect(other.count == 1)
+        #expect(other.first?.text.contains("template") == true)
+    }
+
+    @Test("a prompt name becomes one escaped path segment")
+    func nameEscaping() {
+        let endpoint = PostHogAPI.llmPromptResolution(projectID: 1, name: "support reply/v2")
+        #expect(endpoint.path == "/api/projects/1/llm_prompts/resolve/name/support%20reply%2Fv2/")
+    }
+}

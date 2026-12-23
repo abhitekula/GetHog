@@ -168,7 +168,7 @@ extension AppTab {
         case .dashboards: ["boards", "reports"]
         case .insights: ["charts", "trends", "funnels", "retention", "graphs"]
         case .webAnalytics: ["web analytics", "traffic", "pageviews", "visitors", "referrers"]
-        case .llm: ["AI", "LLM analytics", "generations", "AI costs", "tokens"]
+        case .llm: ["AI", "LLM analytics", "generations", "AI costs", "tokens", "prompts", "prompt library"]
         case .sql: ["HogQL", "query", "SQL editor"]
         case .templates: ["dashboard templates"]
         case .sessions: ["replay", "session replay", "recordings", "videos"]

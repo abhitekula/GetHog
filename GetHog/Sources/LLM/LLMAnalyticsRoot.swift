@@ -125,7 +125,17 @@ struct LLMAnalyticsRoot: View {
     var body: some View {
         searchOwnedContent
             .navigationTitle("LLM")
-            .toolbar { ProjectSwitcher() }
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    NavigationLink {
+                        LLMPromptsView()
+                    } label: {
+                        Label("Prompts", systemImage: "text.quote")
+                    }
+                    .accessibilityHint("Opens the project's prompt library")
+                }
+                ProjectSwitcher()
+            }
             .projectSubtitle()
             .task(id: LoadKey(authority: requestAuthority, range: range)) { await load() }
     }
