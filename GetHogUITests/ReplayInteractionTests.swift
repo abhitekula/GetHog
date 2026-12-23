@@ -39,6 +39,23 @@ final class ReplayInteractionTests: XCTestCase {
                    frame.maxY <= visibleBottom {
                     return
                 }
+                // Partly in view and short enough to fit: drag exactly the
+                // overhang instead of swiping. At AX5 a console row is ~290pt,
+                // and a whole swipe carried it from half below the screen to
+                // past the top, so the loop never saw it whole.
+                let overhang = frame.maxY > visibleBottom
+                    ? frame.maxY - visibleBottom + 12
+                    : (frame.minY < visibleTop ? -(visibleTop - frame.minY + 12) : 0)
+                if frame.height > 0, frame.height < visibleBottom - visibleTop,
+                   frame.maxY > visibleTop, frame.minY < visibleBottom, overhang != 0 {
+                    let mid = (visibleTop + visibleBottom) / 2
+                    let origin = window.coordinate(withNormalizedOffset: .zero)
+                    let start = origin.withOffset(CGVector(dx: windowFrame.midX, dy: mid + overhang / 2))
+                    let end = origin.withOffset(CGVector(dx: windowFrame.midX, dy: mid - overhang / 2))
+                    start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.3)
+                    DemoLaunch.pause(0.3)
+                    continue
+                }
             }
 
             switch direction {
