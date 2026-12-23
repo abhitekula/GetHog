@@ -777,11 +777,22 @@ struct EventsRoot: View {
                 .searchable(
                     text: $search,
                     tokens: $tokens,
-                    suggestedTokens: $suggestedTokens,
                     placement: .navigationBarDrawer(displayMode: .always),
                     prompt: "Filter events"
                 ) { token in
                     Label(token.displayText, systemImage: token.systemImage)
+                }
+                // The readings of the typed text, offered as rows that turn
+                // into chips. They were passed as `suggestedTokens`, which
+                // the system draws only while the field is empty — and the
+                // readings exist only once something is typed, so no chip
+                // could ever be made. Measured on iOS 27: typing `$pageview`
+                // offered nothing.
+                .searchSuggestions {
+                    ForEach(suggestedTokens) { token in
+                        Label(token.suggestionText, systemImage: token.systemImage)
+                            .searchCompletion(token)
+                    }
                 }
                 #endif
                 .onChange(of: search) { _, text in
@@ -1326,5 +1337,17 @@ final class LiveTailController {
         task = nil
         isRunning = false
         secondsRemaining = 0
+    }
+}
+
+private extension EventFilterToken {
+    /// A suggestion row says which reading it is, since the same text is
+    /// offered both as an event name and as a person.
+    var suggestionText: String {
+        switch kind {
+        case .event: "Event named \(value)"
+        case .person: "Person \(value)"
+        case .property: "Property \(key) is \(value)"
+        }
     }
 }
