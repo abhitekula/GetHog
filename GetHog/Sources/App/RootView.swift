@@ -34,12 +34,22 @@ struct RootView: View {
     /// Narrow width, and also any short window: a Max-size iPhone in
     /// landscape is regular width but compact height, where the sidebar
     /// layout has no room for a sidebar and iOS flattens the first group's
-    /// screens into the tab bar in place of the five areas. Wide and tall —
-    /// an iPad, an open iPhone Duo — keeps the sidebar layout, whose top bar
-    /// is the same five areas.
+    /// screens into the tab bar in place of the five areas.
+    ///
+    /// And any phone. An open iPhone Duo is regular in both directions, like
+    /// an iPad, but iOS does not give a phone the sidebar or the top bar:
+    /// measured on the Duo, the grouped layout came out as a side rail of
+    /// seven Metrics screens and a "More" list holding the other thirty.
+    /// The difference is the device class, not the size, so no size class
+    /// can say it; it is read from the scene's own trait collection.
     private var usesAreaTabs: Bool {
-        sizeClass == .compact || verticalSizeClass == .compact
+        sizeClass == .compact || verticalSizeClass == .compact || isPhoneScene
     }
+    #if os(iOS)
+    @State private var isPhoneScene = false
+    #else
+    private let isPhoneScene = false
+    #endif
     /// The tab, or in regular width the sidebar row, that is showing.
     @SceneStorage("rootSelection") private var selection: RootSelection = .area(.today)
     /// The screen the Search tab has pushed, if any, so a resize into regular
@@ -69,6 +79,13 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
+        content
+            #if os(iOS)
+            .background { PhoneSceneReader(isPhone: $isPhoneScene) }
+            #endif
+    }
+
+    private var content: some View {
         Group {
             switch model.phase {
             case .loading:
@@ -84,6 +101,7 @@ struct RootView: View {
             case .ready:
                 tabs
                 .environment(openDetails)
+                .environment(\.replayPositions, openDetails.replayPositions)
                 .tabViewStyle(.sidebarAdaptable)
                 // **Measured** on iPad Air 11-inch (M4), 820 x 1180, sidebar
                 // open: this adds the system's own Edit button to the sidebar
@@ -385,7 +403,12 @@ struct RootView: View {
     /// it; here it goes on the stack's root.
     @ViewBuilder
     private func container(for tab: AppTab) -> some View {
-        if tab.ownsNavigationContainer(compact: sizeClass == .compact) {
+        // Dashboards' regular-width layout is a plain stack, so in the area
+        // tabs it shares the area's stack instead of swapping to its own. The
+        // swap is what lost an open dashboard when an iPhone Duo unfolded:
+        // tearing down the compact stack wrote nil into its selection.
+        if tab.ownsNavigationContainer(compact: sizeClass == .compact),
+           !(tab == .dashboards && usesAreaTabs) {
             TabRootView(tab: tab)
                 // A split's detail column states the empty or failed outcome;
                 // its list column must not say it a second time. Each detail
@@ -672,3 +695,35 @@ struct RootView: View {
         }
     }
 }
+
+#if os(iOS)
+/// Reports whether the scene this view sits in is a phone's, from the view's
+/// own trait collection: the one question about a layout that only the device
+/// class answers (see `RootView.usesAreaTabs`). Invisible and inert.
+private struct PhoneSceneReader: UIViewRepresentable {
+    @Binding var isPhone: Bool
+
+    func makeUIView(context: Context) -> ReaderView {
+        let view = ReaderView()
+        view.isUserInteractionEnabled = false
+        view.isAccessibilityElement = false
+        view.report = { phone in
+            if isPhone != phone { isPhone = phone }
+        }
+        return view
+    }
+
+    func updateUIView(_ view: ReaderView, context: Context) {}
+
+    final class ReaderView: UIView {
+        var report: ((Bool) -> Void)?
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            guard window != nil else { return }
+            let phone = traitCollection.userInterfaceIdiom == .phone
+            DispatchQueue.main.async { [weak self] in self?.report?(phone) }
+        }
+    }
+}
+#endif
