@@ -191,7 +191,17 @@ public enum ActivityAccessMemory {
     private static func key(_ projectID: Int) -> String { "activity.refusedAt.\(projectID)" }
 
     public static func record(refusedAt date: Date?, projectID: Int, defaults: UserDefaults = .standard) {
-        defaults.set(date, forKey: key(projectID))
+        // Only a change is written. Every write posts
+        // `UserDefaults.didChangeNotification`, which the app's preference
+        // stores observe; clearing a key that was never set, on each launch's
+        // successful read, re-rendered screens mid-scroll for nothing.
+        let stored = defaults.object(forKey: key(projectID)) as? Date
+        guard stored != date else { return }
+        if let date {
+            defaults.set(date, forKey: key(projectID))
+        } else {
+            defaults.removeObject(forKey: key(projectID))
+        }
     }
 
     public static func shouldAsk(projectID: Int, now: Date, defaults: UserDefaults = .standard) -> Bool {
