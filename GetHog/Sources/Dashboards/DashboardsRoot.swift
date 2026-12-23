@@ -158,6 +158,9 @@ struct DashboardsRoot: View {
     @Environment(AppModel.self) private var model
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(OpenDetails.self) private var openDetails
+    /// In the area tabs this root sits in the area's own stack at every
+    /// width; see `RootView.container(for:)`.
+    @Environment(\.usesAreaTabs) private var usesAreaTabs
     #if os(macOS)
     @Environment(\.openWindow) private var openWindow
     #endif
@@ -207,16 +210,34 @@ struct DashboardsRoot: View {
     }
 
     var body: some View {
+        if usesAreaTabs {
+            // One destination above both layouts, because in the area tabs
+            // both live in the same stack. Registered on either branch, a
+            // fold that swaps the branch removed it and popped the dashboard.
+            layouts
+                .navigationDestination(item: selectedID) { id in
+                    dashboardDetail(id: id)
+                }
+        } else {
+            layouts
+        }
+    }
+
+    private var layouts: some View {
         Group {
             if sizeClass == .compact {
                 // No split view in compact, and that is the fix: this screen is
                 // hosted either by its own tab or - since the bar became a
                 // preference - by a push on the search tab's stack, and a split
                 // view nested in that stack could open nothing at all.
-                listChrome
-                    .navigationDestination(item: selectedID) { id in
-                        dashboardDetail(id: id)
-                    }
+                if usesAreaTabs {
+                    listChrome
+                } else {
+                    listChrome
+                        .navigationDestination(item: selectedID) { id in
+                            dashboardDetail(id: id)
+                        }
+                }
             } else {
                 regularHub
             }
@@ -240,13 +261,18 @@ struct DashboardsRoot: View {
     /// dashboard cards on one scroll surface. `OpenDetails` remains the only
     /// selection owner, so restoration and a width crossing keep the same
     /// selected dashboard.
+    @ViewBuilder
     private var regularHub: some View {
-        NavigationStack {
+        if usesAreaTabs {
             regularLanding
-                .areaTitleMenu()
-                .navigationDestination(item: selectedID) { id in
-                    dashboardDetail(id: id)
-                }
+        } else {
+            NavigationStack {
+                regularLanding
+                    .areaTitleMenu()
+                    .navigationDestination(item: selectedID) { id in
+                        dashboardDetail(id: id)
+                    }
+            }
         }
     }
 
