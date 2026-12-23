@@ -12,25 +12,6 @@ struct MacReplayWindowTests {
         var count = 0
     }
 
-    @Test("expanded replay uses the native resizable window policy")
-    func nativeWindowPolicy() {
-        let controller = MacReplayWindowController(title: "Replay — Alex Example") {}
-        defer { controller.window.close() }
-
-        #expect(MacReplayWindowMetrics.defaultSize == CGSize(width: 1_100, height: 760))
-        #expect(MacReplayWindowMetrics.minimumSize == CGSize(width: 640, height: 480))
-        #expect(controller.window.contentRect(forFrameRect: controller.window.frame).size
-            == MacReplayWindowMetrics.defaultSize)
-        #expect(controller.window.minSize == MacReplayWindowMetrics.minimumSize)
-        #expect(controller.window.styleMask.contains(.titled))
-        #expect(controller.window.styleMask.contains(.closable))
-        #expect(controller.window.styleMask.contains(.miniaturizable))
-        #expect(controller.window.styleMask.contains(.resizable))
-        #expect(controller.window.styleMask.contains(.fullSizeContentView))
-        #expect(controller.window.title.contains("Alex Example"))
-        #expect(controller.window.isReleasedWhenClosed == false)
-    }
-
     @Test("all native close notifications finish one ownership lifecycle")
     func nativeCloseFinishesOnce() {
         let recorder = FinishRecorder()

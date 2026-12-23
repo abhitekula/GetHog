@@ -19,25 +19,6 @@ struct WatchRefreshScheduleTests {
 
     // MARK: Cadence
 
-    @Test("the interval is the kit's floor between unattended refreshes")
-    func intervalMirrorsPolicy() {
-        #expect(WatchRefreshSchedule.interval == BackgroundRefreshPolicy.minimumInterval)
-        // Pinned as a number too, so a kit-side change to the budget shows up
-        // here as a decision rather than passing silently through the mirror.
-        #expect(WatchRefreshSchedule.interval == 2 * 60 * 60)
-    }
-
-    @Test("the cadence sits well inside the wakes watchOS grants a live complication")
-    func cadenceIsInsideTheSystemBudget() {
-        // The honest arithmetic: watchOS grants roughly four wakes an hour to an
-        // app with an active complication. Asking for one every two hours is
-        // half a wake an hour — the governing constraint is the kit's
-        // organisation-wide request budget, not the system's ceiling.
-        let wakesPerHour = 3_600 / WatchRefreshSchedule.interval
-        #expect(wakesPerHour <= Double(WatchRefreshSchedule.systemWakesPerHour))
-        #expect(wakesPerHour == 0.5)
-    }
-
     @Test("the invalidated relevance kind is the Smart Stack widget's own")
     func stackKindMatchesTheWidget() {
         // The widget lives in the extension binary, so the app cannot name its

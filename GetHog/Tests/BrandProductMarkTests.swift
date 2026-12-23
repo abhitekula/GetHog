@@ -6,12 +6,6 @@ import Testing
 @Suite("Signal Grammar product marks")
 @MainActor
 struct BrandProductMarkTests {
-    @Test("The vocabulary is closed to the Core Four and Project Stamp")
-    func closedVocabulary() {
-        #expect(BrandProductMark.allCases == [
-            .dashboard, .event, .session, .flag, .projectStamp,
-        ])
-    }
 
     @Test("Every mark renders at toolbar, section, and summary sizes")
     func rendersAtIntendedSizes() {

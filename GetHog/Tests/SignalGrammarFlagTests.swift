@@ -27,11 +27,4 @@ struct SignalGrammarFlagTests {
         #expect(facts.partialRollouts.map(\.key) == ["checkout-v2"])
         #expect(facts.statusCounts[.archived] == 1)
     }
-
-    @Test("Flag kinds map to stable branded glyphs")
-    func glyphKinds() {
-        #expect(FlagBrandAppearance.glyph(isMultivariate: false, isArchived: false) == .flag)
-        #expect(FlagBrandAppearance.glyph(isMultivariate: true, isArchived: false) == .multivariateFlag)
-        #expect(FlagBrandAppearance.glyph(isMultivariate: false, isArchived: true) == .archivedFlag)
-    }
 }

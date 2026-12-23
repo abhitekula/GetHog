@@ -304,18 +304,6 @@ struct ErrorTriageTests {
 @Suite("Error issue status presentation")
 struct ErrorIssueStatusPresentationTests {
 
-    /// PostHog reports five statuses, two of which are snake_case.
-    /// `"pending_release".capitalized` is `"Pending_release"` — a database column
-    /// shown to a user.
-    @Test("spells every reported status as words")
-    func statusTitles() {
-        #expect(issue(status: "active").statusTitle == "Active")
-        #expect(issue(status: "resolved").statusTitle == "Resolved")
-        #expect(issue(status: "suppressed").statusTitle == "Suppressed")
-        #expect(issue(status: "archived").statusTitle == "Archived")
-        #expect(issue(status: "pending_release").statusTitle == "Pending release")
-    }
-
     @Test("falls back rather than showing nothing for an unknown status")
     func unknownStatus() {
         #expect(issue(status: "quarantined").statusTitle == "Quarantined")

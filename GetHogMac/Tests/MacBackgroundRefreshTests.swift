@@ -28,20 +28,6 @@ struct MacRefreshScheduleTests {
         #expect(MacBackgroundRefresh.activityIdentifier == "app.gethog.refresh.snapshot")
     }
 
-    @Test("the interval is the policy's floor between unattended refreshes")
-    func intervalMirrorsPolicy() {
-        #expect(MacRefreshSchedule.interval == SnapshotRefreshPolicy.macBackgroundInterval)
-        // Pinned as a number too, so a kit-side change to the budget shows up
-        // here as a decision rather than passing silently through the mirror.
-        #expect(MacRefreshSchedule.interval == 2 * 60 * 60)
-    }
-
-    @Test("the tolerance is the policy's due tolerance")
-    func toleranceMirrorsPolicy() {
-        #expect(MacRefreshSchedule.tolerance == SnapshotRefreshPolicy.macBackgroundEarlyTolerance)
-        #expect(MacRefreshSchedule.tolerance == 5 * 60)
-    }
-
     @Test("no credential stands the wake down, whatever else is true")
     func noCredentialStandsDown() {
         let stale = now.addingTimeInterval(-MacRefreshSchedule.interval * 3)

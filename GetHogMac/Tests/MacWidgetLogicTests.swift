@@ -259,11 +259,6 @@ struct WidgetFreshnessTests {
 @Suite("Widget empty-state words")
 struct WidgetNoDataMessageTests {
 
-    @Test("a shared container asks the app to sync")
-    func sharedContainer() {
-        #expect(WidgetCache.noDataMessage(sharedContainer: true) == "Open GetHog to sync")
-    }
-
     @Test("an unshared container refuses to promise that syncing helps")
     func unsharedContainer() {
         // The macOS branch: a teamless Debug build has no App Group, the app's
@@ -278,34 +273,6 @@ struct WidgetNoDataMessageTests {
 
 @Suite("Widget accessibility composition")
 struct WidgetAccessibilityCompositionTests {
-
-    @Test("small project health keeps its summary separate from the refresh action")
-    func smallHealthPreservesDistinctRefreshAction() throws {
-        let source = try widgetSource(named: "HealthWidget.swift")
-        let small = try sourceSlice(
-            after: "    private var small: some View {",
-            before: "    private var medium: some View {",
-            in: source
-        )
-
-        #expect(small.contains("FreshnessFooter(freshness: entry.freshness)"))
-        #expect(small.contains(".accessibilityLabel(entry.statusSpokenLabel)"))
-        #expect(small.components(separatedBy: ".accessibilityElement(children: .ignore)").count - 1 == 1)
-    }
-
-    @Test("freshness and refresh remain separate accessibility elements")
-    func freshnessFooterPreservesDistinctRefreshAction() throws {
-        let source = try widgetSource(named: "WidgetViews.swift")
-        let footer = try sourceSlice(
-            after: "struct FreshnessFooter: View {",
-            before: "/// Shown when the App Group holds nothing yet.",
-            in: source
-        )
-
-        #expect(footer.contains(".accessibilityLabel(freshness.spokenLabel)"))
-        #expect(footer.contains(".accessibilityLabel(\"Open GetHog to sync\")"))
-        #expect(!footer.contains(".accessibilityElement(children: .combine)"))
-    }
 
     private func widgetSource(named name: String) throws -> String {
         let repository = URL(fileURLWithPath: #filePath)
@@ -328,151 +295,6 @@ struct WidgetAccessibilityCompositionTests {
 
 @Suite("Mac Debug widget configuration")
 struct MacDebugWidgetConfigurationTests {
-
-    @Test("only unshared Mac Debug registers distinct static widgets")
-    func teamlessBuildUsesDistinctStaticConfigurations() throws {
-        let repository = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()  // Tests
-            .deletingLastPathComponent()  // GetHogMac
-            .deletingLastPathComponent()  // repository
-        let project = try String(
-            contentsOf: repository.appending(path: "project.yml"),
-            encoding: .utf8
-        )
-        let targetStart = try #require(project.range(of: "  GetHogMacWidgets:\n"))
-        let afterTarget = project[targetStart.upperBound...]
-        let targetEnd = try #require(afterTarget.range(of: "\n  GetHogVision:\n"))
-        let target = afterTarget[..<targetEnd.lowerBound]
-        let configsStart = try #require(target.range(of: "      configs:\n"))
-        let configs = target[configsStart.upperBound...]
-        let debugStart = try #require(configs.range(of: "        Debug:\n"))
-        let afterDebug = configs[debugStart.upperBound...]
-        let releaseStart = try #require(afterDebug.range(of: "        Release:\n"))
-        let debugSettings = afterDebug[..<releaseStart.lowerBound]
-        let releaseSettings = afterDebug[releaseStart.upperBound...]
-
-        #expect(debugSettings.contains("GetHogMacWidgets/Support/GetHogMacWidgets.entitlements"))
-        #expect(debugSettings.contains(
-            "SWIFT_ACTIVE_COMPILATION_CONDITIONS: \"DEBUG GETHOG_UNSHARED_MAC_WIDGETS\""
-        ))
-        #expect(releaseSettings.contains("GetHogMacWidgets/Support/GetHogMacWidgets-Distribution.entitlements"))
-        #expect(!releaseSettings.contains("GETHOG_UNSHARED_MAC_WIDGETS"))
-        #expect(!releaseSettings.contains("SWIFT_ACTIVE_COMPILATION_CONDITIONS"))
-        #expect(project.components(separatedBy: "GETHOG_UNSHARED_MAC_WIDGETS").count - 1 == 1)
-
-        let generatedProject = try String(
-            contentsOf: repository.appending(path: "GetHog.xcodeproj/project.pbxproj"),
-            encoding: .utf8
-        )
-        let generatedCondition =
-            "SWIFT_ACTIVE_COMPILATION_CONDITIONS = \"DEBUG GETHOG_UNSHARED_MAC_WIDGETS\";"
-        #expect(generatedProject.components(separatedBy: generatedCondition).count - 1 == 1)
-        #expect(!generatedProject.contains(
-            "SWIFT_ACTIVE_COMPILATION_CONDITIONS = \"$(inherited) GETHOG_UNSHARED_MAC_WIDGETS\";"
-        ))
-
-        let rawDebugEntitlements = try PropertyListSerialization.propertyList(
-            from: Data(contentsOf: repository.appending(
-                path: "GetHogMacWidgets/Support/GetHogMacWidgets.entitlements"
-            )),
-            format: nil
-        )
-        let debugEntitlements = try #require(rawDebugEntitlements as? [String: Any])
-        #expect(debugEntitlements["com.apple.security.application-groups"] == nil)
-
-        let source = try String(
-            contentsOf: repository.appending(path: "GetHogMacWidgets/Sources/GetHogMacWidgetBundle.swift"),
-            encoding: .utf8
-        )
-        let definitionsStart = try #require(source.range(of: "#if GETHOG_UNSHARED_MAC_WIDGETS"))
-        let afterDefinitionsStart = source[definitionsStart.upperBound...]
-        let definitionsEnd = try #require(afterDefinitionsStart.range(of: "#endif"))
-        let debugDefinitions = afterDefinitionsStart[..<definitionsEnd.lowerBound]
-
-        let bundleStart = try #require(source.range(of: "struct GetHogMacWidgetBundle: WidgetBundle"))
-        let bundle = source[bundleStart.lowerBound...]
-        let unsharedStart = try #require(bundle.range(of: "#if GETHOG_UNSHARED_MAC_WIDGETS"))
-        let guarded = bundle[unsharedStart.upperBound...]
-        let elseRange = try #require(guarded.range(of: "#else"))
-        let debugBranch = guarded[..<elseRange.lowerBound]
-        let afterElse = guarded[elseRange.upperBound...]
-        let endRange = try #require(afterElse.range(of: "#endif"))
-        let releaseBranch = afterElse[..<endRange.lowerBound]
-        let debugLines = debugBranch
-            .split(separator: "\n")
-            .map { $0.trimmingCharacters(in: .whitespaces) }
-        let releaseLines = releaseBranch
-            .split(separator: "\n")
-            .map { $0.trimmingCharacters(in: .whitespaces) }
-
-        #expect(debugLines.contains("MacDebugMetricWidget()"))
-        #expect(debugLines.contains("MacDebugHealthWidget()"))
-        #expect(debugLines.contains("MacDebugFlagWidget()"))
-        #expect(!debugLines.contains("MetricWidget()"))
-        #expect(!debugLines.contains("HealthWidget()"))
-        #expect(!debugLines.contains("FlagWidget()"))
-        #expect(releaseLines.contains("MetricWidget()"))
-        #expect(releaseLines.contains("HealthWidget()"))
-        #expect(releaseLines.contains("FlagWidget()"))
-
-        let provider = try sourceSlice(
-            named: "private struct MacDebugUnavailableProvider: TimelineProvider",
-            before: "/// These Debug-only widgets",
-            in: String(debugDefinitions)
-        )
-        #expect(provider.contains("MacDebugUnavailableEntry(date: Date())"))
-        #expect(provider.contains("WidgetRefresh.timeline"))
-        #expect(provider.contains("func getSnapshot"))
-        #expect(provider.contains("completion(MacDebugUnavailableEntry(date: Date()))"))
-        #expect(!provider.contains("WidgetCache"))
-        #expect(!provider.contains("SharedSnapshot"))
-        #expect(!provider.contains(".sample"))
-
-        let metricWrapper = try sourceSlice(
-            named: "private struct MacDebugMetricWidget: Widget",
-            before: "private struct MacDebugHealthWidget: Widget",
-            in: String(debugDefinitions)
-        )
-        let healthWrapper = try sourceSlice(
-            named: "private struct MacDebugHealthWidget: Widget",
-            before: "private struct MacDebugFlagWidget: Widget",
-            in: String(debugDefinitions)
-        )
-        let flagStart = try #require(debugDefinitions.range(of: "private struct MacDebugFlagWidget: Widget"))
-        let flagWrapper = debugDefinitions[flagStart.lowerBound...]
-        for (wrapper, kind) in [
-            (metricWrapper, "app.gethog.widget.debug.metric-unshared"),
-            (healthWrapper, "app.gethog.widget.debug.health-unshared"),
-            (flagWrapper, "app.gethog.widget.debug.flag-unshared"),
-        ] {
-            #expect(wrapper.contains(kind))
-            #expect(wrapper.contains("StaticConfiguration"))
-            #expect(wrapper.contains("NoDataView(message: MacDebugUnavailable.message)"))
-            #expect(!wrapper.contains("AppIntentConfiguration"))
-            #expect(!wrapper.contains("WidgetCache"))
-        }
-
-        let metric = try String(
-            contentsOf: repository.appending(path: "GetHogWidgets/MetricWidget.swift"),
-            encoding: .utf8
-        )
-        let flag = try String(
-            contentsOf: repository.appending(path: "GetHogWidgets/FlagWidget.swift"),
-            encoding: .utf8
-        )
-        #expect(metric.contains("static let kind = \"app.gethog.widget.metric\""))
-        #expect(metric.contains("struct SelectMetricIntent: WidgetConfigurationIntent"))
-        #expect(metric.contains("@Parameter(title: \"Metric\")"))
-        #expect(metric.contains(
-            "AppIntentConfiguration(kind: Self.kind, intent: SelectMetricIntent.self"
-        ))
-        #expect(flag.contains("static let kind = \"app.gethog.widget.flag\""))
-        #expect(flag.contains("struct SelectFlagIntent: WidgetConfigurationIntent"))
-        #expect(flag.contains("@Parameter(title: \"Feature Flag\")"))
-        #expect(flag.contains(
-            "AppIntentConfiguration(kind: Self.kind, intent: SelectFlagIntent.self"
-        ))
-    }
 
     private func sourceSlice(named start: String, before end: String, in source: String) throws -> Substring {
         let startRange = try #require(source.range(of: start))

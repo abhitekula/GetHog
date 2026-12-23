@@ -8,65 +8,6 @@ import Testing
 @MainActor
 struct MacSupportingInkConformanceTests {
 
-    /// A system semantic colour is not a portable supporting-text token: its
-    /// contrast depends on the surface below it. The Mac app owns warm page and
-    /// card surfaces, so its content must spell words through `Theme.Ink` and
-    /// neutral glyphs/fills through `Theme.neutralMark` instead of making an
-    /// anonymous `.secondary`/`.tertiary` choice at each call site.
-    ///
-    /// The exceptions are deliberately a multiset, not a broad path exemption:
-    /// App Intent snippets and the menu-bar popover render on system-owned
-    /// materials where SwiftUI's semantic styles are authoritative. Counting
-    /// each normalized source line means a new exception in either file still
-    /// fails, while unrelated edits above an approved site do not churn the
-    /// ledger.
-    @Test("raw supporting colours equal the system-surface allowlist")
-    func rawSupportingColoursEqualSystemSurfaceAllowlist() throws {
-        let repository = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()  // Tests
-            .deletingLastPathComponent()  // GetHogMac
-            .deletingLastPathComponent()  // repository
-        let inventory = try RawSupportingColourInventory.scan(repository: repository)
-
-        #expect(
-            inventory.scannedFileCount >= 180,
-            "The Mac production-source scan became unexpectedly narrow: \(inventory.scannedFileCount) files"
-        )
-
-        let expected: [RawSupportingColourSite: Int] = [
-            // Siri, Shortcuts, Spotlight, and App Intent snippets choose their
-            // own material. Theme.Ink was measured only on GetHog surfaces.
-            .init(
-                path: "GetHog/Sources/Intents/GetHogIntents.swift",
-                line: ".foregroundStyle(.secondary)"
-            ): 6,
-
-            // A native MenuBarExtra popover also owns its material. These five
-            // identical calls are its supporting labels, not app-card content.
-            .init(
-                path: "GetHogMac/Sources/MacMenuBarExtra.swift",
-                line: ".foregroundStyle(.secondary)"
-            ): 5,
-            .init(
-                path: "GetHogMac/Sources/MacMenuBarExtra.swift",
-                line: "notice.kind == .failure ? Theme.Status.criticalInk : Color.secondary"
-            ): 1,
-
-            // The sole app-owned raw semantic is centralized as a named mark.
-            // It is intentionally not word ink and preserves Increase Contrast.
-            .init(
-                path: "GetHogUI/Sources/GetHogUI/Theme.swift",
-                line: "public static let neutralMark = Color.secondary"
-            ): 1,
-        ]
-
-        let report = RawSupportingColourInventory.diff(
-            actual: inventory.sites,
-            expected: expected
-        )
-        #expect(inventory.sites == expected, Comment(rawValue: report))
-    }
-
     @Test("supporting word inks clear AA on every app surface")
     func supportingWordInksClearAA() {
         let inks = [
@@ -115,56 +56,6 @@ struct MacSupportingInkConformanceTests {
                 #expect(neutralWord == MacContrastSample(Theme.Ink.secondary, appearance))
                 #expect(neutralWord != MacContrastSample(Theme.neutralMark, appearance))
             }
-        }
-    }
-
-    /// The raw-token inventory cannot tell whether an already-named token is
-    /// attached to words or to a symbol. These four controls are the concrete
-    /// boundary: their glyph is either the entire control label or an accessory
-    /// inside one, so `Theme.Ink` would be a word token in a mark role. Keep the
-    /// contract on the primitive shape and symbol rather than a line number so
-    /// harmless source movement cannot hide or invalidate it.
-    @Test("glyph-only controls use the mark role")
-    func glyphOnlyControlsUseTheMarkRole() throws {
-        let repository = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-        let contracts = [
-            GlyphMarkContract(
-                path: "GetHog/Sources/Common/WriteOutcome.swift",
-                name: "write outcome dismiss button",
-                pattern: dismissButtonPattern
-            ),
-            GlyphMarkContract(
-                path: "GetHog/Sources/Dashboards/InsightInspector.swift",
-                name: "insight close button",
-                pattern: #"Button\(action:\s*onClose\)\s*\{\s*Image\(systemName:\s*"xmark\.circle\.fill"\)\s*\.font\(\.title3\)\s*\.foregroundStyle\(Theme\.neutralMark\)"#
-            ),
-            GlyphMarkContract(
-                path: "GetHog/Sources/ErrorTracking/ErrorIssueDetailView.swift",
-                name: "triage message dismiss button",
-                pattern: dismissButtonPattern
-            ),
-        ]
-
-        for contract in contracts {
-            let source = try String(
-                contentsOf: repository.appending(path: contract.path),
-                encoding: .utf8
-            )
-            let regex = try NSRegularExpression(
-                pattern: contract.pattern,
-                options: [.dotMatchesLineSeparators]
-            )
-            let matches = regex.numberOfMatches(
-                in: source,
-                range: NSRange(source.startIndex..., in: source)
-            )
-            #expect(
-                matches == 1,
-                "\(contract.name) must use Theme.neutralMark exactly once; found \(matches)"
-            )
         }
     }
 

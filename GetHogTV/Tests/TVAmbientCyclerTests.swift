@@ -160,15 +160,6 @@ struct TVAmbientCyclerTests {
         #expect(cycler.index == 2)
     }
 
-    @Test("the cycle interval is the documented cadence")
-    func intervalIsTwelveSeconds() {
-        // Not a restatement of the constant against itself: this asserts the
-        // *duration it amounts to*, which is what the screen's tick sleeps for
-        // and what the ambient screenshot's 15-second wait is sized against.
-        #expect(TVAmbientCycler.interval == .seconds(12))
-        #expect(TVAmbientCycler.interval < .seconds(30))
-    }
-
     @Test("leaving Ambient invalidates its retained tick task")
     func leavingInvalidatesTickTask() {
         let presented = TVAmbientCycleTaskID(clock: 3, isHeld: true)

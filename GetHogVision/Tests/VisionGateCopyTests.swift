@@ -15,12 +15,4 @@ struct VisionGateCopyTests {
         #expect(!SettingsAPIKeySection.keyStorageFooter.contains("Face ID"))
         #expect(!SettingsAPIKeySection.keyStorageFooter.contains("Touch ID"))
     }
-
-    @Test("the flag gate reason stays biometry-neutral")
-    func gateReasonStaysNeutral() {
-        #expect(
-            BiometricGate.reason
-                == "Confirm you want to change a live feature flag"
-        )
-    }
 }

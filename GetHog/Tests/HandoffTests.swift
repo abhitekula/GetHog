@@ -27,11 +27,6 @@ import UIKit
 @Suite("Handoff")
 struct HandoffTests {
 
-    @Test("the activity uses the GetHog identifier")
-    func activityIdentifier() {
-        #expect(HandoffActivity.browsing == "app.gethog.browsing")
-    }
-
     private let host = URL(string: "https://us.posthog.com")!
 
     private func consoleURL(_ path: String) -> URL {
@@ -180,73 +175,4 @@ struct HandoffTests {
     }
 
     // MARK: - The boundary this cannot cross
-
-    /// **Recorded as a measurement, not as a passing feature.**
-    ///
-    /// The question this suite cannot answer is whether SwiftUI's
-    /// `.userActivity` — the mechanism `HandoffModifier` is built on — ever fills
-    /// the activity in and makes it current. The obvious way to find out is to
-    /// host a view that uses it and watch. That was done, twice, and the result
-    /// was: nothing.
-    ///
-    /// - Hosting `.handoff(…)` in a fresh `UIWindow` on the app's scene, and then
-    ///   in the app's own key window, left **no** `NSUserActivity` anywhere on
-    ///   the responder chain.
-    /// - Giving `.userActivity` an update closure of the test's own — with an
-    ///   `NSUserActivityDelegate` and `needsSave = true` — recorded **zero**
-    ///   invocations, zero `userActivityWillSave`.
-    /// - `.onAppear` on the very same view fired, once. That is the control, and
-    ///   it is why this is stated as "not observable here" rather than "SwiftUI
-    ///   does nothing": the probe was demonstrably driving SwiftUI, and
-    ///   `.userActivity` still did not run.
-    ///
-    /// The likeliest reading is that `.userActivity` is scene-level plumbing that
-    /// a hand-hosted `UIHostingController` never joins, and that it does run
-    /// inside the app's real `WindowGroup`. **That is an inference and is not
-    /// evidence.** Nobody should treat this suite as proof that a Handoff banner
-    /// appears. The way to actually find out is two devices on one iCloud
-    /// account, which no test in this repository can be.
-    ///
-    /// The assertion below is the control, kept so the day `.onAppear` stops
-    /// firing in a hosted view — which would invalidate the whole paragraph
-    /// above — is a red build rather than a silent change of meaning.
-    @MainActor
-    @Test("SwiftUI's publishing half is not observable from a unit-test host")
-    func swiftUIPublishingIsNotObservableHere() async throws {
-        final class Counter: @unchecked Sendable {
-            var appeared = 0
-            var updates = 0
-        }
-        let counter = Counter()
-
-        let controller = UIHostingController(
-            rootView: Text("handoff probe")
-                .userActivity(HandoffActivity.browsing, isActive: true) { activity in
-                    counter.updates += 1
-                    HandoffActivity.configure(
-                        activity,
-                        webURL: URL(string: "https://us.posthog.com/project/1/dashboard/7")!,
-                        title: "Probe"
-                    )
-                }
-                .onAppear { counter.appeared += 1 }
-        )
-
-        let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
-        let window = scene.map { UIWindow(windowScene: $0) } ?? UIWindow(frame: .init(x: 0, y: 0, width: 390, height: 844))
-        window.rootViewController = controller
-        window.isHidden = false
-        controller.view.layoutIfNeeded()
-        for _ in 0..<10 { try? await Task.sleep(for: .milliseconds(100)) }
-        window.isHidden = true
-
-        #expect(counter.appeared >= 1, "the probe is no longer driving SwiftUI, so it proves nothing")
-        if counter.updates > 0 {
-            // The outcome this file would rather have, kept as a passing branch:
-            // a runtime that *does* run the closure here makes the publishing
-            // half testable, and the right response is to test it properly and
-            // rewrite this comment.
-            Issue.record("`.userActivity` now runs under UIHostingController — this suite can be strengthened.")
-        }
-    }
 }

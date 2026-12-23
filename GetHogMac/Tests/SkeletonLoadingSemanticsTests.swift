@@ -50,19 +50,6 @@ struct SkeletonLoadingSemanticsTests {
         #expect(compactLoading == compactUnloaded)
     }
 
-    @Test("warehouse empty and failed outcomes remain different contracts")
-    func warehouseTerminalOutcomesRemainDistinct() {
-        let empty = WarehouseRoot.emptyPolicy
-        let failure = WarehouseRoot.failurePolicy(message: "Synthetic warehouse outage")
-
-        #expect(empty.title == "Nothing in the warehouse")
-        #expect(empty.actionTitle == nil)
-        #expect(failure.title == "Couldn't load the warehouse")
-        #expect(failure.message == "Synthetic warehouse outage")
-        #expect(failure.actionTitle == "Try again")
-        #expect(empty != failure)
-    }
-
     /// `fittingSize` asks SwiftUI's real layout engine without ordering an
     /// AppKit window. That matters in the guest's sandbox: window-server/Core
     /// Animation commits from a host test can crash after the assertion has

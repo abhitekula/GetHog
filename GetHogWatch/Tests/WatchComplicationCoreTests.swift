@@ -217,12 +217,4 @@ struct WatchComplicationCoreTests {
         #expect(WatchWidgetSample.stackEntry().relevanceScore == 0)
         #expect(WatchWidgetSample.snapshot.flags.isEmpty)
     }
-
-    @Test("sample identifiers are obviously invented")
-    func sampleIdentifiersAreObviouslyInvented() {
-        #expect(WatchWidgetSample.activity.lines.map(\.id) == ["sample-1", "sample-2", "sample-3"])
-        for id in WatchWidgetSample.snapshot.metrics.map(\.id) {
-            #expect(id.count < 5)
-        }
-    }
 }

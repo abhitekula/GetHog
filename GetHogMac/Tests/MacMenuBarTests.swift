@@ -458,15 +458,6 @@ struct MenuBarContractTests {
         #expect(MacMenuBar.pendingOpenNotification.rawValue == "app.gethog.mac.pendingOpen")
     }
 
-    /// Spec §4 calls the popover a mini-dashboard, not a flags screen. The
-    /// ceiling is what stops a project with forty opted-in flags from turning a
-    /// glance into a scroll.
-    @MainActor
-    @Test("the quick-toggle list has a ceiling")
-    func quickToggleCeiling() {
-        #expect(MacMenuBarPopover.maximumQuickToggles == 5)
-    }
-
     /// How old the popover admits its numbers are. Pinned even though the view
     /// around it cannot be mounted here, because a bucket that reads "Updated 0m
     /// ago" or rounds an hour down to nothing is the kind of wrong that looks

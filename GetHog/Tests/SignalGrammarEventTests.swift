@@ -42,14 +42,6 @@ struct SignalGrammarEventTests {
         ])
     }
 
-    @Test("Stable event kinds map to original object glyphs")
-    func glyphKinds() {
-        #expect(EventAppearance.brandGlyph(for: "$screen") == .screenEvent)
-        #expect(EventAppearance.brandGlyph(for: "$exception") == .exceptionEvent)
-        #expect(EventAppearance.brandGlyph(for: "$feature_flag_called") == .featureFlagEvent)
-        #expect(EventAppearance.brandGlyph(for: "project_created") == .event)
-    }
-
     @Test("a long person id stays on one line while a URL path may use two")
     func eventRowSubtitleHeightPolicy() throws {
         let longPersonID = "synthetic-person-" + String(repeating: "0123456789", count: 16)

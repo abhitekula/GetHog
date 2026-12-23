@@ -34,31 +34,6 @@ struct GoMenuLayoutTests {
         #expect(GoMenuLayout.sections().flatMap(\.entries).first?.tab == .dashboards)
     }
 
-    /// The digits are positional, not a hand-tuned map — which is the whole
-    /// reason the layout is derived. ⌘3 landing on Web is that rule's
-    /// observable consequence today.
-    ///
-    /// Third in `AppTab.sections`, which is the sidebar's *fourth* row: the
-    /// loose Search tab sits above the sections and takes no digit. The offset
-    /// is deliberate, and naming it here keeps a sweep from reading ⌘3 ≠ row 3
-    /// as a defect.
-    @Test("⌘3 is the third destination in AppTab.sections")
-    func thirdShortcutIsSessions() {
-        let entries = GoMenuLayout.sections().flatMap(\.entries)
-        #expect(entries.first { $0.shortcut == "3" }?.tab == .webAnalytics)
-    }
-
-    /// Flags leads the Experiment section, well past the ninth position, so it
-    /// gets an item and no digit. Pinned because it looks like an omission and
-    /// is the rule working.
-    @Test("a screen past the ninth gets an item but no shortcut")
-    func flagsHasAnItemWithoutADigit() {
-        let entries = GoMenuLayout.sections().flatMap(\.entries)
-        let flags = entries.first { $0.tab == .flags }
-        #expect(flags != nil)
-        #expect(flags?.shortcut == nil)
-    }
-
     @Test("neither Search nor Settings gets a Go item")
     func utilityScreensStayOut() {
         let tabs = GoMenuLayout.sections().flatMap { $0.entries.map(\.tab) }

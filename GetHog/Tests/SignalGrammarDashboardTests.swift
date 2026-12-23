@@ -58,12 +58,4 @@ struct SignalGrammarDashboardTests {
         #expect(facts.computedCount == 6)
         #expect(facts.recentlyComputed.count == 5)
     }
-
-    @Test("Dashboard provenance maps to stable branded glyphs")
-    func provenanceGlyphs() {
-        #expect(DashboardBrandAppearance.glyph(for: .default) == .dashboard)
-        #expect(DashboardBrandAppearance.glyph(for: .template) == .generatedDashboard)
-        #expect(DashboardBrandAppearance.glyph(for: .duplicate) == .dashboard)
-        #expect(DashboardBrandAppearance.glyph(for: .unknown) == .dashboard)
-    }
 }

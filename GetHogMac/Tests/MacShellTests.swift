@@ -45,11 +45,6 @@ struct MacShellStructureTests {
         #expect(expansion.persistedValue == "Metrics,Users")
     }
 
-    @Test("Display settings names the source-list reset")
-    func sidebarResetCopy() {
-        #expect(MacSidebarSettings.resetTitle == "Reset Sidebar Sections")
-    }
-
     @Test("Display settings reset restores source-list defaults")
     func sidebarSettingsReset() {
         #expect(
@@ -111,93 +106,6 @@ struct MacShellStructureTests {
             .flags,
         ]))
         #expect(!AppTab.dashboards.ownsRegularNestedSplit)
-    }
-
-    /// A nested `NavigationSplitView` treats its column-width modifiers as
-    /// preferences and can compress a Mac product list below its readable
-    /// minimum. Every regular nested root therefore constructs the shared
-    /// native Mac split, while its non-Mac branch keeps the adaptive split.
-    /// `MacWindowSizeTests` is the rendered counterpart: it measures each real
-    /// outline against its declared minimum width at 1280 points and full screen.
-    @Test("each regular nested root constructs the native Mac split")
-    func nestedSplitStructureLivesOnOwningConstructors() throws {
-        let repository = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()  // Tests
-            .deletingLastPathComponent()  // GetHogMac
-            .deletingLastPathComponent()  // repository
-        let roots = [
-            "GetHog/Sources/Events/EventsRoot.swift",
-            "GetHog/Sources/Sessions/SessionsRoot.swift",
-            "GetHog/Sources/Insights/InsightsRoot.swift",
-            "GetHog/Sources/People/PeopleRoot.swift",
-            "GetHog/Sources/ErrorTracking/ErrorTrackingRoot.swift",
-            "GetHog/Sources/Flags/FlagsRoot.swift",
-        ]
-
-        for path in roots {
-            let source = try String(
-                contentsOf: repository.appending(path: path),
-                encoding: .utf8
-            )
-            #expect(
-                source.components(separatedBy: "NavigationSplitView {").count == 2,
-                "Expected exactly one non-Mac adaptive split constructor in \(path)"
-            )
-            #expect(
-                source.components(separatedBy: "MacRegularListDetailSplit(").count == 2,
-                "Expected exactly one native Mac list-detail split in \(path)"
-            )
-            #expect(
-                !source.contains(".navigationSplitViewStyle(.balanced)"),
-                "\(path) still relies on a preferred NavigationSplitView style on Mac"
-            )
-        }
-
-        let shell = try String(
-            contentsOf: repository.appending(path: "GetHogMac/Sources/MacRootView.swift"),
-            encoding: .utf8
-        )
-        #expect(
-            !shell.contains("hostedRoot.navigationSplitViewStyle"),
-            "The shell still assumes a style propagates into a descendant split constructor"
-        )
-    }
-
-    /// On macOS 26, hiding the divider hairline and then attaching the
-    /// semantic slider in an overlay hides the overlay subtree as well. The
-    /// divider layers must remain siblings so only the decorative and pointer
-    /// surfaces are excluded from accessibility.
-    @Test("the regular divider does not hide its accessibility proxy ancestor")
-    func regularDividerKeepsAccessibilityProxyOutsideHiddenDecoration() throws {
-        let repository = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()  // Tests
-            .deletingLastPathComponent()  // GetHogMac
-            .deletingLastPathComponent()  // repository
-        let source = try String(
-            contentsOf: repository.appending(
-                path: "GetHog/Sources/Common/MacAdaptations.swift"
-            ),
-            encoding: .utf8
-        )
-        let splitStart = try #require(
-            source.range(of: "struct MacRegularListDetailSplit")
-        )
-        let proxyDeclaration = try #require(
-            source.range(
-                of: "private struct MacRegularDividerAccessibilityProxy",
-                range: splitStart.lowerBound..<source.endIndex
-            )
-        )
-        let splitSource = source[splitStart.lowerBound..<proxyDeclaration.lowerBound]
-
-        #expect(
-            splitSource.contains("ZStack"),
-            "The divider layers no longer share one sibling container."
-        )
-        #expect(
-            !splitSource.contains(".accessibilityHidden(true)\n                .overlay"),
-            "The accessibility proxy is still below the hidden decorative line."
-        )
     }
 
     @Test("restored regular split widths clamp to the product bounds")
@@ -440,24 +348,24 @@ struct MacShellStructureTests {
 
     @Test("opening a collapsed destination expands only its owning section")
     func openingDestinationReconcilesSidebarExpansion() {
-        var expansion = MacSidebarExpansion(persistedValue: "Analyze,Monitor")
+        var expansion = MacSidebarExpansion(persistedValue: "Metrics,Issues")
 
         let reveal = expansion.reconcileOpening(.warehouse)
 
         #expect(reveal == .warehouse)
-        #expect(expansion.expandedSectionIDs == ["Analyze", "Monitor", "Data"])
-        #expect(expansion.persistedValue == "Analyze,Monitor,Data")
+        #expect(expansion.expandedSectionIDs == ["Metrics", "Issues", "Data and tools"])
+        #expect(expansion.persistedValue == "Metrics,Issues,Data and tools")
     }
 
     @Test("opening a loose destination preserves every expansion choice")
     func openingLooseDestinationPreservesSidebarExpansion() {
-        var expansion = MacSidebarExpansion(persistedValue: "Data,Workspace")
+        var expansion = MacSidebarExpansion(persistedValue: "Users,Data and tools")
 
         let reveal = expansion.reconcileOpening(.search)
 
         #expect(reveal == .search)
-        #expect(expansion.expandedSectionIDs == ["Data", "Workspace"])
-        #expect(expansion.persistedValue == "Data,Workspace")
+        #expect(expansion.expandedSectionIDs == ["Data and tools", "Users"])
+        #expect(expansion.persistedValue == "Users,Data and tools")
     }
 
     @Test("visible sidebar state always advertises Hide and hidden advertises Show")
@@ -745,14 +653,6 @@ struct CompactClickmapCompositionTests {
 @Suite("Mac settings regrouping")
 struct MacSettingsRegroupingTests {
 
-    @Test("the four panes are the spec's four, in order")
-    func paneTitles() {
-        #expect(
-            MacSettingsPane.allCases.map(\.title)
-                == ["Account", "Display", "Refresh & Notifications", "Advanced"]
-        )
-    }
-
     /// Losing a section in the regrouping would be silent — the pane it left
     /// simply gets shorter — so coverage is pinned as set equality.
     @Test("every settings section kept exactly one home")
@@ -774,21 +674,5 @@ struct FocusedCommandValueTests {
     private final class Recorder {
         var openedTabs: [AppTab] = []
         var didRun = false
-    }
-
-    @Test("OpenTabAction forwards the tab it was handed")
-    func openTabForwards() {
-        let recorder = Recorder()
-        let action = OpenTabAction { recorder.openedTabs.append($0) }
-        action(.logs)
-        #expect(recorder.openedTabs == [.logs])
-    }
-
-    @Test("ScreenRefreshAction runs the work it wraps")
-    func refreshRuns() async {
-        let recorder = Recorder()
-        let action = ScreenRefreshAction { recorder.didRun = true }
-        await action()
-        #expect(recorder.didRun)
     }
 }

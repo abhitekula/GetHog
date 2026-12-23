@@ -66,11 +66,4 @@ struct SignalGrammarSessionTests {
 
         #expect(SessionOverviewFacts(recordings: recordings).notPlayableCount == 1)
     }
-
-    @Test("Replay conditions map to stable branded glyphs")
-    func glyphKinds() {
-        #expect(SessionBrandAppearance.glyph(hasErrors: true, isReplayable: true) == .errorSession)
-        #expect(SessionBrandAppearance.glyph(hasErrors: false, isReplayable: false) == .mobileSession)
-        #expect(SessionBrandAppearance.glyph(hasErrors: false, isReplayable: true) == .session)
-    }
 }

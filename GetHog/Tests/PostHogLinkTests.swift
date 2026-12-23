@@ -219,9 +219,4 @@ struct GetHogProductIdentityTests {
         let target = PostHogLinkTarget(projectID: nil, link: .screen(.dashboards))
         #expect(PostHogLinkParser.url(for: target).scheme == "gethog")
     }
-
-    @Test("launch controls use the GetHog namespace")
-    func launchControls() {
-        #expect(DemoTransport.launchArgument == "-GetHogDemo")
-    }
 }

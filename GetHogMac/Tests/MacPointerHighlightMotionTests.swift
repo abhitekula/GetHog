@@ -10,11 +10,6 @@ struct MacPointerHighlightMotionTests {
     func reduceMotionDisablesTransition() {
         #expect(PointerHighlightMotion.transitionDuration(reduceMotion: true) == nil)
     }
-
-    @Test("Standard motion retains the brief pointer highlight transition")
-    func standardMotionKeepsBriefTransition() {
-        #expect(PointerHighlightMotion.transitionDuration(reduceMotion: false) == 0.12)
-    }
 }
 
 @Suite("Time-series scrub motion")

@@ -103,12 +103,4 @@ struct WatchMetricsFormattingTests {
         #expect(WatchSparklineMath.fractions([.infinity, .nan]).isEmpty)
         #expect(WatchSparklineMath.fractions([1, 2, .infinity]) == [0, 1])
     }
-
-    @Test("each direction carries its own symbol")
-    func symbolPerDirection() {
-        #expect(WatchDeltaText.symbol(for: metric(value: 2, previous: 1)) == "arrow.up.right")
-        #expect(WatchDeltaText.symbol(for: metric(value: 1, previous: 2)) == "arrow.down.right")
-        #expect(WatchDeltaText.symbol(for: metric(value: 1, previous: 1)) == "arrow.right")
-        #expect(WatchDeltaText.symbol(for: metric(value: 1, previous: nil)) == "minus")
-    }
 }

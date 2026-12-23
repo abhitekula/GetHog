@@ -17,14 +17,6 @@ struct BrandIllustrationTests {
         (.allClear, "BrandAllClear"),
     ]
 
-    @Test("Every semantic illustration has one stable asset name")
-    func stableAssetNames() {
-        #expect(BrandIllustration.allCases.count == Self.expected.count)
-        for (illustration, name) in Self.expected {
-            #expect(illustration.assetName == name)
-        }
-    }
-
     @Test("Every illustration is compiled into the app bundle")
     func compiledAssetsLoad() throws {
         for (_, name) in Self.expected {

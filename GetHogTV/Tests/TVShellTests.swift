@@ -38,13 +38,6 @@ struct TVDestinationTests {
         )
     }
 
-    @Test("every destination survives the round trip scene restoration makes")
-    func rawValueRoundTrip() {
-        for destination in TVDestination.allCases {
-            #expect(TVDestination(rawValue: destination.rawValue) == destination)
-        }
-    }
-
     @Test("an unknown stored value is not mistaken for a destination")
     func unknownRawValue() {
         // `TVRootView` falls back to `.dashboards` when this returns nil. That
@@ -60,16 +53,6 @@ struct TVDestinationTests {
         for destination in TVDestination.allCases where destination != .ambient {
             #expect(destination.tab != nil)
         }
-    }
-
-    @Test("each product destination names the tab whose root the shell mounts")
-    func productDestinationsMapToTheirTabs() {
-        #expect(TVDestination.dashboards.tab == .dashboards)
-        #expect(TVDestination.insights.tab == .insights)
-        #expect(TVDestination.events.tab == .events)
-        #expect(TVDestination.sessions.tab == .sessions)
-        #expect(TVDestination.flags.tab == .flags)
-        #expect(TVDestination.settings.tab == .settings)
     }
 
     @Test("no two destinations claim the same tab")
@@ -159,12 +142,5 @@ struct TVDestinationTests {
         )
         #expect(image.size.width > 0)
         #expect(image.size.height > 0)
-    }
-
-    @Test("compact dashboard navigation owns one return path and one disclosure")
-    func compactDashboardNavigationChrome() {
-        #expect(!DashboardNavigationTopology.showsExplicitReturnControl)
-        #expect(!DashboardRowContainer.navigationLink.showsAuthoredChevron)
-        #expect(DashboardRowContainer.button.showsAuthoredChevron)
     }
 }

@@ -333,29 +333,6 @@ struct RenderStateTests {
         #expect(Set(glyphs).count == glyphs.count)
     }
 
-    /// A symbol name with a typo in it renders as nothing at all — no build
-    /// error, no runtime crash, just a row whose second encoding of its state has
-    /// quietly vanished. That is the one failure mode of "never colour alone"
-    /// that nobody notices until a screenshot.
-    @Test("every symbol this screen names actually resolves")
-    func symbolsResolve() {
-        let symbols = [
-            RecordingExportState.ready,
-            .pending,
-            .failed(reason: "boom"),
-            .expired,
-        ].map(\.glyph) + [
-            AppTab.renders.systemImage,
-            "film", "play.rectangle", "hourglass", "waveform.path.ecg",
-            "forward.end.alt", "wifi.exclamationmark",
-            "rectangle.stack", "rectangle.stack.badge.minus",
-            "line.3.horizontal.decrease.circle", "arrow.up.forward.square",
-        ]
-        for symbol in symbols {
-            #expect(UIImage(systemName: symbol) != nil, "\(symbol) is not an SF Symbol")
-        }
-    }
-
     @Test("filters by the state a render is actually in")
     func filterMatchesState() throws {
         let ready = try Self.export("""

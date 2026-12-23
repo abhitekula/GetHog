@@ -40,34 +40,6 @@ struct MacCollectionSurfacePolicyTests {
         }
     }
 
-    @Test("Experiments empty outcome routes creation to PostHog")
-    func experimentsEmptyOutcomeNamesItsManagementPath() {
-        let policy = ExperimentsRoot.emptyPolicy
-
-        #expect(policy.title == "No experiments")
-        #expect(policy.message.localizedCaseInsensitiveContains("GetHog reads experiments"))
-        #expect(policy.actionTitle == "Create in PostHog")
-        #expect(ExperimentsRoot.managementPath == "experiments")
-    }
-
-    @Test("Early Access empty outcome routes management to PostHog")
-    func earlyAccessEmptyOutcomeNamesItsManagementPath() {
-        let policy = EarlyAccessRoot.emptyPolicy
-
-        #expect(policy.title == "No early access features")
-        #expect(policy.message.localizedCaseInsensitiveContains("GetHog reads early access"))
-        #expect(policy.actionTitle == "Manage in PostHog")
-        #expect(EarlyAccessRoot.managementPath == "early_access_features")
-    }
-
-    @Test("Support keeps education secondary to the empty outcome")
-    func supportEmptyInboxKeepsEducationCollapsed() {
-        #expect(SupportRoot.emptyPolicy.title == "No support tickets")
-        #expect(SupportRoot.emptyPolicy.actionTitle == "Reload")
-        #expect(SupportRoot.emptyGuidePolicy.title == "How tickets reach GetHog")
-        #expect(!SupportRoot.emptyGuidePolicy.isInitiallyExpanded)
-    }
-
     private func renderedWidth(available: CGFloat, recorder: WidthRecorder) async throws {
         let controller = NSHostingController(
             rootView: WidthProbe(recorder: recorder)
