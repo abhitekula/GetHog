@@ -268,7 +268,12 @@ struct AccessibilityRotorTests {
         // prefix and the separate prepared-offscreen test pins that second half.
         // The harness repeats the last realized row when the next one is not
         // realized yet; VoiceOver itself prepares it. Compare without repeats.
-        let realized = screens.enumerated().filter { $0.offset == 0 || screens[$0.offset - 1] != $0.element }.map(\.element)
+        let deduplicated = screens.enumerated().filter { $0.offset == 0 || screens[$0.offset - 1] != $0.element }.map(\.element)
+        // Past the last realized row the rotor wraps to the first. How many
+        // rows are realized depends on how much of the screen the header
+        // takes, so the wrap is cut here rather than read as more entries.
+        let wrap = deduplicated.dropFirst().firstIndex(of: deduplicated.first ?? "")
+        let realized = Array(deduplicated.prefix(upTo: wrap ?? deduplicated.endIndex))
         #expect(realized == Array(indexed.map(\.title).prefix(realized.count)))
         #expect(screens.first == indexed.first?.title)
     }
