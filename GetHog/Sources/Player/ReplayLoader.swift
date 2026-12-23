@@ -204,6 +204,7 @@ final class ReplayLoader {
     // MARK: - Lifecycle
 
     func start(client: PostHogClient, projectID: Int, recording: SessionRecording) async {
+        RequestTrace.record("ui replay-start")
         guard availability == .idle else { return }
         let generation = loadGeneration
 
@@ -430,6 +431,7 @@ final class ReplayLoader {
         }
 
         if canBoot {
+            if availability != .ready { RequestTrace.record("ui replay-ready \(totalEventCount) events") }
             availability = .ready
         } else if isComplete {
             availability = .noData
