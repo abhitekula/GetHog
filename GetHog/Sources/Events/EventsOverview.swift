@@ -50,14 +50,24 @@ struct EventsOverview: View {
         if dynamicTypeSize.isAccessibilitySize {
             compactSummary
         } else {
+            // First the layout that shows all four metrics without scrolling:
+            // side by side when the card is wide, stacked when it is only
+            // wide enough for the strip on its own row (an unfolded iPhone
+            // Duo's detail column, where the side-by-side strip cut "Reaching
+            // back" off at the card's edge). Only then the fixed viewport the
+            // iPad 11-inch card needs, whose ~439pt fits neither.
             ViewThatFits(in: .horizontal) {
-                regularSummary
+                regularSummary(metricsWidth: nil)
+                compactSummary
+                regularSummary(metricsWidth: 216)
                 compactSummary
             }
         }
     }
 
-    private var regularSummary: some View {
+    /// `metricsWidth` nil measures the strip at its full width, so the
+    /// layout only fits where every metric shows.
+    private func regularSummary(metricsWidth: CGFloat?) -> some View {
         HStack(alignment: .top, spacing: Theme.Space.l) {
             // The iPad 11-inch detail card offers about 439pt after padding.
             // Bound both regions so their truthful readable sizes plus spacing
@@ -67,7 +77,7 @@ struct EventsOverview: View {
             // `StatStrip` already scrolls instead of compressing its labels, so
             // this is a viewport over all four real metrics, not truncation.
             eventMetrics
-                .frame(width: 216, alignment: .leading)
+                .frame(width: metricsWidth, alignment: .leading)
         }
     }
 
