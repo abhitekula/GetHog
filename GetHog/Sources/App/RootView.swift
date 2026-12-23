@@ -79,7 +79,10 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
-        content
+        // Before anything under the root updates for the new width, so a
+        // teardown's nil selection writes can be told from Back.
+        openDetails.noteWidth(isCompact: sizeClass == .compact)
+        return content
             #if os(iOS)
             .background { PhoneSceneReader(isPhone: $isPhoneScene) }
             #endif

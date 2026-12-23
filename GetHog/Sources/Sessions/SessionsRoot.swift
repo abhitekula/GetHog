@@ -37,10 +37,18 @@ final class SessionsStore {
         didSet {
             if Self.signature(for: oldValue) != requestSignature {
                 invalidateRequestProvenanceIfNeeded()
+                if !isActivatingScope { filterEditCount += 1 }
             }
             persistDurableProjectionIfNeeded()
         }
     }
+
+    /// Counts filter changes a person made, and not a project's saved filter
+    /// being applied. A rebuilt store (an iPhone Duo folding) applies the
+    /// saved filter again, and treating that as an edit closed the recording
+    /// that was open.
+    private(set) var filterEditCount = 0
+    @ObservationIgnored private var isActivatingScope = false
 
     @ObservationIgnored private let preferences: SessionsPreferences
     @ObservationIgnored private var durableValue = SessionsPreferences.Value()
@@ -72,7 +80,9 @@ final class SessionsStore {
         durableValue = value
         var destinationFilter = SessionRecordingFilter()
         value.apply(to: &destinationFilter)
+        isActivatingScope = true
         filter = destinationFilter
+        isActivatingScope = false
     }
 
     func replaceFilter(_ replacement: SessionRecordingFilter) {
@@ -225,6 +235,12 @@ final class SessionsStore {
                   preparedAuthority == authority,
                   loadedAuthority == authority
             else { return }
+            // A cancelled load was abandoned, not answered: the view that
+            // started it went away, as one does when an iPhone Duo folds.
+            // Reporting it put "CancellationError" on screen as the failure.
+            if error is CancellationError || (error as? URLError)?.code == .cancelled {
+                return
+            }
             let retainsLastGoodRows = !authorityChanged
                 && !requestChanged
                 && loadedRequestSignature == requestSignature
@@ -503,6 +519,13 @@ struct SessionsRoot: View {
                     .navigationDestination(item: selectedID) { id in
                         if let recording = store.recordings.first(where: { $0.id == id }) {
                             sessionDetail(recording).id(id)
+                        } else {
+                            // A width change (an iPhone Duo folding) rebuilds
+                            // this screen and its store while the open recording
+                            // survives in `OpenDetails`. The list under the push
+                            // never appears to load it, so the restored page has
+                            // to, or it stays blank.
+                            restoringDetail
                         }
                     }
                     #if os(macOS)
@@ -649,6 +672,8 @@ struct SessionsRoot: View {
                 }
                 .onChange(of: store.requestSignature) { _, _ in
                     visiblePaginationTailID = nil
+                }
+                .onChange(of: store.filterEditCount) { _, _ in
                     selectedID.wrappedValue = nil
                 }
                 .onChange(of: store.isLoading || store.isLoadingMore) { wasBusy, isBusy in
@@ -952,6 +977,25 @@ struct SessionsRoot: View {
         #endif
         .selectableListCard(isSelected: selectedID.wrappedValue == recording.id, route: "sessions", id: recording.id)
         .listRowSeparator(.hidden)
+    }
+
+    @ViewBuilder
+    private var restoringDetail: some View {
+        if store.recordings.isEmpty, store.error == nil {
+            ProgressView()
+                .controlSize(.large)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                // Keyed on the loading flag so a load that was cancelled and
+                // left nothing behind is started again.
+                .task(id: store.isLoading) { if !store.isLoading { await load() } }
+        } else {
+            EmptyStateView(
+                title: "Recording unavailable",
+                systemImage: "play.slash",
+                message: store.error ?? "This recording is no longer in the list."
+            )
+            .environment(\.suppressesFullStates, false)
+        }
     }
 
     private func load() async {

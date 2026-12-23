@@ -29,6 +29,13 @@ struct SessionDetailView: View {
     @State private var summary = ReplayVisionSummaryStore()
     @State private var loader = ReplayLoader()
     @State private var player = ReplayPlayerController(autostarts: true)
+    @Environment(\.replayPositions) private var replayPositions
+    /// Where a rebuilt page should resume, taken once from `replayPositions`.
+    @State private var pendingResume: ReplayPositionBook.Position?
+    /// The book is read when this player first becomes ready, not on appear:
+    /// the page that replaces another appears before the old one disappears
+    /// and records where it was.
+    @State private var didReadResume = false
     @State private var webLink: WebLink?
     #if os(macOS) || os(visionOS)
     /// Neither the Mac nor Vision Pro has an in-app Safari to present; the web
@@ -50,6 +57,32 @@ struct SessionDetailView: View {
     /// is the evidence made unreadable to show the evidence beside it.
     @State private var showsDiagnosticsPane = false
     #endif
+
+    private func recordPosition() {
+        // Nothing to record until this page has read any position it was
+        // handed, or the new player's first second would overwrite it.
+        guard player.isReady, didReadResume, pendingResume == nil else { return }
+        if player.didFinish || player.coarseTime <= 0 {
+            _ = replayPositions?.take(for: recording.id)
+        } else {
+            replayPositions?.record(
+                .init(seconds: player.coarseTime, wasPlaying: player.isPlaying),
+                for: recording.id
+            )
+        }
+    }
+
+    private func resumeIfReachable() {
+        if player.isReady, !didReadResume {
+            didReadResume = true
+            pendingResume = replayPositions?.take(for: recording.id)
+        }
+        guard let position = pendingResume, player.isReady,
+              player.playerDuration + 0.25 >= position.seconds
+        else { return }
+        pendingResume = nil
+        player.seek(to: position.seconds, resume: position.wasPlaying)
+    }
 
     private var replayWebURL: URL? {
         model.webURL(path: "replay/\(recording.id)")
@@ -296,6 +329,16 @@ struct SessionDetailView: View {
             summaryGenerationTask?.cancel()
             summaryGenerationTask = nil
         }
+        // Recorded as it plays, not on disappear: by the time a rebuilt page's
+        // predecessor disappears its player has already been torn down to
+        // zero. Coarse time changes about once a second.
+        .onChange(of: player.coarseTime) { _, _ in recordPosition() }
+        .onChange(of: player.isPlaying) { _, _ in recordPosition() }
+        // As the expanded player does: wait until this player has been fed
+        // far enough to reach the position, or rrweb runs off the end of what
+        // it has and stops there.
+        .onChange(of: player.isReady) { _, _ in resumeIfReachable() }
+        .onChange(of: player.playerDuration) { _, _ in resumeIfReachable() }
         // Both in flight at once: they are different endpoints against different
         // rate-limit categories, and serialising them would double how long a
         // pull-to-refresh spins for no benefit.

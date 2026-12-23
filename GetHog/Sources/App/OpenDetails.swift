@@ -1,4 +1,5 @@
 import Observation
+import SwiftUI
 
 /// Where a secondary screen keeps the detail it currently has open.
 ///
@@ -52,16 +53,50 @@ final class OpenDetails {
     /// resize instead of rebuilding Saved/no-inspector defaults.
     let dashboardStores = DashboardDetailStorePool()
 
+    /// Where an open recording had got to, for the same reason: the width
+    /// change that rebuilds the screen rebuilds its player too.
+    let replayPositions = ReplayPositionBook()
+
     subscript(tab: AppTab) -> AnyHashable? {
         get { byTab[Slot(tab: tab, level: 0)] }
-        set { byTab[Slot(tab: tab, level: 0)] = newValue }
+        set { write(newValue, to: Slot(tab: tab, level: 0)) }
     }
 
     /// A deeper push on the same screen. Level 0 is the screen's own detail and
     /// is what the subscript above reaches.
     subscript(tab: AppTab, level level: Int) -> AnyHashable? {
         get { byTab[Slot(tab: tab, level: level)] }
-        set { byTab[Slot(tab: tab, level: level)] = newValue }
+        set { write(newValue, to: Slot(tab: tab, level: level)) }
+    }
+
+    /// The width the root last drew at, and when it last changed.
+    @ObservationIgnored private var lastWidthIsCompact: Bool?
+    @ObservationIgnored private var widthChangedAt: Date = .distantPast
+
+    /// Called by the root as it draws, before anything under it updates.
+    ///
+    /// Crossing the size-class boundary tears down the regular split, and
+    /// SwiftUI pops its list column on the way out, writing nil into the
+    /// selection: measured on an iPhone Duo folding with a recording open,
+    /// the stack went through `NavigationColumnState.pop`. That is not a
+    /// person going back, and it closed what the new host was about to show.
+    func noteWidth(isCompact: Bool) {
+        if let last = lastWidthIsCompact, last != isCompact {
+            widthChangedAt = Date()
+        }
+        lastWidthIsCompact = isCompact
+    }
+
+    /// Long enough for the teardown's writes and short of anyone reaching for
+    /// Back after a fold.
+    private static let resizeSettleInterval: TimeInterval = 0.6
+
+    private func write(_ value: AnyHashable?, to slot: Slot) {
+        if value == nil, byTab[slot] != nil,
+           Date().timeIntervalSince(widthChangedAt) < Self.resizeSettleInterval {
+            return
+        }
+        byTab[slot] = value
     }
 
     /// Ends the ownership of every project-bound selection and detail session.
@@ -70,5 +105,39 @@ final class OpenDetails {
     func reset() {
         byTab.removeAll()
         dashboardStores.removeAll()
+        replayPositions.removeAll()
     }
+}
+
+/// The playhead of each recording a rebuilt player should resume.
+///
+/// Written when a recording's page goes away and read once by the page that
+/// replaces it, so it carries a recording across an iPhone Duo folding or an
+/// iPad window resizing. Backing out records it too, so reopening the same
+/// recording picks up where it was left; the entry is taken when read.
+@MainActor
+final class ReplayPositionBook {
+    struct Position: Equatable {
+        let seconds: TimeInterval
+        let wasPlaying: Bool
+    }
+
+    private var byRecording: [String: Position] = [:]
+
+    func record(_ position: Position, for recordingID: String) {
+        byRecording[recordingID] = position
+    }
+
+    func take(for recordingID: String) -> Position? {
+        byRecording.removeValue(forKey: recordingID)
+    }
+
+    func removeAll() {
+        byRecording.removeAll()
+    }
+}
+
+extension EnvironmentValues {
+    /// Absent where no root keeps one, such as a recording's own window.
+    @Entry var replayPositions: ReplayPositionBook? = nil
 }
