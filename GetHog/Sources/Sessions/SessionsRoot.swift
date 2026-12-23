@@ -832,6 +832,8 @@ struct SessionsRoot: View {
         }
     }
 
+    private var scrollKey: String { "sessions.\(model.projectID ?? 0)" }
+
     private var list: some View {
         List(selection: selectedID) {
             if let presentation = SessionsRefreshPresentation.resolve(
@@ -856,6 +858,7 @@ struct SessionsRoot: View {
 
             ForEach(store.recordings) { recording in
                 sessionRow(recording)
+                    .scrollMemoryRow(recording.id, in: scrollKey)
             }
 
             if store.hasMore {
@@ -889,6 +892,7 @@ struct SessionsRoot: View {
                 .listRowSeparator(.hidden)
         }
         .accessibilityIdentifier("gethog.sessions-list")
+        .scrollMemory(scrollKey, ids: store.recordings.map(\.id))
         .listRowSpacing(Theme.Space.xs)
         .pinnedSearchSurface()
         .skeleton(store.isLoading && store.recordings.isEmpty)

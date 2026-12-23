@@ -460,6 +460,8 @@ struct DashboardsRoot: View {
         }
     }
 
+    private var scrollKey: String { "dashboards.\(model.projectID ?? 0)" }
+
     private var list: some View {
         List(selection: selectedID) {
             if let presentation = DashboardListRefreshPresentation.resolve(
@@ -472,13 +474,13 @@ struct DashboardsRoot: View {
             }
             if !filtered(store.pinned).isEmpty {
                 Section {
-                    ForEach(filtered(store.pinned), id: \.self) { row($0) }
+                    ForEach(filtered(store.pinned), id: \.self) { row($0).scrollMemoryRow($0, in: scrollKey) }
                 } header: {
                     SectionLabel(text: "Pinned", productMark: .dashboard)
                 }
             }
             Section {
-                ForEach(filtered(store.others), id: \.self) { row($0) }
+                ForEach(filtered(store.others), id: \.self) { row($0).scrollMemoryRow($0, in: scrollKey) }
             } header: {
                 if !filtered(store.pinned).isEmpty {
                     SectionLabel(text: "All dashboards", productMark: .dashboard)
@@ -489,6 +491,7 @@ struct DashboardsRoot: View {
                     .listRowBackground(Color.clear)
             }
         }
+        .scrollMemory(scrollKey, ids: filtered(store.pinned) + filtered(store.others))
         .listRowSpacing(Theme.Space.xs)
         .pageSurface()
         .skeleton(

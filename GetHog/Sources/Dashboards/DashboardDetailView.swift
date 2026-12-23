@@ -352,6 +352,7 @@ final class DashboardDetailStore {
             rangeGeneration += 1
             isApplyingRange = false
             dashboard = loaded
+            RequestTrace.record("ui dashboard-loaded \(loaded.tiles.count) tiles")
             loadFailure = nil
             // A computed result yields to a newer one the dashboard now carries.
             computed = computed.filter { tileID, entry in

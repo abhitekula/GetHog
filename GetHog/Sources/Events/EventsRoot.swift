@@ -904,6 +904,8 @@ struct EventsRoot: View {
             : searched + " Try a different filter."
     }
 
+    private var scrollKey: String { "events.\(model.projectID ?? 0)" }
+
     private var list: some View {
         List(selection: selectedID) {
             if let failure = store.failure, !store.events.isEmpty {
@@ -954,6 +956,7 @@ struct EventsRoot: View {
                             }
                             .selectableListCard(isSelected: selectedID.wrappedValue == event.id, route: "events", id: event.id)
                             .listRowSeparator(.hidden)
+                            .scrollMemoryRow(event.id, in: scrollKey)
                         }
                     } header: {
                         SectionLabel(text: bucket.title, productMark: .event)
@@ -1025,6 +1028,7 @@ struct EventsRoot: View {
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
         }
+        .scrollMemory(scrollKey, ids: store.events.filter(matchesLocalSearch).map(\.id))
         .listRowSpacing(Theme.Space.xs)
         .pinnedSearchSurface()
         .skeleton(store.isLoading && store.events.isEmpty)

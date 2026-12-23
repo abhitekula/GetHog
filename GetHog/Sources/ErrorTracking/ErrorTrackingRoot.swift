@@ -388,6 +388,8 @@ struct ErrorTrackingRoot: View {
     /// issue did nothing at all. Compact width has a display again:
     /// `navigationDestination(item:)` in `body`. Tapping an issue pushes its
     /// titled detail over a back button and clears selection on return.
+    private var scrollKey: String { "errors.\(model.projectID ?? 0)" }
+
     private var list: some View {
         ScrollViewReader { scroller in
             List(selection: selection) {
@@ -429,6 +431,7 @@ struct ErrorTrackingRoot: View {
                             }
                             .accessibilityRotorEntry(id: issue.id, in: issueRotor)
                             .id(issue.id)
+                            .scrollMemoryRow(issue.id, in: scrollKey)
                             .selectableListCard(isSelected: selection.wrappedValue?.id == issue.id)
                             .listRowSeparator(.hidden)
                         }
@@ -443,6 +446,7 @@ struct ErrorTrackingRoot: View {
                 FreshnessLabel(date: store.loadedAt)
                     .listRowBackground(Color.clear)
             }
+            .scrollMemory(scrollKey, ids: visibleIssues.map(\.id))
             .listRowSpacing(Theme.Space.xs)
             .pageSurface()
             .skeleton(store.isLoading && store.issues.isEmpty)
