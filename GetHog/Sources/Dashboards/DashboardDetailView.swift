@@ -551,6 +551,9 @@ struct DashboardDetailView: View {
     // there. `Platform.supportsMultipleWindows` answers false on that platform,
     // so the one site that reads this is already absent.
     @Environment(\.openWindow) private var openWindow
+    #if !os(tvOS)
+    @State private var shareRequest: ShareLinkRequest?
+    #endif
     #endif
     @State private var store: DashboardDetailStore
 
@@ -604,6 +607,9 @@ struct DashboardDetailView: View {
                 regularReturnControl
             }
             .toolbar { toolbarContent }
+            #if !os(tvOS)
+            .shareLinkSheet($shareRequest)
+            #endif
 #if !os(tvOS) && !os(iOS)
             .navigationBarBackButtonHidden(onReturnToDashboards != nil)
 #endif
@@ -879,6 +885,13 @@ struct DashboardDetailView: View {
                 if let webURL {
                     Link(destination: webURL) {
                         Label("Open in PostHog", systemImage: "arrow.up.forward.square")
+                    }
+                }
+                if let projectID = model.projectID {
+                    Button {
+                        shareRequest = ShareLinkRequest(target: .dashboard(dashboardID), title: title, projectID: projectID)
+                    } label: {
+                        Label("Public link…", systemImage: "link.badge.plus")
                     }
                 }
                 #endif

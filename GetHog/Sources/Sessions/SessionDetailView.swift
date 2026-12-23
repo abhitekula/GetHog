@@ -20,6 +20,9 @@ struct SessionDetailView: View {
         self.onSummaryGenerated = onSummaryGenerated
     }
 
+    #if !os(tvOS)
+    @State private var shareRequest: ShareLinkRequest?
+    #endif
     @Environment(AppModel.self) private var model
 
     @State private var timeline = SessionTimelineStore()
@@ -196,7 +199,25 @@ struct SessionDetailView: View {
         // already offers "watch in PostHog" three times over, because a replay
         // is the thing a phone is worst at and a large screen is best at.
         .handoff(webURL: replayWebURL, title: recording.personDisplayName)
+        #if !os(tvOS)
+        .shareLinkSheet($shareRequest)
+        #endif
         .toolbar {
+            #if !os(tvOS)
+            if let projectID = model.projectID {
+                ToolbarItem(placement: .secondaryAction) {
+                    Button {
+                        shareRequest = ShareLinkRequest(
+                            target: .recording(recording.id),
+                            title: "Recording of \(recording.personDisplayName)",
+                            projectID: projectID
+                        )
+                    } label: {
+                        Label("Public link…", systemImage: "link.badge.plus")
+                    }
+                }
+            }
+            #endif
             if let onOpenInNewWindow {
                 ToolbarItem(placement: .primaryAction) {
                     Button(action: onOpenInNewWindow) {

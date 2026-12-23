@@ -2750,3 +2750,26 @@ extension DemoTransportTests {
         #expect(page.results.allSatisfy { $0.createdAt != nil })
     }
 }
+
+extension DemoTransportTests {
+    /// The demo's share sheet must show both halves: a link that is on, and
+    /// one that can be turned on and then reads back as on.
+    @Test("a demo share link turns on and reads back as on")
+    func demoSharingRoundTrip() async throws {
+        let transport = DemoTransport()
+        func send(_ endpoint: Endpoint) async throws -> SharingConfiguration {
+            var components = URLComponents(string: "https://app.example.com" + endpoint.path)!
+            if !endpoint.query.isEmpty { components.queryItems = endpoint.query }
+            var request = URLRequest(url: components.url!)
+            request.httpMethod = endpoint.method
+            request.httpBody = endpoint.body
+            return try SharingConfiguration.decode(try await transport.send(request).0)
+        }
+        #expect(try await send(PostHogAPI.sharing(projectID: Self.projectID, target: .dashboard(725101))).enabled)
+        let insight = SharingTarget.insight(710101)
+        #expect(try await !send(PostHogAPI.sharing(projectID: Self.projectID, target: insight)).enabled)
+        let written = try await send(try #require(PostHogAPI.setSharing(projectID: Self.projectID, target: insight, enabled: true)))
+        #expect(written.enabled)
+        #expect(try await send(PostHogAPI.sharing(projectID: Self.projectID, target: insight)).enabled)
+    }
+}

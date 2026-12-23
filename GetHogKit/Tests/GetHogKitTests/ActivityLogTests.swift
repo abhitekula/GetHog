@@ -91,3 +91,26 @@ struct LLMPromptTests {
         #expect(endpoint.path == "/api/projects/1/llm_prompts/resolve/name/support%20reply%2Fv2/")
     }
 }
+
+/// Sharing answers a GET with a one-element array and a PATCH with the object.
+@Suite("Share links")
+struct SharingConfigurationTests {
+    @Test("both response shapes decode, and only an enabled link has a URL")
+    func shapes() throws {
+        let host = URL(string: "https://us.posthog.com")!
+        let list = try SharingConfiguration.decode(Data(#"[{"enabled":true,"access_token":"tok-example"}]"#.utf8))
+        #expect(list.url(host: host)?.absoluteString == "https://us.posthog.com/shared/tok-example")
+        let object = try SharingConfiguration.decode(Data(#"{"enabled":false,"access_token":"tok-example"}"#.utf8))
+        #expect(object.url(host: host) == nil)
+        let empty = try SharingConfiguration.decode(Data("[]".utf8))
+        #expect(!empty.enabled)
+    }
+
+    @Test("turning a link on sends only enabled, by PATCH, to the object's own path")
+    func writeShape() throws {
+        let endpoint = try #require(PostHogAPI.setSharing(projectID: 1, target: .recording("abc"), enabled: true))
+        #expect(endpoint.method == "PATCH")
+        #expect(endpoint.path == "/api/projects/1/session_recordings/abc/sharing/")
+        #expect(String(decoding: endpoint.body ?? Data(), as: UTF8.self) == #"{"enabled":true}"#)
+    }
+}

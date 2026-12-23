@@ -57,6 +57,9 @@ struct SavedInsightDetailView: View {
     @State private var filters: [InsightPropertyFilter] = []
     @State private var breakdown: InsightBreakdownOverride = .saved
     @State private var isNarrowing = false
+    #if !os(tvOS)
+    @State private var shareRequest: ShareLinkRequest?
+    #endif
     @State private var isShowingAlerts = false
 
     private var insight: Insight? { store.insight ?? seeded }
@@ -80,6 +83,9 @@ struct SavedInsightDetailView: View {
                 DashboardDetailView(dashboardID: reference.id)
             }
             .toolbar { toolbarContent }
+            #if !os(tvOS)
+            .shareLinkSheet($shareRequest)
+            #endif
             .focusedSceneValue(\.insightCSVExport, focusedCSVExport)
             // Both sheets are presented from this screen rather than hoisted into
             // `RootView`. `AppTab.presentsDetailAsSheet` exists for a *secondary
@@ -589,10 +595,17 @@ struct SavedInsightDetailView: View {
                     if let webURL {
                         Divider()
                         ShareLink(item: webURL) {
-                            Label("Share link", systemImage: "link")
+                            Label("Share PostHog link", systemImage: "link")
                         }
                         Link(destination: webURL) {
                             Label("Open in PostHog", systemImage: "arrow.up.forward.square")
+                        }
+                    }
+                    if let projectID = model.projectID {
+                        Button {
+                            shareRequest = ShareLinkRequest(target: .insight(insight.id), title: insight.title, projectID: projectID)
+                        } label: {
+                            Label("Public link…", systemImage: "link.badge.plus")
                         }
                     }
                     #endif

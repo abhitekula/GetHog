@@ -42,6 +42,22 @@ private actor DemoReplaySourceState {
 /// The stale scenario needs an honest last-good response before its refresh
 /// fails. Keeping that transition in an actor preserves the transport's
 /// `Sendable` contract when SwiftUI starts overlapping refresh work.
+/// Which demo objects have a public link, for this run only. Nothing starts
+/// shared except the first demo dashboard, so both halves of the share sheet
+/// are reachable.
+private actor DemoSharingState {
+    private var enabled: Set<String> = ["/dashboards/725101/"]
+
+    func isEnabled(_ path: String) -> Bool { enabled.contains { path.hasSuffix($0 + "sharing/") } }
+
+    func set(_ path: String, enabled on: Bool) {
+        guard let range = path.range(of: #"/(dashboards|insights|session_recordings)/[^/]+/"#, options: .regularExpression)
+        else { return }
+        let key = String(path[range])
+        if on { enabled.insert(key) } else { enabled.remove(key) }
+    }
+}
+
 private actor DemoRendersScenarioState {
     private var requestCount = 0
 
@@ -123,6 +139,7 @@ struct DemoTransport: HTTPTransport {
     private let rendersState: RendersState?
     private let rendersLoadingDelayMilliseconds: Int
     private let rendersRequests: DemoRendersScenarioState
+    private let sharing = DemoSharingState()
     private let surfaceNoMatchProbeEnabled: Bool
     private let dashboardListDelayMilliseconds: Int
     private let dashboardListFailure: Bool
@@ -294,6 +311,18 @@ struct DemoTransport: HTTPTransport {
                 data: Data(#"{"detail":"Synthetic replay source failed"}"#.utf8),
                 status: 503
             )
+        }
+
+        if path.hasSuffix("/sharing/") {
+            if request.httpMethod == "PATCH" {
+                await sharing.set(path, enabled: body.contains("true"))
+            }
+            let on = await sharing.isEnabled(path)
+            // A fixed synthetic token per object, so the link is stable.
+            let token = "demo-share-" + String(path.split(separator: "/").dropLast().last ?? "x")
+            let object = #"{"enabled":\#(on),"access_token":"\#(token)","password_required":false,"link_expires_at":null}"#
+            let reply = request.httpMethod == "PATCH" ? object : "[\(object)]"
+            return Self.jsonReply(url: request.url!, data: Data(reply.utf8), status: 200)
         }
 
         let isDashboardList = (request.httpMethod ?? "GET") == "GET"
