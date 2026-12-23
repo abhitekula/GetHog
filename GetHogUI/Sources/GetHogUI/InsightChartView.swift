@@ -1386,8 +1386,13 @@ struct BarValueChart: View {
         .chartYAxis {
             AxisMarks(preset: .aligned, position: .leading) { value in
                 AxisValueLabel {
-                    Text(value.as(String.self) ?? "")
+                    Text((value.as(String.self) ?? "").breakingAtSeparators)
+                        .accessibilityLabel(value.as(String.self) ?? "")
                         .font(.caption2)
+                        // A breakdown value is a domain, path or key, never
+                        // prose: as prose, "www.google.com" wrapped as
+                        // "www.google.-" / "com" with an invented hyphen.
+                        .typesettingLanguage(Locale.Language(identifier: "zxx"))
                         .lineLimit(2)
                         // Middle, because either end can be the distinguishing
                         // part: a tail truncation loses "…example.net" from one
@@ -1446,8 +1451,10 @@ struct BarValueRow: View {
     }
 
     private var name: some View {
-        Text(bar.label)
+        Text(bar.label.breakingAtSeparators)
+            .accessibilityLabel(bar.label)
             .font(.caption)
+            .typesettingLanguage(Locale.Language(identifier: "zxx"))
             .lineLimit(2)
             // Either end can be the distinguishing part of a breakdown value —
             // the same reasoning as the chart's own axis labels.
@@ -1728,5 +1735,20 @@ extension Comparable {
     /// past the upper it shows more time than the series covers.
     func clamped(to range: ClosedRange<Self>) -> Self {
         min(max(self, range.lowerBound), range.upperBound)
+    }
+}
+
+extension String {
+    /// A domain, path or key with zero-width break opportunities after its
+    /// separators, so a two-line label breaks at "www.google." / "com"
+    /// rather than "www.google.c" / "om". Display only.
+    var breakingAtSeparators: String {
+        var out = ""
+        out.reserveCapacity(count + 4)
+        for character in self {
+            out.append(character)
+            if character == "." || character == "/" || character == "_" { out.append("\u{200B}") }
+        }
+        return out
     }
 }
