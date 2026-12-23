@@ -762,6 +762,34 @@ struct DashboardDetailView: View {
         }
     }
 
+    /// On iPad the hub's pinned tiles and this grid are the same cards on the
+    /// same ground, and with only an inline title the two screens read as one.
+    /// A page header says which dashboard this is and what it holds.
+    private var pageHeader: some View {
+        VStack(alignment: .leading, spacing: Theme.Space.xs) {
+            Text(title)
+                .font(.largeTitle.weight(.bold))
+                .lineLimit(2)
+                .accessibilityAddTraits(.isHeader)
+            if let description = store.dashboard?.description?
+                .trimmingCharacters(in: .whitespacesAndNewlines), !description.isEmpty {
+                Text(description)
+                    .font(.body)
+                    .foregroundStyle(Theme.Ink.secondary)
+                    .lineLimit(3)
+            }
+            if let count = store.dashboard?.tiles.count, count > 0 {
+                Text(count == 1 ? "1 tile" : "\(count) tiles")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.Ink.tertiary)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, Theme.Space.l)
+        .padding(.top, Theme.Space.s)
+        .padding(.bottom, Theme.Space.s)
+    }
+
     private var grid: some View {
         ScrollView {
             #if os(tvOS)
@@ -775,6 +803,8 @@ struct DashboardDetailView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, Theme.Space.l)
                 .padding(.top, Theme.Space.m)
+            #else
+            if sizeClass == .regular { pageHeader }
             #endif
 
             rangeBar

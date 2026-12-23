@@ -562,22 +562,38 @@ struct TracingRoot: View {
             if typeSize.isAccessibilitySize {
                 filterControls
             } else {
-                ScrollView(.horizontal) {
+                // Whole labels when they fit; otherwise the toggle drops to its
+                // glyph (its name still spoken) before anything is pushed off
+                // the edge. Only a row that still overflows scrolls. On an
+                // iPhone 17 the full row ran "Errors only" off the screen.
+                ViewThatFits(in: .horizontal) {
                     HStack(spacing: Theme.Space.m) { filterControls }
-                }
-                .scrollIndicators(.hidden)
+                        .lineLimit(1)
+                        .fixedSize(horizontal: true, vertical: false)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    HStack(spacing: Theme.Space.m) { filterControls(compactToggle: true) }
+                        .lineLimit(1)
+                        .fixedSize(horizontal: true, vertical: false)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    ScrollView(.horizontal) {
+                        HStack(spacing: Theme.Space.m) { filterControls(compactToggle: true) }
+                    }
+                    .scrollIndicators(.hidden)
                 // Nothing to scroll when the controls fit, which is the common
                 // case with two of them — without this the bar rubber-bands
                 // under a finger that was trying to scroll the list.
-                .scrollBounceBehavior(.basedOnSize)
+                    .scrollBounceBehavior(.basedOnSize)
+                }
             }
         }
         .padding(.vertical, Theme.Space.s)
         .background(Theme.pageBackground)
     }
 
+    private var filterControls: some View { filterControls(compactToggle: false) }
+
     @ViewBuilder
-    private var filterControls: some View {
+    private func filterControls(compactToggle: Bool) -> some View {
         @Bindable var store = store
 
         Picker("Time range", selection: $store.window) {
@@ -608,6 +624,7 @@ struct TracingRoot: View {
 
         Toggle(isOn: $store.errorsOnly) {
             Label("Errors only", systemImage: "exclamationmark.octagon")
+                .labelStyle(CompactableLabelStyle(iconOnly: compactToggle))
         }
         .toggleStyle(.button)
         .font(.footnote)
@@ -1089,5 +1106,19 @@ struct SpanTreeRowView: View {
             parts.append("\(node.children.count) child span\(node.children.count == 1 ? "" : "s")")
         }
         return parts.joined(separator: ", ")
+    }
+}
+
+/// A label that can drop its title for its glyph and keep the title as its
+/// spoken name.
+private struct CompactableLabelStyle: LabelStyle {
+    let iconOnly: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        if iconOnly {
+            Label(configuration).labelStyle(.iconOnly)
+        } else {
+            Label(configuration)
+        }
     }
 }

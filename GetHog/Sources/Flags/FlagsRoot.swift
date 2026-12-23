@@ -124,6 +124,7 @@ struct FlagsRoot: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.screenNavigationPlacement) private var navigationPlacement
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
     @Environment(OpenDetails.self) private var openDetails
     @State private var store = FlagsStore()
     @State private var revisit = RevisitGate()
@@ -325,7 +326,9 @@ struct FlagsRoot: View {
             // here. TipKit keeps its own display state, so a user who has never
             // seen it still gets it at a text size where it fits.
             #if !os(tvOS)
-            if !dynamicTypeSize.isAccessibilitySize {
+            // Short windows too: in iPhone landscape the card took the whole
+            // visible height above the first flag, the same failure.
+            if !dynamicTypeSize.isAccessibilitySize, verticalSizeClass != .compact {
                 // `AppTipView`, not `TipView`. The surface used to be corrected
                 // here with `.tipBackground(Theme.cardBackground)` — TipKit's own
                 // is `secondarySystemGroupedBackground`, sampled `#F2F2F7`, the
