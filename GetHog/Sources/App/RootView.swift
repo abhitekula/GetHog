@@ -404,8 +404,17 @@ struct RootView: View {
     /// its own stack would draw a redundant navigation bar when content pushed.
     /// A root that owns a split in regular width applies the title menu inside
     /// it; here it goes on the stack's root.
-    @ViewBuilder
     private func container(for tab: AppTab) -> some View {
+        // The environment's default is the area tabs, and only the Search
+        // stack used to say otherwise. Dashboards decides from it whether the
+        // stack it sits in is the area's or its own: left at the default on
+        // an iPad's grouped sidebar it drew in no stack at all.
+        hostedScreen(for: tab)
+            .environment(\.usesAreaTabs, usesAreaTabs)
+    }
+
+    @ViewBuilder
+    private func hostedScreen(for tab: AppTab) -> some View {
         // Dashboards' regular-width layout is a plain stack, so in the area
         // tabs it shares the area's stack instead of swapping to its own. The
         // swap is what lost an open dashboard when an iPhone Duo unfolded:
