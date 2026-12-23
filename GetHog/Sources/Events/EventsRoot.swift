@@ -146,19 +146,23 @@ final class EventsStore {
             loadedSignature = nil
             showingSavedCopy = false
         }
-        let opensOnSavedCopy = requestChanged && tokens.isEmpty && normalizedSearch == nil
+        // Chips are remembered across launches, so a filtered feed is the
+        // usual first screen too; its saved copy is the same query's answer
+        // and so only ever holds matching rows. Typed text is not remembered
+        // and does not get one.
+        let opensOnSavedCopy = requestChanged && normalizedSearch == nil
         isLoading = true
         isPaging = false
         failure = nil
 
         let task = Task { @MainActor [weak self] in
             guard let self else { return }
-            // The unfiltered feed opens on its last saved first page. Read
-            // inside the flight, so a second identical reload shares it.
+            // The feed opens on its last saved first page for these chips.
+            // Read inside the flight, so a second identical reload shares it.
             if opensOnSavedCopy,
                let saved: (value: QueryResponse, savedAt: Date) = await client.savedCopy(
                    PostHogAPI.events(projectID: projectID, limit: self.pageSize, since: Self.since(self.pager),
-                                     before: nil, tokens: [], search: nil)
+                                     before: nil, tokens: tokens, search: nil)
                ),
                token == self.generation, self.events.isEmpty {
                 self.events = saved.value.rows.compactMap(EventRow.init(row:))
@@ -617,7 +621,9 @@ struct EventsRoot: View {
     /// The free text the server has actually been asked about, set by reload.
     /// While the live text differs from this, the list narrows locally.
     @State private var submittedSearch = ""
-    @State private var tokens: [EventFilterToken] = []
+    /// Finished chips are filters, so they are kept per project across
+    /// launches; the half-typed text in `search` is not.
+    @SavedViewChoice(screen: "events", choice: "tokens") private var tokens: [EventFilterToken] = []
     @State private var suggestedTokens: [EventFilterToken] = []
     @State private var liveTail = LiveTailController()
 
@@ -919,6 +925,13 @@ struct EventsRoot: View {
 
     private var list: some View {
         List(selection: selectedID) {
+            if !tokens.isEmpty {
+                ActiveFilterRow(
+                    summary: "Filtered by \(tokens.map(\.displayText).formatted(.list(type: .and)))",
+                    clearLabel: "Show all events",
+                    onClear: { tokens = [] }
+                )
+            }
             if let failure = store.failure, !store.events.isEmpty {
                 SectionEmptyState(
                     text: "Couldn't refresh events. \(failure.summary)",
