@@ -51,3 +51,19 @@ public extension PostHogAPI {
         )
     }
 }
+
+public extension PostHogAPI {
+
+    /// Posts a comment on one object. Needs `comment:write`, which onboarding
+    /// does not ask for: a key without it gets PostHog's refusal, named.
+    /// Called only after the person has confirmed, from the composer.
+    static func postComment(projectID: Int, scope: CommentScope, itemID: String, content: String) -> Endpoint? {
+        let body = JSONValue.object([
+            "content": .string(content),
+            "scope": .string(scope.rawValue),
+            "item_id": .string(itemID),
+        ])
+        guard let data = try? JSONEncoder().encode(body) else { return nil }
+        return Endpoint(path: "/api/projects/\(projectID)/comments/", method: "POST", body: data, category: .crud)
+    }
+}

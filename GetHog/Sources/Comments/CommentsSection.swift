@@ -39,6 +39,11 @@ final class CommentsStore {
         }
     }
 
+    /// Adds a comment this app just posted, without a second request.
+    func append(_ comment: GetHogKit.Comment) {
+        comments.append(comment)
+    }
+
     var openTaskCount: Int {
         comments.filter { $0.isTask && !$0.isCompleted }.count
     }
@@ -64,17 +69,45 @@ final class CommentsStore {
 struct CommentsSection: View {
     let scope: CommentScope
     let itemID: String
+    /// Whether this object takes new comments from here. On for recordings,
+    /// where a note pinned to what happened is the comment people want to
+    /// leave from a phone.
+    var allowsPosting = false
 
     @Environment(AppModel.self) private var model
     @State private var store = CommentsStore()
+    @State private var draft = ""
+    @State private var isConfirmingPost = false
+    @State private var isPosting = false
+    @State private var postMessage: WriteOutcomeMessage?
+    /// Captured when the composer appeared; a post never follows a switch.
+    @State private var postingProjectID: Int?
+
+    private var noun: String {
+        switch scope {
+        case .insight: "insight"
+        case .dashboard: "dashboard"
+        case .recording: "recording"
+        case .notebook: "notebook"
+        case .featureFlag: "flag"
+        case .experiment: "experiment"
+        case .errorTrackingIssue: "issue"
+        }
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Space.m) {
             SectionLabel(text: header, systemImage: "bubble.left.and.text.bubble.right")
 
             content
+            #if !os(tvOS)
+            if allowsPosting { composer }
+            #endif
         }
-        .task(id: itemID) { await load() }
+        .task(id: itemID) {
+            postingProjectID = model.projectID
+            await load()
+        }
     }
 
     private var header: String {
@@ -87,7 +120,7 @@ struct CommentsSection: View {
     private var content: some View {
         if let error = store.error {
             SectionEmptyState(
-                text: "Couldn't load comments for this insight.",
+                text: "Couldn't load comments for this \(noun).",
                 systemImage: "bubble.left.and.exclamationmark.bubble.right",
                 detail: error,
                 actionTitle: "Try again",
@@ -104,9 +137,9 @@ struct CommentsSection: View {
                 // chart it belongs to off the screen. It still says what the
                 // surface is for rather than shrugging.
                 SectionEmptyState(
-                    text: "No comments on this insight. PostHog threads discussion onto the "
-                        + "object it's about, so a note left here in the web console — or a "
-                        + "task raised on it — would appear at this point.",
+                    text: "No comments on this \(noun). PostHog threads discussion onto the "
+                        + "object it's about, so a note left on it in PostHog — or a "
+                        + "task raised on it — appears here.",
                     systemImage: "bubble.left.and.text.bubble.right"
                 )
             }
@@ -123,6 +156,66 @@ struct CommentsSection: View {
         guard let client = model.client, let projectID = model.projectID else { return }
         await store.load(client: client, projectID: projectID, scope: scope, itemID: itemID)
     }
+
+    #if !os(tvOS)
+    private var trimmedDraft: String { draft.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    private var composer: some View {
+        VStack(alignment: .leading, spacing: Theme.Space.s) {
+            TextField("Add a comment for your team", text: $draft, axis: .vertical)
+                .lineLimit(2...6)
+                .textFieldStyle(.roundedBorder)
+                .disabled(isPosting)
+            HStack {
+                if let postMessage {
+                    WriteOutcomeMessageView(message: postMessage) { self.postMessage = nil }
+                }
+                Spacer()
+                Button {
+                    isConfirmingPost = true
+                } label: {
+                    if isPosting { ProgressView() } else { Text("Post") }
+                }
+                .buttonStyle(.borderedProminent)
+                .foregroundStyle(Theme.inkOnAccent)
+                .disabled(trimmedDraft.isEmpty || isPosting || model.projectID != postingProjectID)
+            }
+        }
+        .confirmationDialog("Post this comment?", isPresented: $isConfirmingPost, titleVisibility: .visible) {
+            Button("Post comment") { Task { await post() } }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("It is added to this \(noun) in \(model.selectedProject?.name ?? "this project"), where everyone on your team can read it. Edit or delete it in PostHog.")
+        }
+    }
+
+    private func post() async {
+        let text = trimmedDraft
+        guard let client = model.client, let projectID = postingProjectID, model.projectID == projectID,
+              !text.isEmpty,
+              let endpoint = PostHogAPI.postComment(projectID: projectID, scope: scope, itemID: itemID, content: text)
+        else { return }
+        isPosting = true
+        defer { isPosting = false }
+        do {
+            let data = try await client.data(for: endpoint)
+            if let created = try? JSONDecoder().decode(GetHogKit.Comment.self, from: data) {
+                store.append(created)
+            } else {
+                await load()
+            }
+            draft = ""
+            postMessage = nil
+        } catch {
+            postMessage = WriteFailure.message(
+                for: error,
+                object: "this \(noun)",
+                action: "comment on",
+                writeScope: "comment:write"
+            )
+        }
+    }
+    #endif
 }
 
 // MARK: - Row

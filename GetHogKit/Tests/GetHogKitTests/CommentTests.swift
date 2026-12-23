@@ -178,3 +178,15 @@ struct CommentTests {
         #expect(CommentScope.featureFlag.rawValue == "feature_flag")
     }
 }
+
+extension CommentTests {
+    @Test("a posted comment carries only its text, scope and object")
+    func postBody() throws {
+        let endpoint = try #require(PostHogAPI.postComment(projectID: 1, scope: .recording, itemID: "rec-example", content: "Checkout froze here"))
+        #expect(endpoint.method == "POST")
+        #expect(endpoint.path == "/api/projects/1/comments/")
+        let body = try #require(endpoint.body)
+        let object = try #require(try JSONSerialization.jsonObject(with: body) as? [String: String])
+        #expect(object == ["content": "Checkout froze here", "scope": "recording", "item_id": "rec-example"])
+    }
+}

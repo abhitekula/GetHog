@@ -150,6 +150,9 @@ struct SessionDetailView: View {
                 #endif
                 .padding(.horizontal, Theme.Space.l)
 
+                CommentsSection(scope: .recording, itemID: recording.id, allowsPosting: true)
+                    .padding(.horizontal, Theme.Space.l)
+
                 SessionTimelineView(
                     recording: recording,
                     store: timeline,

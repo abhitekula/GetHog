@@ -13,9 +13,11 @@ public enum CommentType: Sendable, Hashable {
 
     init(raw: String?) {
         switch raw {
-        case "conversation": self = .conversation
+        // PostHog's current serializer has no `type` at all, so a missing
+        // one is an ordinary comment, not an unknown kind.
+        case nil, "conversation": self = .conversation
         case "review": self = .review
-        case let other: self = .unknown(other ?? "conversation")
+        case let other?: self = .unknown(other)
         }
     }
 

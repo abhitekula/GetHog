@@ -381,6 +381,25 @@ struct DemoTransport: HTTPTransport {
             return Self.jsonReply(url: request.url!, data: data, status: 200)
         }
 
+        // A posted comment comes back as itself, by the demo identity, so the
+        // composer's round trip is visible without a live write.
+        if path.hasSuffix("/comments/"), request.httpMethod == "POST",
+           let posted = (try? JSONSerialization.jsonObject(with: request.httpBody ?? Data())) as? [String: Any] {
+            let comment: [String: Any] = [
+                "id": "comment-example-posted-\(Int(Date().timeIntervalSince1970))",
+                "content": posted["content"] ?? "",
+                "scope": posted["scope"] ?? "",
+                "item_id": posted["item_id"] ?? "",
+                "created_at": PostHogDate.iso8601(Date()),
+                "created_by": ["first_name": "Zadie", "last_name": "Quell", "email": "zadie.quell@example.net"],
+                "deleted": false,
+                "is_task": false,
+                "version": 0,
+            ]
+            let data = (try? JSONSerialization.data(withJSONObject: comment)) ?? Data()
+            return Self.jsonReply(url: request.url!, data: data, status: 201)
+        }
+
         if path.hasSuffix("/sharing/") {
             if request.httpMethod == "PATCH" {
                 await sharing.set(path, enabled: body.contains("true"))
