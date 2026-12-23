@@ -271,6 +271,12 @@ enum IntentNavigationTarget: Equatable, Sendable {
 @Observable
 final class ReplayPlayerController {
     let isReady = false
+    /// Read by `SessionDetailView` to keep a recording's place across a fold.
+    /// Nothing plays here, so there is never a place to keep.
+    let coarseTime: TimeInterval = 0
+    let isPlaying = false
+    let didFinish = false
+    let playerDuration: TimeInterval = 0
     init(autostarts _: Bool = false) {}
     func seek(to offset: TimeInterval, resume: Bool) {}
     func resetForRetry() {}
