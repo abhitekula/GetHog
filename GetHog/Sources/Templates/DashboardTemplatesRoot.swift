@@ -302,6 +302,9 @@ private struct TemplateCard: View {
 /// The template's own artwork, with an honest stand-in when there is none.
 private struct TemplateArtwork: View {
     let template: DashboardTemplate
+    /// `AsyncImage` has no timeout of its own: a request that stalls, or one
+    /// the lazy grid cancels, left the spinner up for good.
+    @State private var gaveUp = false
 
     var body: some View {
         ZStack {
@@ -322,8 +325,17 @@ private struct TemplateArtwork: View {
                     case .failure:
                         placeholderGlyph
                     default:
-                        ProgressView().controlSize(.small)
+                        if gaveUp {
+                            placeholderGlyph
+                        } else {
+                            ProgressView().controlSize(.small)
+                        }
                     }
+                }
+                .task(id: url) {
+                    gaveUp = false
+                    try? await Task.sleep(for: .seconds(8))
+                    if !Task.isCancelled { gaveUp = true }
                 }
             } else {
                 placeholderGlyph

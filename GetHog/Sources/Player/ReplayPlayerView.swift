@@ -1109,6 +1109,21 @@ struct ReplayPlayerView: View {
                 .onTapGesture(perform: expand)
                 .accessibilityHidden(true)
 
+            // Between the snapshots arriving and the first frame drawing, the
+            // stage was a black box with nothing in it. Say what it's doing.
+            if !controller.isReady {
+                VStack(spacing: Theme.Space.s) {
+                    ProgressView()
+                        .tint(.white)
+                    Text("Preparing replay…")
+                        .font(.footnote)
+                        .foregroundStyle(.white.opacity(0.8))
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+            }
+
             if controller.isReady {
                 Button {
                     controller.togglePlayPause()
