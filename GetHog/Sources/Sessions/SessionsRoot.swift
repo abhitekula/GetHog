@@ -450,7 +450,14 @@ struct SessionsRoot: View {
     #endif
     @State private var store = SessionsStore()
     @State private var revisit = RevisitGate()
-    @State private var showsFilters = false
+    /// Kept in `OpenDetails` rather than `@State`, for the reason the open
+    /// recording is: a fold rebuilds this screen, and the sheet with it.
+    private var showsFilters: Binding<Bool> {
+        Binding(
+            get: { openDetails[.sessions, level: OpenDetails.sheetLevel] != nil },
+            set: { openDetails[.sessions, level: OpenDetails.sheetLevel] = $0 ? AnyHashable(true) : nil }
+        )
+    }
     /// The current page tail only while it remains on screen. A visibility
     /// callback can arrive while Replay Vision enrichment still owns the page
     /// load; remembering it lets the load-state transition retry instead of
@@ -686,7 +693,7 @@ struct SessionsRoot: View {
                     showsPlaylists = false
                 }
                 #endif
-                .sheet(isPresented: $showsFilters) {
+                .sheet(isPresented: showsFilters) {
                     SessionFilterSheet(filter: $store.filter, onClear: store.clearFilters)
                         .presentationDetents([.medium, .large])
                 }
@@ -781,7 +788,7 @@ struct SessionsRoot: View {
     /// noticing a coloured dot.
     private var filterButton: some View {
         Button {
-            showsFilters = true
+            showsFilters.wrappedValue = true
         } label: {
             #if os(tvOS)
             Label(

@@ -62,6 +62,11 @@ final class OpenDetails {
         set { write(newValue, to: Slot(tab: tab, level: 0)) }
     }
 
+    /// The level a screen keeps an open sheet at, so a fold that rebuilds the
+    /// screen presents it again; the sheet's dismissal on the way out is a
+    /// clear like any other and the same guard ignores it.
+    static let sheetLevel = -1
+
     /// A deeper push on the same screen. Level 0 is the screen's own detail and
     /// is what the subscript above reaches.
     subscript(tab: AppTab, level level: Int) -> AnyHashable? {
