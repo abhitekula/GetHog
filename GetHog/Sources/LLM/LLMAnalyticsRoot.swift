@@ -100,7 +100,7 @@ struct LLMAnalyticsRoot: View {
     @Environment(OpenDetails.self) private var openDetails
 
     @State private var store = LLMAnalyticsStore()
-    @State private var range: LLMDateRange = .week
+    @SavedViewChoice(screen: "llm", choice: "range") private var range: LLMDateRange = .week
     @State private var search = ""
 
     private var requestAuthority: ResourceRequestAuthority? {

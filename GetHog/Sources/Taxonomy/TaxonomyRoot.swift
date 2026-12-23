@@ -8,7 +8,7 @@ import SwiftUI
 /// separate objects with separate curation state and separate detail: an event
 /// definition has a 30-day volume and a property list, a property definition has
 /// a type, a value distribution, and the set of events that carry it.
-enum TaxonomyScope: String, CaseIterable, Identifiable {
+enum TaxonomyScope: String, Codable, CaseIterable, Identifiable {
     case events
     case properties
 
@@ -150,7 +150,7 @@ struct TaxonomyRoot: View {
     /// Properties and rotated an iPad would have been put back on Events with no
     /// action of their own. Scene storage belongs to the window rather than to
     /// the view, so it survives the rebuild without needing a slot in the box.
-    @SceneStorage("taxonomy.scope") private var scope: TaxonomyScope = .events
+    @SavedViewChoice(screen: "taxonomy", choice: "scope") private var scope: TaxonomyScope = .events
 
     /// The open event, held in `OpenDetails` rather than pushed as a value onto
     /// the container's path.

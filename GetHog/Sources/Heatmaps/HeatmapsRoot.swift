@@ -5,7 +5,7 @@ import GetHogUI
 import SwiftUI
 
 /// Which of the three clickmap questions is on screen.
-enum HeatmapLens: String, CaseIterable, Identifiable, Hashable {
+enum HeatmapLens: String, Codable, CaseIterable, Identifiable, Hashable {
     case depth
     case across
     case elements
@@ -384,9 +384,9 @@ struct HeatmapsRoot: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     @State private var store = HeatmapsStore()
-    @State private var window: AnalyticsWindow = .week
-    @State private var lens: HeatmapLens = .depth
-    @State private var kindFilter: ElementClickKind?
+    @SavedViewChoice(screen: "heatmaps", choice: "window") private var window: AnalyticsWindow = .week
+    @SavedViewChoice(screen: "heatmaps", choice: "lens") private var lens: HeatmapLens = .depth
+    @SavedViewChoice(screen: "heatmaps", choice: "kind") private var kindFilter: ElementClickKind? = nil
 
     private var requestAuthority: ResourceRequestAuthority? {
         guard let client = model.client,

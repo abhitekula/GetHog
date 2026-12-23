@@ -7,7 +7,7 @@ import SwiftUI
 /// One screen rather than five tabs: these are low-frequency admin surfaces, and
 /// most projects have nothing in most of them. Five near-empty tabs would cost
 /// more attention than they return.
-enum AutomationSection: String, CaseIterable, Identifiable, Hashable {
+enum AutomationSection: String, Codable, CaseIterable, Identifiable, Hashable {
     case workflows
     case endpoints
     case alerts
@@ -262,7 +262,7 @@ final class AutomationStore {
 struct AutomationRoot: View {
     @Environment(AppModel.self) private var model
     @State private var store = AutomationStore()
-    @State private var section: AutomationSection = .workflows
+    @SavedViewChoice(screen: "automation", choice: "section") private var section: AutomationSection = .workflows
 
     var body: some View {
         content

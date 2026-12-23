@@ -4,7 +4,7 @@ import Foundation
 ///
 /// Lives in the kit rather than the view so the strings the API actually
 /// accepts are pinned by a test, not by whatever a picker happens to send.
-public enum LLMDateRange: String, Sendable, CaseIterable, Identifiable {
+public enum LLMDateRange: String, Sendable, Codable, CaseIterable, Identifiable {
     case day
     case week
     case month

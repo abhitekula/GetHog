@@ -80,9 +80,27 @@ final class IngestionWarningsStore {
 
     /// Held on the store rather than in the view so a project switch or a
     /// pull-to-refresh reuses whatever the reader last chose.
-    var window: IngestionWarningWindow = .sevenDays
-    var category: IngestionWarningCategory?
+    var window: IngestionWarningWindow = .sevenDays {
+        didSet { saved.write(window, "window", default: .sevenDays) }
+    }
+    var category: IngestionWarningCategory? {
+        didSet { saved.write(category?.apiValue, "category", default: nil) }
+    }
     var search = ""
+
+    @ObservationIgnored private var saved = SavedChoiceScope(screen: "ingestion")
+
+    /// Puts back the window and category last chosen in this project, before
+    /// its first request. A category this build does not list as filterable
+    /// is dropped rather than restored as an unknown one.
+    func restoreChoices(for authority: ResourceRequestAuthority?) {
+        guard saved.activate(authority) else { return }
+        window = saved.read("window", default: .sevenDays)
+        let raw: String? = saved.read("category", default: nil)
+        category = raw.flatMap { value in
+            IngestionWarningCategory.filterable.first { $0.apiValue == value }
+        }
+    }
 
     func load(client: PostHogClient, authority: ResourceRequestAuthority) async {
         let scope = ResultScope.request(authority: authority, dimensions: [
@@ -174,6 +192,9 @@ struct IngestionWarningsRoot: View {
             .navigationTitle("Ingestion")
             .toolbar { ProjectSwitcher() }
             .projectSubtitle()
+            .onChange(of: requestAuthority, initial: true) { _, authority in
+                store.restoreChoices(for: authority)
+            }
             .task(id: requestAuthority) { await load() }
     }
 
@@ -383,6 +404,7 @@ struct IngestionWarningsRoot: View {
         }
         .listRowSpacing(Theme.Space.xs)
         .pageSurface()
+        .listStartsUnderChrome()
     }
 
     private var summaryLine: String {
@@ -404,7 +426,6 @@ struct IngestionWarningsRoot: View {
             // categories are product nouns — so the hyphenation dictionary has no
             // business splitting them. `zxx` is the ISO code for "no linguistic
             // content", which is the same fix `DataRow` uses.
-        .listStartsUnderChrome()
             .typesettingLanguage(Locale.Language(identifier: "zxx"))
             .padding(.vertical, Theme.Space.xs)
             .accessibilityElement(children: .combine)

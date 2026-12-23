@@ -5,7 +5,7 @@ import Foundation
 /// The thresholds differ per metric — reusing LCP's on CLS would mark almost
 /// every page "good" — so they travel with the metric rather than being passed
 /// in at the call site.
-public enum WebVitalMetric: String, Sendable, CaseIterable, Identifiable {
+public enum WebVitalMetric: String, Sendable, Codable, CaseIterable, Identifiable {
     case lcp = "LCP"
     case inp = "INP"
     case cls = "CLS"

@@ -41,7 +41,7 @@ private extension View {
 ///
 /// Short by default: tracing volume is far higher than event volume, and a
 /// 30-day span query is a large bill against an organisation-wide budget.
-enum TracingWindow: String, CaseIterable, Identifiable, Hashable {
+enum TracingWindow: String, Codable, CaseIterable, Identifiable, Hashable {
     case lastHour = "-1h"
     case sixHours = "-6h"
     case day = "-24h"
@@ -98,6 +98,7 @@ final class TracingStore {
     var window: TracingWindow = .day {
         didSet {
             if window != oldValue { invalidateFilterAuthority() }
+            saved.write(window, "window", default: .day)
         }
     }
     var service: String? {
@@ -116,7 +117,23 @@ final class TracingStore {
     var errorsOnly = false {
         didSet {
             if errorsOnly != oldValue { invalidateFilterAuthority() }
+            saved.write(errorsOnly, "errorsOnly", default: false)
         }
+    }
+
+    @ObservationIgnored private var saved = SavedChoiceScope(screen: "tracing")
+
+    /// Puts back the time range and "Errors only" last chosen in this project,
+    /// before its first request.
+    ///
+    /// The service is not kept. Which services exist is only known once traces
+    /// have loaded, and a saved one that has since stopped reporting would
+    /// return nothing, under a picker that is hidden when there is nothing to
+    /// pick from: an empty list with no visible reason.
+    func restoreChoices(for authority: ResourceRequestAuthority?) {
+        guard saved.activate(authority) else { return }
+        window = saved.read("window", default: .day)
+        errorsOnly = saved.read("errorsOnly", default: false)
     }
 
     var isEmpty: Bool { traces.isEmpty }
@@ -426,7 +443,10 @@ struct TracingRoot: View {
             .toolbar { ProjectSwitcher() }
             .projectSubtitle()
             .onSubmit(of: .search) { Task { await load() } }
-            .onChange(of: requestAuthority, initial: true) { _, _ in store.invalidate() }
+            .onChange(of: requestAuthority, initial: true) { _, authority in
+                store.restoreChoices(for: authority)
+                store.invalidate()
+            }
             .task(id: requestAuthority) { await load() }
             .navigationDestination(item: selection) { trace in
                 TraceDetailView(trace: trace)
@@ -668,6 +688,7 @@ struct TracingRoot: View {
         }
         .listRowSpacing(Theme.Space.xs)
         .pageSurface()
+        .listStartsUnderChrome()
         .skeleton(store.isLoading && store.isEmpty)
     }
 
@@ -688,7 +709,6 @@ struct TracingRoot: View {
             ),
             currentAuthority: { requestAuthority }
         )
-        .listStartsUnderChrome()
         store.completeSearchSession(submittedQuery: submittedQuery, currentQuery: store.spanName)
     }
 }

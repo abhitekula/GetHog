@@ -6,7 +6,7 @@ import SwiftUI
 ///
 /// Shared with error tracking so "this period" means the same thing on both
 /// screens; the raw values are PostHog's relative-date shorthand.
-enum AnalyticsWindow: String, CaseIterable, Identifiable, Hashable {
+enum AnalyticsWindow: String, Codable, CaseIterable, Identifiable, Hashable {
     case day = "-24h"
     case week = "-7d"
     case month = "-30d"
@@ -42,7 +42,7 @@ enum AnalyticsWindow: String, CaseIterable, Identifiable, Hashable {
 /// in `omitted` below, with the measurement that ruled each one out, because
 /// "we never got round to it" and "this one lies" are different facts and the
 /// next person to widen this list needs to know which is which.
-enum WebStatsDimension: String, CaseIterable, Identifiable, Hashable {
+enum WebStatsDimension: String, Codable, CaseIterable, Identifiable, Hashable {
 
     // Where they went.
     case page = "Page"
@@ -532,11 +532,11 @@ struct WebAnalyticsRoot: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     @State private var store = WebAnalyticsStore()
-    @State private var window: AnalyticsWindow = .week
-    @State private var dimension: WebStatsDimension = .page
-    @State private var vitalMetric: WebVitalMetric = .lcp
+    @SavedViewChoice(screen: "web", choice: "window") private var window: AnalyticsWindow = .week
+    @SavedViewChoice(screen: "web", choice: "dimension") private var dimension: WebStatsDimension = .page
+    @SavedViewChoice(screen: "web", choice: "vitalMetric") private var vitalMetric: WebVitalMetric = .lcp
     /// p75, because that is where Google defines the bands this screen draws.
-    @State private var vitalPercentile: WebVitalPercentile = .p75
+    @SavedViewChoice(screen: "web", choice: "vitalPercentile") private var vitalPercentile: WebVitalPercentile = .p75
     @State private var search = ""
 
     /// A flat report with nothing to select — a split view would owe iPad a

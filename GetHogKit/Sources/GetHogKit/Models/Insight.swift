@@ -266,7 +266,7 @@ public extension Insight {
 ///
 /// `STICKINESS` remains a supported kind even when a collection has no matching
 /// items; an empty result is not evidence that the API vocabulary is smaller.
-public enum InsightKind: String, Sendable, CaseIterable, Identifiable, Hashable {
+public enum InsightKind: String, Sendable, Codable, CaseIterable, Identifiable, Hashable {
     case trends, funnels, retention, paths, lifecycle, stickiness, sql
 
     public var id: String { rawValue }

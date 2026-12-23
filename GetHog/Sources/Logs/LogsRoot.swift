@@ -27,7 +27,7 @@ let logsCopy = ResourceCopy(
 /// Short by default. Log volume dwarfs event volume, and every one of these
 /// queries is billed against a rate-limit budget shared by the whole
 /// organisation.
-enum LogsWindow: String, CaseIterable, Identifiable, Hashable {
+enum LogsWindow: String, Codable, CaseIterable, Identifiable, Hashable {
     case lastHour = "-1h"
     case sixHours = "-6h"
     case day = "-24h"
@@ -131,6 +131,7 @@ final class LogsStore {
     var window: LogsWindow = .day {
         didSet {
             if window != oldValue { invalidateFilterAuthority() }
+            saved.write(window, "window", default: .day)
         }
     }
     var search = "" {
@@ -141,7 +142,20 @@ final class LogsStore {
             }
         }
     }
-    var problemsOnly = false
+    var problemsOnly = false {
+        didSet { saved.write(problemsOnly, "problemsOnly", default: false) }
+    }
+
+    @ObservationIgnored private var saved = SavedChoiceScope(screen: "logs")
+
+    /// Puts back the time range and severity filter last chosen in this
+    /// project. Called before the project's first request, so that request is
+    /// already the narrowed one.
+    func restoreChoices(for authority: ResourceRequestAuthority?) {
+        guard saved.activate(authority) else { return }
+        window = saved.read("window", default: .day)
+        problemsOnly = saved.read("problemsOnly", default: false)
+    }
 
     var isEmpty: Bool { rows.isEmpty }
 
@@ -436,7 +450,10 @@ struct LogsRoot: View {
             .toolbar { ProjectSwitcher() }
             .projectSubtitle()
             .onSubmit(of: .search) { Task { await load() } }
-            .onChange(of: requestAuthority, initial: true) { _, _ in store.invalidate() }
+            .onChange(of: requestAuthority, initial: true) { _, authority in
+                store.restoreChoices(for: authority)
+                store.invalidate()
+            }
             .task(id: requestAuthority) { await load() }
     }
 
@@ -643,6 +660,7 @@ struct LogsRoot: View {
         }
         .listRowSpacing(Theme.Space.xs)
         .pageSurface()
+        .listStartsUnderChrome()
         .skeleton(store.isLoading && store.isEmpty)
         // The reason this screen earns a rotor and a short list would not: the
         // one thing anybody opens a log viewer to find is the failure, and the
@@ -660,7 +678,6 @@ struct LogsRoot: View {
     private func load() async {
         guard let client = model.client, let authority = requestAuthority else {
             store.invalidate()
-        .listStartsUnderChrome()
             return
         }
         let submittedQuery = store.search

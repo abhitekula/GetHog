@@ -308,7 +308,7 @@ struct SessionsFilterScreenTests {
         #expect(store.filter.filterTestAccounts)
     }
 
-    @Test("durable edits and a saved-filter replacement update only the active scope")
+    @Test("durable edits update the active scope and a playlist's filter does not")
     func writesDurableProjection() async {
         let preferences = sessionPreferences()
         let scope = ProjectPreferenceScope(projectID: 8, region: .usCloud)
@@ -332,10 +332,12 @@ struct SessionsFilterScreenTests {
         saved.signal = .rageClick
         store.replaceFilter(saved)
 
+        // The playlist's filter is shown, and the saved choices stay as they
+        // were: opened from a playlist, it is not what this screen reopens with.
         #expect(preferences.value(for: scope) == .init(
             filterTestAccounts: true,
             playableOnly: true,
-            order: .activityScore
+            order: .clickCount
         ))
         #expect(store.filter.signal == .rageClick)
     }

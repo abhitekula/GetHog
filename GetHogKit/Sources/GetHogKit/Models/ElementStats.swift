@@ -12,7 +12,7 @@ import Foundation
 /// The endpoint mixes all three into one list. Ranking them together as "most
 /// clicked" would credit a dead click — one that provably did nothing — with the
 /// same engagement as a real one, so the kind travels with the count everywhere.
-public enum ElementClickKind: String, Sendable, Hashable, Identifiable {
+public enum ElementClickKind: String, Sendable, Codable, Hashable, Identifiable {
     case autocapture = "$autocapture"
     case rageClick = "$rageclick"
     case deadClick = "$dead_click"

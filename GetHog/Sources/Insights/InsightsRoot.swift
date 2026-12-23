@@ -24,8 +24,8 @@ struct InsightsRoot: View {
     @State private var store = InsightsStore()
     @State private var quickPreviewStore = InsightQuickPreviewStore()
     @State private var search = ""
-    @State private var kind: InsightKind?
-    @State private var favoritesOnly = false
+    @SavedViewChoice(screen: "insights", choice: "kind") private var kind: InsightKind? = nil
+    @SavedViewChoice(screen: "insights", choice: "favoritesOnly") private var favoritesOnly = false
     #if os(tvOS)
     @State private var isChoosingKind = false
     #endif

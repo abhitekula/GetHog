@@ -1302,6 +1302,9 @@ final class AppModel {
             UserDefaults.standard.removeObject(forKey: key)
         }
         CapabilityMemory.clearAll()
+        // Saved filters and sort orders name this account's data too (a
+        // service, a category, an issue status) and are keyed by its projects.
+        SavedViewChoices.shared.clearAll()
         phase = .onboarding
         return true
     }

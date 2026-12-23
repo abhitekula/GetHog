@@ -49,6 +49,11 @@ final class SessionsStore {
     /// that was open.
     private(set) var filterEditCount = 0
     @ObservationIgnored private var isActivatingScope = false
+    /// A playlist's filter, opened from inside the app. It is shown, and can be
+    /// changed on the sheet, but it is the playlist's and not a choice this
+    /// screen should reopen with, so nothing is saved until it is cleared or
+    /// another project's saved filter takes over.
+    @ObservationIgnored private var showsLinkedFilter = false
 
     @ObservationIgnored private let preferences: SessionsPreferences
     @ObservationIgnored private var durableValue = SessionsPreferences.Value()
@@ -81,15 +86,18 @@ final class SessionsStore {
         var destinationFilter = SessionRecordingFilter()
         value.apply(to: &destinationFilter)
         isActivatingScope = true
+        showsLinkedFilter = false
         filter = destinationFilter
         isActivatingScope = false
     }
 
     func replaceFilter(_ replacement: SessionRecordingFilter) {
+        showsLinkedFilter = true
         filter = replacement
     }
 
     func clearFilters() {
+        showsLinkedFilter = false
         var cleared = SessionRecordingFilter()
         cleared.order = filter.order
         filter = cleared
@@ -125,7 +133,7 @@ final class SessionsStore {
     }
 
     private func persistDurableProjectionIfNeeded() {
-        guard let activeScope else { return }
+        guard let activeScope, !showsLinkedFilter else { return }
         let value = SessionsPreferences.Value(filter: filter)
         guard value != durableValue else { return }
         durableValue = value

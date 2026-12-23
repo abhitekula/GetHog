@@ -7,7 +7,7 @@ import SwiftUI
 /// Restricted to what the API accepts. There is deliberately no median option:
 /// a median LCP looks reassuring and describes nobody's slow experience, and
 /// offering it beside Google's bands would invite exactly that misreading.
-enum WebVitalPercentile: String, CaseIterable, Identifiable, Hashable {
+enum WebVitalPercentile: String, Codable, CaseIterable, Identifiable, Hashable {
     case p75, p90, p99
 
     var id: String { rawValue }

@@ -81,6 +81,14 @@ struct SessionSummariesRoot: View {
     private var list: some View {
         List(selection: selection) {
             Section {
+                // The switch lives in a menu, so the list says it is on.
+                if store.frictionOnly {
+                    ActiveFilterRow(
+                        summary: "With friction only",
+                        clearLabel: "Show all summaries",
+                        onClear: { store.frictionOnly = false }
+                    )
+                }
                 ForEach(visible) { row in
                     NavigationLink(value: row) {
                         ReplayVisionSummaryRow(row: row)
@@ -105,6 +113,7 @@ struct SessionSummariesRoot: View {
         .listRowSpacing(Theme.Space.xs)
         .accessibilityIdentifier("gethog.session-summaries-list")
         .pageSurface()
+        .listStartsUnderChrome()
         .sparseCollectionSurface()
         .skeleton(store.isLoading && store.rows.isEmpty)
     }
@@ -113,7 +122,6 @@ struct SessionSummariesRoot: View {
         store.rows.filter { row in
             guard !store.frictionOnly || row.hasFriction else { return false }
             guard !search.isEmpty else { return true }
-        .listStartsUnderChrome()
             return [row.title, row.summary, row.intent, row.outcome, row.id]
                 .contains { $0.localizedCaseInsensitiveContains(search) }
         }

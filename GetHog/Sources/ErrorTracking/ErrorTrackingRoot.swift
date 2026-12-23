@@ -4,7 +4,7 @@ import SwiftUI
 
 /// Server-side ordering. The raw values are the literals PostHog's
 /// `ErrorTrackingQuery.orderBy` accepts.
-enum ErrorIssueOrder: String, CaseIterable, Identifiable, Hashable {
+enum ErrorIssueOrder: String, Codable, CaseIterable, Identifiable, Hashable {
     case users
     case occurrences
     case lastSeen = "last_seen"
@@ -24,7 +24,7 @@ enum ErrorIssueOrder: String, CaseIterable, Identifiable, Hashable {
 
 /// Client-side status filter. Statuses come back on the same page, so filtering
 /// locally avoids paying for another query just to hide rows.
-enum ErrorIssueFilter: String, CaseIterable, Identifiable, Hashable {
+enum ErrorIssueFilter: String, Codable, CaseIterable, Identifiable, Hashable {
     case all
     case active
     case resolved
@@ -174,9 +174,9 @@ struct ErrorTrackingRoot: View {
     /// change the moment it lands, rather than at the next refresh.
     @State private var triage = ErrorTriageController()
     // Ranked by people affected, not by repeated noise from one retry loop.
-    @State private var order: ErrorIssueOrder = .users
-    @State private var filter: ErrorIssueFilter = .all
-    @State private var window: AnalyticsWindow = .week
+    @SavedViewChoice(screen: "errors", choice: "order") private var order: ErrorIssueOrder = .users
+    @SavedViewChoice(screen: "errors", choice: "status") private var filter: ErrorIssueFilter = .all
+    @SavedViewChoice(screen: "errors", choice: "window") private var window: AnalyticsWindow = .week
     @Namespace private var issueRotor
 
     /// The open issue, and deliberately **not** `@State`.
@@ -436,8 +436,12 @@ struct ErrorTrackingRoot: View {
                             .listRowSeparator(.hidden)
                         }
                     } header: {
+                        // The period is chosen in the toolbar's sort menu and is
+                        // kept between launches, so the list names it: a week
+                        // chosen last month is not mistaken for the default.
                         SectionLabel(
-                            text: "\(visibleIssues.count) issue\(visibleIssues.count == 1 ? "" : "s")",
+                            text: "\(visibleIssues.count) issue\(visibleIssues.count == 1 ? "" : "s")"
+                                + " · \(window.spokenTitle)",
                             systemImage: "ladybug.fill"
                         )
                     }
@@ -449,11 +453,11 @@ struct ErrorTrackingRoot: View {
             .scrollMemory(scrollKey, ids: visibleIssues.map(\.id))
             .listRowSpacing(Theme.Space.xs)
             .pageSurface()
+            .listStartsUnderChrome()
             .skeleton(store.isLoading && store.issues.isEmpty)
             // Pinned rather than scrolled away: the filter explains what the list is
             // showing, so it has to stay visible while reading it.
             .safeAreaInset(edge: .top) {
-            .listStartsUnderChrome()
                 GlassFilterBar { statusFilter }
                     .padding(.bottom, Theme.Space.s)
             }

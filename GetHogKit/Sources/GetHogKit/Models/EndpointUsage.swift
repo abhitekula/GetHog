@@ -14,7 +14,7 @@ import Foundation
 /// Closed server-side: `breakdownBy` is an enum, and anything outside these four
 /// is rejected with a 400 that lists them back. The raw values are the exact
 /// spellings the API accepts, capitalisation included.
-public enum EndpointUsageDimension: String, Sendable, CaseIterable, Identifiable, Hashable {
+public enum EndpointUsageDimension: String, Sendable, Codable, CaseIterable, Identifiable, Hashable {
     case endpoint = "Endpoint"
     case materializationType = "MaterializationType"
     case apiKey = "ApiKey"

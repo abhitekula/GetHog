@@ -21,7 +21,7 @@ struct ActivityRoot: View {
     @State private var page = 1
     @State private var hasMore = false
     @State private var isLoadingMore = false
-    @State private var kind: ActivityKind = .all
+    @SavedViewChoice(screen: "activity", choice: "kind") private var kind: ActivityKind = .all
     @State private var search = ""
 
     var body: some View {
@@ -196,7 +196,7 @@ struct ActivityRoot: View {
 }
 
 /// The object kinds worth filtering by: the ones people change on purpose.
-enum ActivityKind: String, CaseIterable, Identifiable, Hashable {
+enum ActivityKind: String, Codable, CaseIterable, Identifiable, Hashable {
     case all, flags, dashboards, insights, experiments, surveys
 
     var id: String { rawValue }

@@ -69,7 +69,7 @@ extension RecordingExportState {
 /// `GET /exports/` takes no state filter, and the rows are already in memory —
 /// re-requesting them narrowed would spend a request from an organisation-wide
 /// budget to receive a subset of what is on screen.
-enum RenderFilter: String, CaseIterable, Identifiable, Hashable {
+enum RenderFilter: String, Codable, CaseIterable, Identifiable, Hashable {
     case all, ready, rendering, failed, expired
 
     var id: String { rawValue }
@@ -131,7 +131,17 @@ final class RendersStore {
     /// screen, while someone was looking at both. One date per load, shared.
     private(set) var asOf = Date()
 
-    var filter: RenderFilter = .all
+    var filter: RenderFilter = .all {
+        didSet { saved.write(filter, "filter", default: .all) }
+    }
+    @ObservationIgnored private var saved = SavedChoiceScope(screen: "renders")
+
+    /// Puts back the filter last chosen in this project. It narrows rows
+    /// already loaded, so there is no request for it to get ahead of.
+    func restoreChoices(for authority: ResourceRequestAuthority?) {
+        guard saved.activate(authority) else { return }
+        filter = saved.read("filter", default: .all)
+    }
     var search = ""
 
     var isEmpty: Bool { exports.isEmpty }
@@ -406,7 +416,10 @@ struct RendersRoot: View {
             .projectSubtitle()
             .screenRefreshable { await load() }
             .searchable(text: $store.search, placement: .rootScreen, prompt: "Search filename or session")
-            .onChange(of: requestAuthority, initial: true) { _, _ in store.invalidate() }
+            .onChange(of: requestAuthority, initial: true) { _, authority in
+                store.restoreChoices(for: authority)
+                store.invalidate()
+            }
             .task(id: requestAuthority) { await load() }
     }
 
@@ -526,6 +539,7 @@ struct RendersRoot: View {
         }
         .listRowSpacing(Theme.Space.xs)
         .pageSurface()
+        .listStartsUnderChrome()
         .skeleton(store.isLoading && store.isEmpty)
     }
 
@@ -539,7 +553,6 @@ struct RendersRoot: View {
     private var noMatchesMessage: String {
         guard !store.search.isEmpty else {
             // Unreachable with `.all` selected: an empty search on every state
-        .listStartsUnderChrome()
             // can only be empty when the project is, which the screen above
             // already answered.
             return "This project has \(store.exports.count.counted("render")), none of them \(store.filter.title.lowercased())."

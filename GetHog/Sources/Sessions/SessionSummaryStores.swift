@@ -18,13 +18,19 @@ final class SessionSummariesStore {
     private(set) var isLoading = false
     private(set) var error: String?
     private(set) var loadedAt: Date?
-    var frictionOnly = false
+    var frictionOnly = false {
+        didSet { saved.write(frictionOnly, "frictionOnly", default: false) }
+    }
 
     @ObservationIgnored private var requestAuthority: ResourceRequestAuthority?
     @ObservationIgnored private var generation = 0
+    @ObservationIgnored private var saved = SavedChoiceScope(screen: "sessionSummaries")
 
     func prepare(authority: ResourceRequestAuthority?) {
         guard requestAuthority != authority else { return }
+        if saved.activate(authority) {
+            frictionOnly = saved.read("frictionOnly", default: false)
+        }
         generation += 1
         requestAuthority = authority
         rows = []

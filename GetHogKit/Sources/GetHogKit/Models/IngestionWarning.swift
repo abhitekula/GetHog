@@ -100,7 +100,7 @@ public enum IngestionWarningSeverity: Sendable, Hashable {
 /// to 2 days and daily for wider ranges."* The row carries no bucket field, so
 /// the window that asked for it is the only thing that can label the axis — and
 /// a sparkline whose x-axis is unlabelled and unknowable is decoration.
-public enum IngestionWarningWindow: String, Sendable, Hashable, CaseIterable, Identifiable {
+public enum IngestionWarningWindow: String, Sendable, Codable, Hashable, CaseIterable, Identifiable {
     case twoDays = "-2d"
     case sevenDays = "-7d"
     case thirtyDays = "-30d"

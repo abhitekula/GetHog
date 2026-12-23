@@ -6,7 +6,7 @@ import SwiftUI
 @Observable
 final class PeopleStore {
 
-    enum Segment: String, CaseIterable, Identifiable {
+    enum Segment: String, Codable, CaseIterable, Identifiable {
         case persons, cohorts
 
         var id: String { rawValue }
@@ -133,7 +133,7 @@ struct PeopleRoot: View {
     @Environment(OpenDetails.self) private var openDetails
 
     @State private var store = PeopleStore()
-    @State private var segment: PeopleStore.Segment = .persons
+    @SavedViewChoice(screen: "people", choice: "segment") private var segment: PeopleStore.Segment = .persons
     @State private var search = ""
 
     /// The open person, and deliberately **not** `@State`.
