@@ -539,7 +539,36 @@ struct DataRow: View {
         }
     }
 
+    @ViewBuilder
     private var titleText: some View {
+        // An email that does not fit on one line breaks at its "@" and nowhere
+        // else: "drill-0805" over "@example.com" rather than a middle-truncated
+        // "drill-08…le.com" in a narrow list column. Breaking anywhere was what
+        // stranded a single letter on its own line, which is why these titles
+        // truncate instead of wrapping.
+        if titleTruncatesMiddle, !typeSize.isAccessibilitySize,
+           let at = title.firstIndex(of: "@"), at != title.startIndex {
+            ViewThatFits(in: .horizontal) {
+                singleLineTitle
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(title[..<at])
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                    Text(title[at...])
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                }
+                .font(Theme.Typography.title)
+                .foregroundStyle(.primary)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(title)
+            }
+        } else {
+            singleLineTitle
+        }
+    }
+
+    private var singleLineTitle: some View {
         Text(title.breakingAtUnderscores)
             .accessibilityLabel(title)
             .font(Theme.Typography.title)
