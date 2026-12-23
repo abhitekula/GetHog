@@ -88,6 +88,73 @@ struct RootView: View {
             #endif
     }
 
+    /// The tab tree with the modifiers that configure it. Split from
+    /// `content`'s chain, which as one expression came within the type
+    /// checker's time limit on a clean build.
+    private var readyTabs: some View {
+        tabs
+            .environment(openDetails)
+            .environment(\.replayPositions, openDetails.replayPositions)
+            .tabViewStyle(.sidebarAdaptable)
+            // **Measured** on iPad Air 11-inch (M4), 820 x 1180, sidebar
+            // open: this adds the system's own Edit button to the sidebar
+            // header at (18, 36, 54.5, 36) - 18 buttons against 17 without
+            // it. The control run kept the `customizationID`s and removed
+            // only this line, and the button went away, which is what makes
+            // the attribution causal rather than coincidental.
+            //
+            // **Measured** on iPhone 17, 402 x 874: nothing. No Edit, no
+            // Customize, no Rearrange anywhere in the rendered tree, and a
+            // 1.2s long press on a tab bar button surfaced no affordance
+            // (183 elements before, 185 after). The API cannot be driven
+            // into the compact bar programmatically either -
+            // `TabCustomization.tabBarVisibility` is get-only. That is why
+            // there is a Settings editor at all.
+            // Regular width only, where there is a sidebar to arrange. The
+            // binding, not the view tree, is what changes across the
+            // boundary, so the single `TabView` stays single.
+            .tabViewCustomization(usesAreaTabs ? nil : $sidebarCustomization)
+            // The five tabs across the top; the grouped sidebar is one
+            // tap away and sits beside the content when opened.
+            .defaultAdaptableTabBarPlacement(.tabBar)
+            // Gives the tab bar's height back to the data while reading down a
+            // long list, which is most of what this app is. It restores itself
+            // on the first upward scroll, so nothing becomes unreachable.
+            .tabBarMinimizeBehavior(.onScrollDown)
+            // Nothing typed into this app is a sentence by default: search
+            // queries are event names, flag keys, emails and URLs, and
+            // autocapitalisation was corrupting every one of them
+            // (`zzzqqq` → `Zzzqqq` across all ~29 search fields, measured
+            // live on both devices). The handful of true prose fields —
+            // annotation text, experiment conclusions, saved-filter names —
+            // opt back in with `.sentences` locally, which wins over this.
+            .textInputAutocapitalization(.never)
+            .autocorrectionDisabled()
+            // On iPhone, Cmd-1..4 follow the user's four product tabs. On
+            // iPad they remain the four authored primary commands; if the
+            // system customization hides one, `open(_:)` routes it through
+            // Search under the same effective compact policy. Settings
+            // takes the platform-conventional comma rather than a fifth
+            // number it would have to compete for.
+            .keyboardActions(rootKeyboardActions)
+    }
+
+    /// Cmd-1 to 4 for the bar's areas, Cmd-comma for Settings, then the iPad
+    /// extras. Typed and kept out of the view chain for the same reason.
+    private var rootKeyboardActions: [KeyboardAction] {
+        let areas: [KeyboardAction] = nav.barAreas.enumerated().map { index, area in
+            // `KeyEquivalent` is expressible by a literal but not
+            // convertible from a `Character`, and the digit here is
+            // computed rather than written out.
+            KeyboardAction(
+                key: KeyEquivalent(Character("\(index + 1)")),
+                title: area.title
+            ) { select(area) }
+        }
+        let settings = KeyboardAction(key: ",", title: AppTab.settings.title) { open(.settings) }
+        return areas + [settings] + iPadKeyboardActions
+    }
+
     private var content: some View {
         Group {
             switch model.phase {
@@ -102,63 +169,7 @@ struct RootView: View {
                 OnboardingView()
 
             case .ready:
-                tabs
-                .environment(openDetails)
-                .environment(\.replayPositions, openDetails.replayPositions)
-                .tabViewStyle(.sidebarAdaptable)
-                // **Measured** on iPad Air 11-inch (M4), 820 x 1180, sidebar
-                // open: this adds the system's own Edit button to the sidebar
-                // header at (18, 36, 54.5, 36) - 18 buttons against 17 without
-                // it. The control run kept the `customizationID`s and removed
-                // only this line, and the button went away, which is what makes
-                // the attribution causal rather than coincidental.
-                //
-                // **Measured** on iPhone 17, 402 x 874: nothing. No Edit, no
-                // Customize, no Rearrange anywhere in the rendered tree, and a
-                // 1.2s long press on a tab bar button surfaced no affordance
-                // (183 elements before, 185 after). The API cannot be driven
-                // into the compact bar programmatically either -
-                // `TabCustomization.tabBarVisibility` is get-only. That is why
-                // there is a Settings editor at all.
-                // Regular width only, where there is a sidebar to arrange. The
-                // binding, not the view tree, is what changes across the
-                // boundary, so the single `TabView` stays single.
-                .tabViewCustomization(usesAreaTabs ? nil : $sidebarCustomization)
-                // The five tabs across the top; the grouped sidebar is one
-                // tap away and sits beside the content when opened.
-                .defaultAdaptableTabBarPlacement(.tabBar)
-                // Gives the tab bar's height back to the data while reading down a
-                // long list, which is most of what this app is. It restores itself
-                // on the first upward scroll, so nothing becomes unreachable.
-                .tabBarMinimizeBehavior(.onScrollDown)
-                // Nothing typed into this app is a sentence by default: search
-                // queries are event names, flag keys, emails and URLs, and
-                // autocapitalisation was corrupting every one of them
-                // (`zzzqqq` → `Zzzqqq` across all ~29 search fields, measured
-                // live on both devices). The handful of true prose fields —
-                // annotation text, experiment conclusions, saved-filter names —
-                // opt back in with `.sentences` locally, which wins over this.
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-                // On iPhone, Cmd-1..4 follow the user's four product tabs. On
-                // iPad they remain the four authored primary commands; if the
-                // system customization hides one, `open(_:)` routes it through
-                // Search under the same effective compact policy. Settings
-                // takes the platform-conventional comma rather than a fifth
-                // number it would have to compete for.
-                .keyboardActions(
-                    nav.barAreas.enumerated().map { index, area in
-                        // `KeyEquivalent` is expressible by a literal but not
-                        // convertible from a `Character`, and the digit here is
-                        // computed rather than written out.
-                        KeyboardAction(
-                            key: KeyEquivalent(Character("\(index + 1)")),
-                            title: area.title
-                        ) { select(area) }
-                    }
-                        + [KeyboardAction(key: ",", title: AppTab.settings.title) { open(.settings) }]
-                        + iPadKeyboardActions
-                )
+                readyTabs
                 // Attached **here**, to the one view in the tree that a resize
                 // never rebuilds, rather than inside the four screens that own
                 // these details. See `presentedDetail`.
