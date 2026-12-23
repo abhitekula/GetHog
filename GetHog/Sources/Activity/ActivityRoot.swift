@@ -35,7 +35,7 @@ struct ActivityRoot: View {
             }
             .projectSubtitle()
             .screenRefreshable { await load() }
-            .searchable(text: $search, placement: .rootScreen, prompt: "Search people and names")
+            .searchable(text: $search, placement: .rootScreen, prompt: "Who changed it, or what changed")
             .task(id: TaskKey(projectID: model.projectID, kind: kind)) { await load() }
     }
 
@@ -64,7 +64,7 @@ struct ActivityRoot: View {
                 systemImage: "clock.arrow.circlepath",
                 message: search.isEmpty
                     ? (kind == .all ? activityCopy.emptyHint : "No one has changed \(kind.plural) yet.")
-                    : "No person or name matches “\(search)”."
+                    : "No change by or to “\(search)” on this page."
             )
         } else if visible.isEmpty {
             ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
