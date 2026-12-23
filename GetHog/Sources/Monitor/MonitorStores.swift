@@ -16,25 +16,70 @@ import SwiftUI
 final class InboxStore {
     var tasks: [AgentTask] = []
     var isLoading = false
+    var isLoadingMore = false
     var error: String?
     var loadedAt: Date?
+    /// Whether PostHog has more tasks past the ones loaded.
+    var hasMore = false
+    private var projectID: Int?
 
+    /// The first page: the saved copy at once, then the live one.
     func load(client: PostHogClient, projectID: Int) async {
+        let endpoint = PostHogAPI.tasks(projectID: projectID)
+        if self.projectID != projectID {
+            self.projectID = projectID
+            tasks = []
+            loadedAt = nil
+            if let saved: (value: Page<AgentTask>, savedAt: Date) = await client.savedCopy(endpoint) {
+                apply(saved.value, replacing: true)
+                loadedAt = saved.savedAt
+                RequestTrace.record("ui inbox-saved")
+            }
+        }
         isLoading = true
         defer { isLoading = false }
         do {
-            let page: Page<AgentTask> = try await client.send(
-                PostHogAPI.tasks(projectID: projectID)
-            )
-            // The list has no archived rows to filter — see `PostHogAPI.tasks`,
-            // where the missing archive parameter is documented — but the field
-            // is honoured rather than ignored in case that changes.
-            tasks = page.results.filter { !$0.archived }
+            let page: Page<AgentTask> = try await client.send(endpoint)
+            guard self.projectID == projectID else { return }
+            apply(page, replacing: true)
             loadedAt = Date()
             error = nil
+            RequestTrace.record("ui inbox-live")
+        } catch is CancellationError {
         } catch {
             self.error = (error as? PostHogError)?.localizedDescription ?? error.localizedDescription
         }
+    }
+
+    /// The next page, appended.
+    func loadMore(client: PostHogClient, projectID: Int) async {
+        guard hasMore, !isLoadingMore, self.projectID == projectID else { return }
+        isLoadingMore = true
+        defer { isLoadingMore = false }
+        do {
+            let page: Page<AgentTask> = try await client.send(
+                PostHogAPI.tasks(projectID: projectID, offset: tasks.count)
+            )
+            guard self.projectID == projectID else { return }
+            apply(page, replacing: false)
+        } catch is CancellationError {
+        } catch {
+            self.error = (error as? PostHogError)?.localizedDescription ?? error.localizedDescription
+        }
+    }
+
+    private func apply(_ page: Page<AgentTask>, replacing: Bool) {
+        // The list has no archived rows to filter — see `PostHogAPI.tasks`,
+        // where the missing archive parameter is documented — but the field
+        // is honoured rather than ignored in case that changes.
+        let fresh = page.results.filter { !$0.archived }
+        if replacing {
+            tasks = fresh
+        } else {
+            let known = Set(tasks.map(\.id))
+            tasks += fresh.filter { !known.contains($0.id) }
+        }
+        hasMore = page.next != nil
     }
 }
 

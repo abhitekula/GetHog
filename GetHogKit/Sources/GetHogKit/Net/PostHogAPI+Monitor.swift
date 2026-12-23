@@ -18,12 +18,13 @@ public extension PostHogAPI {
     /// Archived tasks are **not** reachable here because this client does not
     /// have a documented archive-listing parameter. Rather than ship a tab that
     /// would always read empty, the app shows the active queue and says so.
-    static func tasks(projectID: Int, limit: Int = 50) -> Endpoint {
-        Endpoint(
-            path: "/api/projects/\(projectID)/tasks/",
-            query: [URLQueryItem(name: "limit", value: String(limit))],
-            category: .crud
-        )
+    ///
+    /// Each task carries its full description, measured at about 70 KB, so a
+    /// page of 50 came to 3.4 MB. The default page is 20, with `offset` for more.
+    static func tasks(projectID: Int, limit: Int = 20, offset: Int = 0) -> Endpoint {
+        var query = [URLQueryItem(name: "limit", value: String(limit))]
+        if offset > 0 { query.append(URLQueryItem(name: "offset", value: String(offset))) }
+        return Endpoint(path: "/api/projects/\(projectID)/tasks/", query: query, category: .crud)
     }
 
     /// Findings surfaced by scheduled scouts.

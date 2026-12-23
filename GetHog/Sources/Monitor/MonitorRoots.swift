@@ -53,6 +53,21 @@ struct InboxRoot: View {
                         )
                         .listRowSeparator(.hidden)
                 }
+                // Search filters what is loaded; more is a tap away.
+                if store.hasMore {
+                    Button {
+                        Task { await loadMore() }
+                    } label: {
+                        HStack {
+                            Text(store.isLoadingMore ? "Loading…" : "Show more tasks")
+                            if store.isLoadingMore { ProgressView().controlSize(.small) }
+                        }
+                        .frame(maxWidth: .infinity)
+                    }
+                    .disabled(store.isLoadingMore)
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+                }
                 if let loadedAt = store.loadedAt {
                     FreshnessLabel(date: loadedAt)
                         .listRowBackground(Color.clear)
@@ -125,6 +140,11 @@ struct InboxRoot: View {
     private func load() async {
         guard let client = model.client, let projectID = model.projectID else { return }
         await store.load(client: client, projectID: projectID)
+    }
+
+    private func loadMore() async {
+        guard let client = model.client, let projectID = model.projectID else { return }
+        await store.loadMore(client: client, projectID: projectID)
     }
 }
 

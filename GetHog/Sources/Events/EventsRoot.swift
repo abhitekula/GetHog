@@ -52,6 +52,19 @@ final class EventsStore {
     /// reloads share the first request, while a new client, project, filter, or
     /// submitted search still supersedes it immediately.
     private var inFlightReload: ReloadFlight?
+    /// The rows on screen are the last saved first page, shown while the live
+    /// one loads; the live page replaces them rather than appending.
+    private var showingSavedCopy = false
+
+    /// A first page's lower bound, rounded down to the hour. The bound is only
+    /// a floor under `ORDER BY timestamp DESC LIMIT`, so an hour more of window
+    /// changes no row, and it makes the request the same one for an hour —
+    /// which is what lets the screen open on its saved copy instead of a spinner.
+    static func since(_ pager: EventFeedPager, now: Date = Date()) -> Date {
+        let floor = pager.floor(now: now)
+        guard pager.cursor == nil else { return floor }
+        return Date(timeIntervalSince1970: (floor.timeIntervalSince1970 / 3_600).rounded(.down) * 3_600)
+    }
 
     private struct RequestSignature: Equatable {
         let scope: ProjectPreferenceScope
@@ -131,13 +144,30 @@ final class EventsStore {
             reachedEnd = false
             loadedAt = nil
             loadedSignature = nil
+            showingSavedCopy = false
         }
+        let opensOnSavedCopy = requestChanged && tokens.isEmpty && normalizedSearch == nil
         isLoading = true
         isPaging = false
         failure = nil
 
         let task = Task { @MainActor [weak self] in
             guard let self else { return }
+            // The unfiltered feed opens on its last saved first page. Read
+            // inside the flight, so a second identical reload shares it.
+            if opensOnSavedCopy,
+               let saved: (value: QueryResponse, savedAt: Date) = await client.savedCopy(
+                   PostHogAPI.events(projectID: projectID, limit: self.pageSize, since: Self.since(self.pager),
+                                     before: nil, tokens: [], search: nil)
+               ),
+               token == self.generation, self.events.isEmpty {
+                self.events = saved.value.rows.compactMap(EventRow.init(row:))
+                self.responseColumns = saved.value.columns
+                self.responseRows = saved.value.rows.map(\.values)
+                self.loadedAt = saved.savedAt
+                self.showingSavedCopy = !self.events.isEmpty
+                RequestTrace.record("ui events-saved")
+            }
             await self.performReload(
                 client: client,
                 projectID: projectID,
@@ -192,7 +222,7 @@ final class EventsStore {
                         PostHogAPI.events(
                             projectID: projectID,
                             limit: pageSize,
-                            since: candidatePager.floor(now: Date()),
+                            since: Self.since(candidatePager),
                             before: candidatePager.cursor,
                             tokens: tokens,
                             search: search
@@ -384,7 +414,7 @@ final class EventsStore {
                 PostHogAPI.events(
                     projectID: projectID,
                     limit: pageSize,
-                    since: pager.floor(now: Date()),
+                    since: Self.since(pager),
                     before: pager.cursor,
                     tokens: tokens,
                     search: search
@@ -398,7 +428,14 @@ final class EventsStore {
                 return false
             }
             let page = response.rows.compactMap(EventRow.init(row:))
+            if showingSavedCopy {
+                showingSavedCopy = false
+                events = []
+                responseColumns = []
+                responseRows = []
+            }
             events.append(contentsOf: page)
+            RequestTrace.record("ui events-live")
 
             // Every page of this feed is the same SELECT, so the columns are
             // the same each time; taking the first non-empty set rather than
