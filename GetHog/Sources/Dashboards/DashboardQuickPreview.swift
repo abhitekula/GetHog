@@ -119,6 +119,24 @@ struct DashboardQuickPreviewPresentation: Equatable {
     }
 }
 
+/// Reads the preview store in the preview's own body.
+///
+/// The menu preview used to be handed a state worked out by the list's body.
+/// The system hosts that preview apart from the list and redraws it only when
+/// the list happens to be rebuilt with it, so a cached dashboard that arrived
+/// after the press left the card without its tiles; on iPhone, since the area
+/// tabs own the stack, it never redrew at all. Reading the store here makes
+/// the preview depend on it directly.
+struct DashboardQuickPreviewHost: View {
+    let summary: DashboardSummary
+    let store: DashboardPreviewStore
+    let scope: DashboardPreviewScope?
+
+    var body: some View {
+        DashboardQuickPreview(summary: summary, state: store.state(for: scope))
+    }
+}
+
 struct DashboardQuickPreview: View {
     let summary: DashboardSummary
     let state: QuickPreviewEnrichment<Dashboard>

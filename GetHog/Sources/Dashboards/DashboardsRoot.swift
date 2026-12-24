@@ -578,9 +578,10 @@ struct DashboardsRoot: View {
             DashboardPreviewScope(authority: $0, dashboardID: dashboard.id)
         }
         return row().quickPreview {
-            DashboardQuickPreview(
+            DashboardQuickPreviewHost(
                 summary: dashboard,
-                state: quickPreviewStore.state(for: scope)
+                store: quickPreviewStore,
+                scope: scope
             )
                 .task(id: scope) {
                     await quickPreviewStore.activate(client: model.client, scope: scope)
