@@ -266,6 +266,7 @@ struct MacShellStructureTests {
             backing: .buffered,
             defer: false
         )
+        window.isReleasedWhenClosed = false
         window.contentViewController = controller
         controller.view.translatesAutoresizingMaskIntoConstraints = false
         window.orderBack(nil)
@@ -308,6 +309,7 @@ struct MacShellStructureTests {
             backing: .buffered,
             defer: false
         )
+        window.isReleasedWhenClosed = false
         window.contentViewController = controller
         controller.view.translatesAutoresizingMaskIntoConstraints = false
         window.orderBack(nil)
@@ -415,6 +417,7 @@ struct MacShellStructureTests {
             backing: .buffered,
             defer: false
         )
+        window.isReleasedWhenClosed = false
         window.contentViewController = controller
         window.alphaValue = 0.01
         window.makeKeyAndOrderFront(nil)
@@ -604,6 +607,7 @@ struct CompactClickmapCompositionTests {
             backing: .buffered,
             defer: false
         )
+        window.isReleasedWhenClosed = false
         window.contentViewController = controller
         window.setFrame(
             NSRect(x: 80, y: 80, width: 640, height: 480),

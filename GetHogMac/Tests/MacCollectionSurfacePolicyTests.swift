@@ -52,6 +52,7 @@ struct MacCollectionSurfacePolicyTests {
             backing: .buffered,
             defer: false
         )
+        window.isReleasedWhenClosed = false
         window.contentViewController = controller
         window.setContentSize(CGSize(width: available, height: 80))
         window.orderBack(nil)

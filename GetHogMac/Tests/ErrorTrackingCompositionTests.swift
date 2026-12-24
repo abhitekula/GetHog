@@ -123,6 +123,7 @@ struct ErrorTrackingCompositionTests {
             backing: .buffered,
             defer: false
         )
+        window.isReleasedWhenClosed = false
         window.contentViewController = controller
         window.setContentSize(CGSize(width: contentWidth, height: 700))
         window.alphaValue = 0.01
@@ -180,8 +181,10 @@ struct ErrorTrackingCompositionTests {
         return request.results?.compactMap { $0.topCandidates(1).first?.string } ?? []
     }
 
+    /// The regular Mac split is `MacRegularListDetailSplit`, whose one AppKit
+    /// view is the divider's accessibility slider.
     private func splitViewCount(in view: NSView) -> Int {
-        (view is NSSplitView ? 1 : 0)
+        (view is NSSplitView || view is NSSlider ? 1 : 0)
             + view.subviews.reduce(0) { $0 + splitViewCount(in: $1) }
     }
 }

@@ -23,12 +23,22 @@ private actor DashboardListRefreshTransport: HTTPTransport {
     }
 }
 
+/// Sessions asks for replay summaries after each page of recordings. These
+/// fixtures number the recordings pages only, and leave the summaries
+/// unavailable, which the list is built to do without.
+private func requireRecordingsPage(_ request: URLRequest) throws {
+    guard request.url?.path.contains("session_recordings") == true else {
+        throw PostHogError.transport("Synthetic summaries unavailable")
+    }
+}
+
 private actor SessionsRefreshTransport: HTTPTransport {
     private var requestCount = 0
 
     func requests() -> Int { requestCount }
 
     func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
+        try requireRecordingsPage(request)
         requestCount += 1
         if requestCount == 2 {
             throw PostHogError.transport("Synthetic sessions refresh failed")
@@ -91,6 +101,7 @@ private actor SessionsFilterChangeTransport: HTTPTransport {
     }
 
     func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
+        try requireRecordingsPage(request)
         requestCount += 1
         let requestNumber = requestCount
         if requestNumber == 2 {
@@ -130,6 +141,16 @@ private func staleRefreshClient(
         auth: PersonalKeyAuthProvider(key: "synthetic-mac-key", region: region),
         transport: transport
     )
+}
+
+/// Saves its filters in a suite of its own, so one test's filter is not
+/// restored into the next.
+@MainActor
+private func isolatedSessionsStore(_ name: String = #function) -> SessionsStore {
+    let suite = "StaleRefreshPreservationTests.\(name)"
+    let defaults = UserDefaults(suiteName: suite)!
+    defaults.removePersistentDomain(forName: suite)
+    return SessionsStore(preferences: SessionsPreferences(defaults: defaults))
 }
 
 private let staleRefreshAuthority = ResourceRequestAuthority(
@@ -192,7 +213,7 @@ struct StaleRefreshPreservationTests {
 
     @Test("sessions same-filter refresh keeps rows and exposes retry state")
     func sessionsRefreshFailurePreservesRows() async {
-        let store = SessionsStore()
+        let store = isolatedSessionsStore()
         let transport = SessionsRefreshTransport()
         let client = staleRefreshClient(transport)
 
@@ -271,7 +292,7 @@ struct StaleRefreshPreservationTests {
 
     @Test("sessions filter edit retires rows and paging before replacement load")
     func sessionsFilterEditInvalidatesPaging() async {
-        let store = SessionsStore()
+        let store = isolatedSessionsStore()
         let transport = SessionsRefreshTransport()
         let client = staleRefreshClient(transport)
 
@@ -290,7 +311,7 @@ struct StaleRefreshPreservationTests {
 
     @Test("sessions filter edit clears rows and rejects a held refresh before replacement")
     func sessionsFilterEditInvalidatesHeldRefresh() async {
-        let store = SessionsStore()
+        let store = isolatedSessionsStore()
         let transport = SessionsFilterChangeTransport()
         let client = staleRefreshClient(transport)
 
