@@ -1,8 +1,8 @@
 # GetHog privacy policy
 
-**Effective: August 5, 2026**
+**Effective: December 24, 2026**
 
-GetHog is a native iPhone and iPad client for PostHog, published by
+GetHog is a native client for PostHog on Apple devices, published by
 Automorphism, LLC. It is an independent community project and is not
 affiliated with, endorsed by, or maintained by PostHog. This policy describes
 what the app does with data, which is short to describe because the app is
@@ -12,8 +12,9 @@ built not to have any of it.
 
 Nothing. GetHog has no backend, no analytics, no telemetry, no crash
 reporting, no advertising, and no tracking of any kind. Automorphism, LLC
-operates no servers for this app and receives no data from it — not your API
-key, not your analytics data, not even the fact that you installed it.
+receives no data from the app — not your sign-in, not your API key, not your
+analytics data, not even the fact that you installed it. The one web page
+involved in signing in is described under "Signing in" below.
 
 ## Where your data goes
 
@@ -24,14 +25,30 @@ else. What PostHog does with your account and its data is governed by your
 agreement with PostHog, described in the
 [PostHog privacy policy](https://posthog.com/privacy).
 
-## Your API key
+## Signing in
 
-Your PostHog personal API key is stored in your device's Keychain and never
-leaves the device except as the authorization header on requests to the
-PostHog host you chose. Revealing the stored key in Settings can be gated
-behind Face ID; the Face ID check happens entirely on the device, as it always
-does. Signing out deletes the key from the Keychain along with every cache
-the app has written.
+You can connect in one of two ways:
+
+- **Sign in with PostHog Cloud.** The app opens PostHog's own sign-in page in
+  a private browser window. You enter your password there, not in GetHog, and
+  you choose which permissions to allow. PostHog then gives the app an access
+  token.
+- **A personal API key** that you create in PostHog and paste into the app.
+  Self-hosted PostHog uses this way only.
+
+The token or key is stored in your device's Keychain and is sent only to the
+PostHog host you connected to. Revealing a stored API key in Settings can be
+gated behind Face ID; the Face ID check happens entirely on the device, as it
+always does. Signing out deletes the token or key from the Keychain along with
+every cache the app has written.
+
+PostHog Cloud sign-in ends by returning you to the app through a web address
+at automorphism.app, the publisher's website. Your device normally hands that
+address straight to GetHog without loading it. If it cannot, a plain "Return
+to GetHog" page opens in the browser window instead. That page is hosted by
+Cloudflare, which counts page visits for the website as a whole. The address
+carries a one-time code from PostHog, which cannot be used without a matching
+secret that GetHog keeps on your device and sends only to PostHog.
 
 ## Data kept on the device
 
