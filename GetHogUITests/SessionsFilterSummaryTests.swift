@@ -124,7 +124,7 @@ final class SessionsFilterSummaryTests: XCTestCase {
         )
         app.buttons["Done"].tap()
 
-        let sentence = app.staticTexts["Showing excluding test users."]
+        let sentence = app.staticTexts["Excluding test users"]
         let clear = app.buttons["Clear all session filters"]
         XCTAssertTrue(DemoLaunch.wait(for: sentence), "The active-filter sentence did not render.")
         XCTAssertTrue(DemoLaunch.wait(for: clear), "The active-filter Clear action did not render.")
@@ -180,7 +180,7 @@ final class SessionsFilterSummaryTests: XCTestCase {
         app.launch()
         XCTAssertTrue(DemoLaunch.wait(for: app.navigationBars["Sessions"]))
 
-        let restored = app.staticTexts["Showing excluding test users."]
+        let restored = app.staticTexts["Excluding test users"]
         XCTAssertTrue(
             DemoLaunch.wait(for: restored),
             "The active project's test-user exclusion did not survive relaunch."
