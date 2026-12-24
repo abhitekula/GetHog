@@ -1583,7 +1583,7 @@ struct DemoTransport: HTTPTransport {
         // detail path fails as a *decoding* error — which reads on screen as a
         // broken insight rather than as a missing fixture.
         if path.contains("/insights/") {
-            guard path.hasSuffix("/insights/") else { return firstResult(in: "insights_list") }
+            guard path.hasSuffix("/insights/") else { return insightDetail(for: path) }
             return insightPage(query: query)
         }
         // The list/detail split again, but the detail cannot be `firstResult`:
@@ -1809,6 +1809,24 @@ struct DemoTransport: HTTPTransport {
                 status: 500
             )
         }
+        return Reply(data)
+    }
+
+    /// The insight a detail path names, or the first one for an id the list
+    /// does not hold.
+    ///
+    /// Always serving the first drew one insight under every other's name:
+    /// Today's picker takes four, and each came back as the same card.
+    private static func insightDetail(for path: String) -> Reply {
+        guard let page = loadData("insights_list"),
+              let object = try? JSONSerialization.jsonObject(with: page) as? [String: Any],
+              let results = object["results"] as? [[String: Any]],
+              let row = results.first(where: { row in
+                  guard let id = row["id"] as? Int else { return false }
+                  return path.contains("/insights/\(id)/")
+              }),
+              let data = try? JSONSerialization.data(withJSONObject: row)
+        else { return firstResult(in: "insights_list") }
         return Reply(data)
     }
 

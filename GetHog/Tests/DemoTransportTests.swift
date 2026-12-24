@@ -2411,6 +2411,19 @@ extension DemoTransportTests {
         }
     }
 
+    /// Today's "your numbers" asks for each picked insight by numeric id, and
+    /// every one of them used to come back as the first insight in the list.
+    @Test("an insight asked for by id is the insight that comes back", arguments: [710101, 710102])
+    func insightByIDIsMatched(id: Int) async throws {
+        for endpoint in [
+            PostHogAPI.insight(projectID: Self.projectID, insightID: id),
+            PostHogAPI.computeInsight(projectID: Self.projectID, insightID: id),
+        ] {
+            let insight = try JSONDecoder().decode(Insight.self, from: try await fixture(for: endpoint))
+            #expect(insight.id == id)
+        }
+    }
+
     /// The embedded chart, and the reason the notebook needed a fourth route it
     /// did not obviously need.
     ///
