@@ -514,6 +514,7 @@ class ScreenshotCase: XCTestCase {
     func capture(
         launching open: (Screenshot.Configuration) -> XCUIApplication,
         steps: [ScreenshotStep],
+        in wanted: [Screenshot.Configuration] = Screenshot.Configuration.allCases,
         file: StaticString = #filePath,
         line: UInt = #line
     ) {
@@ -523,7 +524,7 @@ class ScreenshotCase: XCTestCase {
         // app it never launched. One failure, named, and nothing else attempted.
         guard ExclusiveRun.claim(file: file, line: line) else { return }
 
-        let configurations = Screenshot.Configuration.allCases.filter(\.appliesToThisDevice)
+        let configurations = wanted.filter(\.appliesToThisDevice)
         let riders = configurations.filter { !$0.needsOwnLaunch }
 
         if !riders.isEmpty {
