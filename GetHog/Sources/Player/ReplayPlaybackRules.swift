@@ -105,6 +105,12 @@ struct ReplaySeekGate {
 
     var isIdle: Bool { inFlight == nil }
 
+    /// Idle, or waiting on a seek past `patience` that is never coming.
+    func isSettled(now: TimeInterval) -> Bool {
+        guard let inFlight else { return true }
+        return now - inFlight.sentAt >= Self.patience
+    }
+
     /// A scrub preview: sent now when nothing is in flight, otherwise kept
     /// as the one target to send next, replacing any older one.
     mutating func preview(_ target: TimeInterval, now: TimeInterval) -> Seek? {

@@ -217,6 +217,71 @@ struct ReplayControllerPlaybackTests {
         #expect(controller.currentTime == 20)
     }
 
+    @Test("rewinding into a gap after a skip plays what the viewer asked for")
+    func rewindAfterSkipHolds() {
+        let controller = playingController(totalSeconds: 600)
+        controller.setSkipInactive(true)
+        controller.updateActivity(interactions: [5, 300, 301], buffered: 600, isComplete: true)
+        controller.handle(message: ["type": "time", "currentTime": 6_000.0])
+        #expect(controller.currentTime == 299)
+        controller.handle(message: ["type": "seeked", "token": 1])
+        controller.handle(message: ["type": "time", "currentTime": 299_000.0])
+
+        // Back 10 seconds lands 11 s before the next interaction: still a gap
+        // by the rule, but the viewer put the playhead there.
+        controller.seek(to: 289)
+        controller.handle(message: ["type": "seeked", "token": 2])
+        controller.handle(message: ["type": "time", "currentTime": 289_000.0])
+        controller.handle(message: ["type": "time", "currentTime": 290_000.0])
+        #expect(controller.currentTime == 290)
+    }
+
+    @Test("the hold ends at the next interaction, and skipping resumes after it")
+    func holdReleases() {
+        let controller = playingController(totalSeconds: 900)
+        controller.setSkipInactive(true)
+        controller.updateActivity(interactions: [5, 300, 800], buffered: 900, isComplete: true)
+
+        controller.seek(to: 100)
+        controller.handle(message: ["type": "seeked", "token": 1])
+        controller.handle(message: ["type": "time", "currentTime": 100_000.0])
+        #expect(controller.currentTime == 100)
+
+        controller.handle(message: ["type": "time", "currentTime": 300_500.0])
+        #expect(controller.currentTime == 799)
+    }
+
+    @Test("switching skip on clears a hold; a hand-off seek never sets one")
+    func toggleAndHandoffSkip() {
+        let controller = playingController(totalSeconds: 600)
+        controller.updateActivity(interactions: [5, 300], buffered: 600, isComplete: true)
+        controller.seek(to: 100)
+        controller.handle(message: ["type": "seeked", "token": 1])
+        controller.handle(message: ["type": "time", "currentTime": 100_000.0])
+        controller.setSkipInactive(true)
+        #expect(controller.currentTime == 299)
+
+        let handoff = playingController(totalSeconds: 600)
+        handoff.setSkipInactive(true)
+        handoff.updateActivity(interactions: [5, 300], buffered: 600, isComplete: true)
+        handoff.seek(to: 100, resume: true, byViewer: false)
+        handoff.handle(message: ["type": "seeked", "token": 1])
+        handoff.handle(message: ["type": "time", "currentTime": 100_000.0])
+        #expect(handoff.currentTime == 299)
+    }
+
+    @Test("trailing inactivity skips to the end at any speed")
+    func trailingAtSpeed() {
+        let controller = playingController(totalSeconds: 600)
+        controller.setSpeed(4)
+        controller.setSkipInactive(true)
+        controller.updateActivity(interactions: [5], buffered: 600, isComplete: true)
+
+        controller.handle(message: ["type": "time", "currentTime": 6_000.0])
+
+        #expect(controller.currentTime == 600)
+    }
+
     @Test("scrub previews leave the published clock alone; the commit moves it")
     func previewsDoNotMoveClock() {
         let controller = playingController(totalSeconds: 600)

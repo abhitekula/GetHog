@@ -81,7 +81,8 @@ struct SessionDetailView: View {
               player.playerDuration + 0.25 >= position.seconds
         else { return }
         pendingResume = nil
-        player.seek(to: position.seconds, resume: position.wasPlaying)
+        // A hand-back to where the viewer already was, not a new choice.
+        player.seek(to: position.seconds, resume: position.wasPlaying, byViewer: false)
     }
 
     private var replayWebURL: URL? {

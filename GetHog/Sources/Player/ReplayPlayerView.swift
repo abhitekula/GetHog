@@ -166,6 +166,11 @@ final class ReplayPlayerController {
     /// Asks the loader for more of the recording when a gap runs past it.
     @ObservationIgnored var onCoverageNeeded: ((TimeInterval) -> Void)?
     @ObservationIgnored private var lastCoverageAsk: TimeInterval?
+    /// After the viewer puts the playhead somewhere — back 10 seconds, a
+    /// marker, a scrub — skipping waits until the next interaction after
+    /// that point. Without it, rewinding into a gap jumped straight forward
+    /// again before a frame of what they asked for was on screen.
+    @ObservationIgnored private var skipHold: TimeInterval?
     @ObservationIgnored private var seekGate = ReplaySeekGate()
     #if DEBUG && os(iOS)
     @ObservationIgnored private var probeCallSyncMaxMS: Double = 0
@@ -265,6 +270,7 @@ final class ReplayPlayerController {
         seekGate.reset()
         skipStatus = nil
         lastCoverageAsk = nil
+        skipHold = nil
         if autostarts {
             preparedPlayback = (position: 0, speed: speed, resume: true)
         }
@@ -289,6 +295,7 @@ final class ReplayPlayerController {
         seekGate.reset()
         skipStatus = nil
         lastCoverageAsk = nil
+        skipHold = nil
     }
 
     /// Rebuilds rrweb against an archive whose origin moved earlier while
@@ -514,7 +521,7 @@ final class ReplayPlayerController {
         guard isReady else { return }
         if didFinish {
             didFinish = false
-            seek(to: 0, resume: true)
+            seek(to: 0, resume: true, byViewer: false)
             return
         }
         isPlaying = true
@@ -528,11 +535,20 @@ final class ReplayPlayerController {
         evaluate("window.GetHogReplay.pause();")
     }
 
-    func seek(to seconds: TimeInterval, resume: Bool? = nil) {
+    /// - Parameter byViewer: whether a person chose this moment. Their seeks
+    ///   hold skipping off until the next interaction after the target; a
+    ///   skip's own jump and the hand-offs that restore a position someone
+    ///   was already at (into and out of full screen, back to the screen)
+    ///   pass `false`, so a skip in progress carries on across them.
+    func seek(to seconds: TimeInterval, resume: Bool? = nil, byViewer: Bool = true) {
         guard isReady else { return }
         let shouldResumeIntent = resume ?? isPlaying
         isPlaying = shouldResumeIntent
         let target = max(0, seconds)
+        if byViewer {
+            skipHold = ReplayInactivitySkip.firstInteraction(after: target, in: activity.interactions)
+                ?? .infinity
+        }
         beginSeek(to: target)
         skipStatus = nil
         let seek = seekGate.commit(target, now: ProcessInfo.processInfo.systemUptime)
@@ -598,9 +614,12 @@ final class ReplayPlayerController {
     /// off. Turning it on in the middle of a gap jumps at once.
     func setSkipInactive(_ value: Bool) {
         skipInactive = value
+        // Switching it on is itself a request to skip from here.
+        skipHold = nil
         if !value { skipStatus = nil }
         evaluateSkip()
     }
+
 
     /// Updates what the skip rule knows about activity and coverage. The
     /// renderer's own duration caps the coverage, so a jump never lands past
@@ -620,8 +639,13 @@ final class ReplayPlayerController {
     private func evaluateSkip() {
         guard skipInactive else { return }
         guard isReady, isPlaying, !isScrubbing, !didFinish,
-              pendingSeekAcknowledgement == nil, seekGate.isIdle
+              pendingSeekAcknowledgement == nil,
+              seekGate.isSettled(now: ProcessInfo.processInfo.systemUptime)
         else { return }
+        if let skipHold {
+            guard currentTime >= skipHold else { return }
+            self.skipHold = nil
+        }
         var renderer = activity
         renderer.coverage = min(activity.coverage, playerDuration)
         renderer.duration = playerDuration
@@ -637,7 +661,7 @@ final class ReplayPlayerController {
             if skipStatus != nil { skipStatus = nil }
         case .jump(let target):
             RequestTrace.record(String(format: "ui replay-skip %.1f->%.1f", currentTime, target))
-            seek(to: target, resume: true)
+            seek(to: target, resume: true, byViewer: false)
         case .awaitCoverage(let through):
             if skipStatus != Self.skipLoadingStatus { skipStatus = Self.skipLoadingStatus }
             guard lastCoverageAsk != through else { return }
@@ -756,7 +780,7 @@ final class ReplayPlayerController {
         guard isReady, let preparedPlayback else { return }
         self.preparedPlayback = nil
         setSpeed(preparedPlayback.speed)
-        seek(to: preparedPlayback.position, resume: preparedPlayback.resume)
+        seek(to: preparedPlayback.position, resume: preparedPlayback.resume, byViewer: false)
         isPlaying = preparedPlayback.resume
         didRestorePreparedPlayback = true
     }
@@ -1214,7 +1238,7 @@ struct ReplayPlayerView: View {
                 initialResume: resumeAfterExpansion,
                 markers: markers,
                 onClose: { position, wasPlaying in
-                    seek(to: position, resume: wasPlaying)
+                    seek(to: position, resume: wasPlaying, byViewer: false)
                     // The inline stage sat behind the cover through all of
                     // this; if its frame settled while covered, its scale is
                     // stale — observed as a black canvas until a manual seek.
@@ -1535,7 +1559,7 @@ struct ReplayPlayerView: View {
                 initialResume: resumeAfterExpansion,
                 markers: markers,
                 onClose: { position, wasPlaying in
-                    seek(to: position, resume: wasPlaying)
+                    seek(to: position, resume: wasPlaying, byViewer: false)
                     controller.refit()
                 },
                 closeAction: { [weak replayWindow] in
@@ -1552,7 +1576,7 @@ struct ReplayPlayerView: View {
     }
 
     /// Seeks within the buffer immediately and pulls the rest in behind it.
-    private func seek(to seconds: TimeInterval, resume: Bool? = nil) {
+    private func seek(to seconds: TimeInterval, resume: Bool? = nil, byViewer: Bool = true) {
         let target = min(max(0, seconds), max(0, duration))
         let shouldResume = resume ?? controller.isPlaying
         switch seekArbiter.requestProgrammatic(
@@ -1563,9 +1587,9 @@ struct ReplayPlayerView: View {
         ) {
         case .waiting:
             loader.ensureCoverage(upTo: target + ReplayLoader.prefetchLead)
-            controller.seek(to: max(0, loader.bufferedSeconds - 1), resume: false)
+            controller.seek(to: max(0, loader.bufferedSeconds - 1), resume: false, byViewer: byViewer)
         case .seek:
-            controller.seek(to: target, resume: shouldResume)
+            controller.seek(to: target, resume: shouldResume, byViewer: byViewer)
         }
     }
 

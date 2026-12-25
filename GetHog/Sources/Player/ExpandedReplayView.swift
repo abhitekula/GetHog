@@ -207,13 +207,13 @@ struct ExpandedReplayView: View {
         let target = min(max(0, initialPosition), max(0, duration))
         guard controller.playerDuration + 0.25 >= target else { return }
         didRestoreInitialPosition = true
-        seek(to: target, resume: initialResume)
+        seek(to: target, resume: initialResume, byViewer: false)
         // Belt and braces for the goto's play flag: a no-op when it was
         // honoured, the recovery when it was not.
         if initialResume { controller.play() }
     }
 
-    private func seek(to seconds: TimeInterval, resume: Bool? = nil) {
+    private func seek(to seconds: TimeInterval, resume: Bool? = nil, byViewer: Bool = true) {
         let target = min(max(0, seconds), max(0, duration))
         let shouldResume = resume ?? controller.isPlaying
         switch seekArbiter.requestProgrammatic(
@@ -224,9 +224,9 @@ struct ExpandedReplayView: View {
         ) {
         case .waiting:
             requestCoverage(for: target)
-            controller.seek(to: max(0, loader.bufferedSeconds - 1), resume: false)
+            controller.seek(to: max(0, loader.bufferedSeconds - 1), resume: false, byViewer: byViewer)
         case .seek:
-            controller.seek(to: target, resume: shouldResume)
+            controller.seek(to: target, resume: shouldResume, byViewer: byViewer)
         }
     }
 
