@@ -166,6 +166,17 @@ final class ReplayLoader {
     /// `pending` is drained into the web player and then discarded.
     private(set) var diagnostics = ReplayDiagnostics()
 
+    /// Timestamps (ms) of every user interaction fetched so far, sorted. The
+    /// skip-inactive rule reads these instead of rrweb walking its whole event
+    /// list on every event it plays.
+    @ObservationIgnored private(set) var interactionTimestampsMS: [Double] = []
+
+    /// `interactionTimestampsMS` as offsets in seconds from the first event.
+    var interactionOffsets: [TimeInterval] {
+        guard let firstTimestampMS else { return [] }
+        return interactionTimestampsMS.map { ($0 - firstTimestampMS) / 1_000 }
+    }
+
     private(set) var loadedRangeCount = 0
     private(set) var rangeCount = 0
 
@@ -307,6 +318,7 @@ final class ReplayLoader {
         archiveDeliveryLedger.reset()
         archiveDeliveryRevision &+= 1
         diagnostics = ReplayDiagnostics()
+        interactionTimestampsMS = []
         replayStart = nil
         bufferedSeconds = 0
         loadedRangeCount = 0
@@ -398,6 +410,10 @@ final class ReplayLoader {
         }.map(\.element)
         let previousFirstTimestampMS = firstTimestampMS
         archivedEvents = Self.mergedArchivedEvents(archivedEvents, with: archiveBatch)
+        interactionTimestampsMS = Self.mergedSorted(
+            interactionTimestampsMS,
+            archiveBatch.lazy.filter(\.isUserInteraction).map(\.timestamp)
+        )
         let newFirstTimestampMS = archivedEvents.first?.timestamp
         if let previousFirstTimestampMS,
            let newFirstTimestampMS,
@@ -436,6 +452,27 @@ final class ReplayLoader {
         } else if isComplete {
             availability = .noData
         }
+    }
+
+    static func mergedSorted(_ existing: [Double], _ incoming: some Sequence<Double>) -> [Double] {
+        let incoming = Array(incoming)
+        guard !incoming.isEmpty else { return existing }
+        var merged: [Double] = []
+        merged.reserveCapacity(existing.count + incoming.count)
+        var left = 0
+        var right = 0
+        while left < existing.count, right < incoming.count {
+            if existing[left] <= incoming[right] {
+                merged.append(existing[left])
+                left += 1
+            } else {
+                merged.append(incoming[right])
+                right += 1
+            }
+        }
+        merged.append(contentsOf: existing[left...])
+        merged.append(contentsOf: incoming[right...])
+        return merged
     }
 
     /// Merges timestamp-sorted archive batches while preserving source order for

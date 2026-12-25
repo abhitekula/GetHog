@@ -130,6 +130,7 @@ struct ExpandedReplayView: View {
             .onChange(of: controller.currentTime) { _, now in
                 requestCoverage(for: now)
             }
+            .replayInactivitySkipping(controller: controller, loader: loader)
             .onChange(of: loader.bufferedSeconds) { _, buffered in
                 guard case .seek(let target, let resume) = seekArbiter.coverageAdvanced(
                     to: buffered

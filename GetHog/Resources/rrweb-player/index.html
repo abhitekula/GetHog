@@ -48,9 +48,6 @@
   var stage = document.getElementById("stage");
   var player = null;
   var rendererGeneration = null;
-  // rrweb-player only exposes a *toggle* for skip-inactive, so the absolute
-  // value the native switch is bound to has to be mirrored here.
-  var skipInactive = false;
 
   function post(message) {
     try {
@@ -214,7 +211,6 @@
         if (player) { api.teardown(); }
 
         var size = stageSize();
-        skipInactive = !!options.skipInactive;
 
         player = new Player({
           target: stage,
@@ -225,7 +221,12 @@
             autoPlay: false,
             showController: false,
             speed: options.speed || 1,
-            skipInactive: skipInactive,
+            // Always off. rrweb's own skip looks for the next interaction by
+            // walking the whole event list from the start on every event it
+            // plays, then fast-forwards through the gap at up to 360x rather
+            // than jumping it. The app jumps gaps itself, from an index of
+            // interaction times it keeps as chunks arrive.
+            skipInactive: false,
             // Honours Reduce Motion: the cursor trail is decorative movement.
             mouseTail: options.mouseTail === false
               ? false
@@ -313,17 +314,6 @@
       try { player.setSpeed(speed); } catch (e) { fail("speed", e); }
     },
 
-    setSkipInactive: function (value) {
-      if (!player) return;
-      value = !!value;
-      if (value === skipInactive) return;
-      try {
-        player.toggleSkipInactive();
-        skipInactive = value;
-      } catch (e) {
-        fail("skipInactive", e);
-      }
-    },
 
     resize: function () {
       if (!player) return;

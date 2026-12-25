@@ -153,8 +153,19 @@ final class ReplayPlayerController {
 
     private(set) var speed: Double = 1
     private(set) var skipInactive = false
+    /// Shown under the scrubber while skip-inactive waits for the end of a
+    /// gap to load.
+    private(set) var skipStatus: String?
+
+    static let skipLoadingStatus = "Loading the next activity…"
 
     @ObservationIgnored var isScrubbing = false
+    /// Where the user was active, kept current by the view that owns the
+    /// loader. Read by the skip-inactive rule on every playhead tick.
+    @ObservationIgnored private var activity = ReplayActivity()
+    /// Asks the loader for more of the recording when a gap runs past it.
+    @ObservationIgnored var onCoverageNeeded: ((TimeInterval) -> Void)?
+    @ObservationIgnored private var lastCoverageAsk: TimeInterval?
     @ObservationIgnored private var seekGate = ReplaySeekGate()
 
     @ObservationIgnored private weak var webView: WKWebView?
@@ -249,6 +260,8 @@ final class ReplayPlayerController {
         preparedPlayback = nil
         didRestorePreparedPlayback = false
         seekGate.reset()
+        skipStatus = nil
+        lastCoverageAsk = nil
         if autostarts {
             preparedPlayback = (position: 0, speed: speed, resume: true)
         }
@@ -271,6 +284,8 @@ final class ReplayPlayerController {
         preparedPlayback = nil
         didRestorePreparedPlayback = false
         seekGate.reset()
+        skipStatus = nil
+        lastCoverageAsk = nil
     }
 
     /// Rebuilds rrweb against an archive whose origin moved earlier while
@@ -307,7 +322,6 @@ final class ReplayPlayerController {
         self.colorScheme = colorScheme
         let acceptedGeneration = submissionGeneration
         let acceptedSpeed = speed
-        let acceptedSkipInactive = skipInactive
         let acceptedReduceMotion = reduceMotion
         let acceptedColorScheme = colorScheme
 
@@ -329,7 +343,6 @@ final class ReplayPlayerController {
                 let options = """
                     {"speed": \(acceptedSpeed), \
                     "mouseTail": \(acceptedReduceMotion ? "false" : "true"), \
-                    "skipInactive": \(acceptedSkipInactive), \
                     "rendererGeneration": \(acceptedGeneration), \
                     "probe": \(self.probesRenderer), \
                     "tailColor": "\(Self.cssHex(Theme.accent, in: acceptedColorScheme))"}
@@ -433,6 +446,7 @@ final class ReplayPlayerController {
         }
         isPlaying = true
         evaluate("window.GetHogReplay.play();")
+        evaluateSkip()
     }
 
     func pause() {
@@ -447,6 +461,7 @@ final class ReplayPlayerController {
         isPlaying = shouldResumeIntent
         let target = max(0, seconds)
         beginSeek(to: target)
+        skipStatus = nil
         let seek = seekGate.commit(target, now: ProcessInfo.processInfo.systemUptime)
         sendSeek(seek, resume: shouldResumeIntent)
     }
@@ -506,10 +521,56 @@ final class ReplayPlayerController {
         evaluate("window.GetHogReplay.setSpeed(\(value));")
     }
 
+    /// The switch is the app's alone now: rrweb boots with its own skipping
+    /// off. Turning it on in the middle of a gap jumps at once.
     func setSkipInactive(_ value: Bool) {
         skipInactive = value
-        guard isReady else { return }
-        evaluate("window.GetHogReplay.setSkipInactive(\(value));")
+        if !value { skipStatus = nil }
+        evaluateSkip()
+    }
+
+    /// Updates what the skip rule knows about activity and coverage. The
+    /// renderer's own duration caps the coverage, so a jump never lands past
+    /// what this instance has been handed — the full-screen player is fed
+    /// behind the loader.
+    func updateActivity(
+        interactions: [TimeInterval],
+        buffered: TimeInterval,
+        isComplete: Bool
+    ) {
+        activity.interactions = interactions
+        activity.coverage = buffered
+        activity.isComplete = isComplete
+        evaluateSkip()
+    }
+
+    private func evaluateSkip() {
+        guard skipInactive else { return }
+        guard isReady, isPlaying, !isScrubbing, !didFinish,
+              pendingSeekAcknowledgement == nil, seekGate.isIdle
+        else { return }
+        var renderer = activity
+        renderer.coverage = min(activity.coverage, playerDuration)
+        renderer.duration = playerDuration
+        // Complete only once this renderer holds everything fetched.
+        renderer.isComplete = activity.isComplete && activity.coverage <= playerDuration + 0.5
+        switch ReplayInactivitySkip.decide(
+            position: currentTime,
+            speed: speed,
+            activity: renderer,
+            lookahead: ReplayLoader.prefetchLead
+        ) {
+        case .none:
+            if skipStatus != nil { skipStatus = nil }
+        case .jump(let target):
+            RequestTrace.record(String(format: "ui replay-skip %.1f->%.1f", currentTime, target))
+            seek(to: target, resume: true)
+        case .awaitCoverage(let through):
+            if skipStatus != Self.skipLoadingStatus { skipStatus = Self.skipLoadingStatus }
+            guard lastCoverageAsk != through else { return }
+            lastCoverageAsk = through
+            onCoverageNeeded?(through)
+        }
     }
 
     /// DEBUG only: whether this renderer times itself for `ReplayProbe`. Only
@@ -549,6 +610,7 @@ final class ReplayPlayerController {
 
         case "meta":
             if let total = body["totalTime"] as? Double { playerDuration = total / 1000 }
+            evaluateSkip()
 
         case "seeked":
             guard let token = (body["token"] as? NSNumber)?.intValue else { return }
@@ -556,6 +618,8 @@ final class ReplayPlayerController {
             if let next = seekGate.painted(token: token, now: now) {
                 beginSeek(to: next.target, movesClock: false)
                 sendSeek(next, resume: false)
+            } else {
+                evaluateSkip()
             }
 
         case "time":
@@ -573,9 +637,11 @@ final class ReplayPlayerController {
             if abs(seconds - currentTime) >= 0.05 { currentTime = seconds }
             let coarse = (seconds / Self.coarseQuantum).rounded(.down) * Self.coarseQuantum
             if coarse != coarseTime { coarseTime = coarse }
+            evaluateSkip()
 
         case "state":
             isPlaying = (body["state"] as? String) == "playing"
+            evaluateSkip()
 
         case "finish":
             isPlaying = false
@@ -1039,6 +1105,7 @@ struct ReplayPlayerView: View {
         }
         #endif
         .onChange(of: loader.pendingCount, initial: true) { _, _ in feedPlayer() }
+        .replayInactivitySkipping(controller: controller, loader: loader)
         .onChange(of: controller.isDocumentReady, initial: true) { _, _ in feedPlayer() }
         // Coverage prefetch keyed to the half-second playhead, not the 20 Hz
         // one: `prefetchLead` is measured in tens of seconds, so asking forty
@@ -1653,6 +1720,12 @@ struct PlayerTransportBar: View {
                     .foregroundStyle(Theme.Ink.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityLabel("Buffering selected moment")
+            } else if let skipStatus = controller.skipStatus {
+                Text(skipStatus)
+                    .font(.caption2.weight(.medium))
+                    .lineLimit(2)
+                    .foregroundStyle(Theme.Ink.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             } else if let active = activeMarker {
                 Text(active.label)
                     .font(.caption2.weight(.medium))
@@ -1827,5 +1900,35 @@ struct PlayerTransportBar: View {
     /// that about a speed control; these are the words a person uses.
     private static func spokenSpeed(_ value: Double) -> String {
         value == 1 ? "Normal speed" : "\(Int(value)) times normal speed"
+    }
+}
+
+// MARK: - Skip inactive wiring
+
+extension View {
+    /// Keeps `controller`'s skip-inactive rule fed from `loader`: the
+    /// interaction index and coverage as chunks arrive, and a way to ask for
+    /// more when a gap runs past the buffer. Both players use it.
+    func replayInactivitySkipping(
+        controller: ReplayPlayerController,
+        loader: ReplayLoader
+    ) -> some View {
+        onChange(of: loader.archiveDeliveryRevision, initial: true) { _, _ in
+            controller.onCoverageNeeded = { [weak loader] target in
+                loader?.ensureCoverage(upTo: target)
+            }
+            controller.updateActivity(
+                interactions: loader.interactionOffsets,
+                buffered: loader.bufferedSeconds,
+                isComplete: loader.isComplete
+            )
+        }
+        .onChange(of: loader.isComplete) { _, isComplete in
+            controller.updateActivity(
+                interactions: loader.interactionOffsets,
+                buffered: loader.bufferedSeconds,
+                isComplete: isComplete
+            )
+        }
     }
 }

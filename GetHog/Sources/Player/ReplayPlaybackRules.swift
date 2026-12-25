@@ -1,5 +1,84 @@
 import Foundation
 
+/// What playback knows about where the user was active, as offsets in seconds
+/// from the first snapshot event, and how much of the recording that covers.
+struct ReplayActivity: Equatable, Sendable {
+    /// Sorted ascending. rrweb's own definition of a user interaction; see
+    /// `SnapshotEvent.isUserInteraction`.
+    var interactions: [TimeInterval] = []
+    /// Seconds of the recording the renderer can actually play.
+    var coverage: TimeInterval = 0
+    var isComplete = false
+    var duration: TimeInterval = 0
+}
+
+/// The skip-inactive rule, done by the app instead of by rrweb.
+///
+/// rrweb's version looked for the next interaction by walking every event from
+/// the first one, for every event it played — quadratic over a long recording —
+/// and then fast-forwarded through the gap at up to 360x, playing every change
+/// in it over about five seconds, which also outran the prefetch buffer. This
+/// keeps rrweb's threshold (a gap counts when it is longer than ten seconds of
+/// playback at the current speed) and replaces the fast-forward with one jump.
+enum ReplayInactivitySkip {
+    /// rrweb's `inactivePeriodThreshold`, in seconds of playback at 1x.
+    static let threshold: TimeInterval = 10
+    /// How far before the next interaction a jump lands, so the viewer sees
+    /// the activity begin rather than arrive mid-gesture.
+    static let leadIn: TimeInterval = 1
+
+    enum Decision: Equatable {
+        /// Keep playing.
+        case none
+        /// Seek here and keep playing.
+        case jump(to: TimeInterval)
+        /// The gap runs past what is loaded: fetch through here, then decide
+        /// again. Playback carries on at its own speed meanwhile; it no longer
+        /// races ahead of the buffer.
+        case awaitCoverage(through: TimeInterval)
+    }
+
+    /// - Parameter lookahead: how far past the loaded data to ask for when the
+    ///   end of a gap is not loaded yet.
+    static func decide(
+        position: TimeInterval,
+        speed: Double,
+        activity: ReplayActivity,
+        lookahead: TimeInterval
+    ) -> Decision {
+        let gapThreshold = threshold * max(1, speed)
+        let position = max(0, position)
+        let end = activity.isComplete ? activity.duration : activity.coverage
+
+        if let next = firstInteraction(after: position, in: activity.interactions), next <= end {
+            return next - position > gapThreshold ? .jump(to: next - leadIn) : .none
+        }
+        // Nothing loaded says when activity resumes.
+        if activity.isComplete {
+            // Trailing inactivity: rrweb raced to the end, so go there.
+            return end - position > gapThreshold ? .jump(to: end) : .none
+        }
+        // At least this much of the gap is known; where it ends is not.
+        guard activity.coverage - position > gapThreshold else { return .none }
+        return .awaitCoverage(through: activity.coverage + lookahead)
+    }
+
+    /// The first interaction strictly after `position`, by binary search.
+    static func firstInteraction(after position: TimeInterval, in sorted: [TimeInterval]) -> TimeInterval? {
+        var low = 0
+        var high = sorted.count
+        while low < high {
+            let middle = (low + high) / 2
+            if sorted[middle] <= position {
+                low = middle + 1
+            } else {
+                high = middle
+            }
+        }
+        return low < sorted.count ? sorted[low] : nil
+    }
+}
+
 /// Keeps at most one seek in flight to the renderer; the newest target wins.
 ///
 /// Scrub previews used to go out every 0.12 seconds whether or not the last one
