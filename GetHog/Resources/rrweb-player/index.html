@@ -105,6 +105,95 @@
     }
   }
 
+
+  // ---- Debug-only measurement -------------------------------------------
+  // Inert unless the app boots the player with `probe: true`, which only a
+  // DEBUG build launched with GETHOG_REPLAY_PROBE does. It times the page's own
+  // frames and seeks so a stutter can be put in numbers rather than words.
+  var probe = null;
+
+  function probeReset(phase) {
+    probe = {
+      phase: phase,
+      startedAt: performance.now(),
+      lastFrame: null,
+      frames: [],
+      seekSync: [],
+      seekPaint: [],
+      seeksIssued: 0,
+      lastSeekPaintedEpoch: 0,
+      appends: [],
+      appendEvents: 0,
+      timePosts: 0
+    };
+  }
+
+  function probeTick(ts) {
+    if (!probe) return;
+    if (probe.lastFrame != null) { probe.frames.push(ts - probe.lastFrame); }
+    probe.lastFrame = ts;
+    requestAnimationFrame(probeTick);
+  }
+
+  function quantile(values, q) {
+    if (!values.length) return 0;
+    var sorted = values.slice().sort(function (a, b) { return a - b; });
+    return sorted[Math.min(sorted.length - 1, Math.floor(q * sorted.length))];
+  }
+
+  function round1(value) { return Math.round(value * 10) / 10; }
+
+  function probeFlush() {
+    if (!probe) return;
+    var frames = probe.frames;
+    var long50 = 0, long100 = 0, max = 0;
+    for (var i = 0; i < frames.length; i++) {
+      if (frames[i] > 50) long50++;
+      if (frames[i] > 100) long100++;
+      if (frames[i] > max) max = frames[i];
+    }
+    post({
+      type: "probe",
+      phase: probe.phase,
+      wallMS: Math.round(performance.now() - probe.startedAt),
+      frames: frames.length,
+      frameP50: round1(quantile(frames, 0.5)),
+      frameP95: round1(quantile(frames, 0.95)),
+      frameMax: round1(max),
+      long50: long50,
+      long100: long100,
+      seeksIssued: probe.seeksIssued,
+      seeksPainted: probe.seekPaint.length,
+      seekSyncP50: round1(quantile(probe.seekSync, 0.5)),
+      seekSyncMax: round1(Math.max.apply(null, probe.seekSync.concat([0]))),
+      seekPaintP50: round1(quantile(probe.seekPaint, 0.5)),
+      seekPaintP95: round1(quantile(probe.seekPaint, 0.95)),
+      seekPaintMax: round1(Math.max.apply(null, probe.seekPaint.concat([0]))),
+      lastSeekPaintedEpoch: probe.lastSeekPaintedEpoch,
+      appends: probe.appends.length,
+      appendEvents: probe.appendEvents,
+      appendMax: round1(Math.max.apply(null, probe.appends.concat([0]))),
+      appendTotal: round1(probe.appends.reduce(function (a, b) { return a + b; }, 0)),
+      timePosts: probe.timePosts
+    });
+  }
+
+  function probeSeekStarted() {
+    if (!probe) return null;
+    probe.seeksIssued++;
+    return performance.now();
+  }
+
+  function probeSeekFinished(startedAt) {
+    if (!probe || startedAt == null) return;
+    var target = probe;
+    target.seekSync.push(performance.now() - startedAt);
+    requestAnimationFrame(function () {
+      target.seekPaint.push(performance.now() - startedAt);
+      target.lastSeekPaintedEpoch = Date.now();
+    });
+  }
+
   var api = {
     /** Builds the player from the first loaded chunk of a session. */
     boot: function (events, options) {
@@ -145,6 +234,7 @@
         });
 
         player.addEventListener("ui-update-current-time", function (detail) {
+          if (probe) { probe.timePosts++; }
           postRenderer({ type: "time", currentTime: detail.payload }, generation);
         });
         player.addEventListener("ui-update-player-state", function (detail) {
@@ -153,6 +243,11 @@
         player.addEventListener("finish", function () {
           postRenderer({ type: "finish" }, generation);
         });
+
+        if (options.probe && !probe) {
+          probeReset("boot");
+          requestAnimationFrame(probeTick);
+        }
 
         postMeta({ type: "ready" }, generation);
       } catch (e) {
@@ -166,8 +261,13 @@
       if (!player || !events || !events.length) return;
       var generation = rendererGeneration;
       try {
+        var appendStartedAt = performance.now();
         for (var i = 0; i < events.length; i++) {
           player.addEvent(events[i]);
+        }
+        if (probe) {
+          probe.appends.push(performance.now() - appendStartedAt);
+          probe.appendEvents += events.length;
         }
         // `addEvent` reaches the replayer's state machine through a microtask,
         // and the player refreshes its metadata through another, so reading the
@@ -183,7 +283,9 @@
 
     seek: function (timeOffset, resume) {
       if (!player) return;
+      var probeStartedAt = probeSeekStarted();
       try { player.goto(timeOffset, !!resume); } catch (e) { fail("seek", e); }
+      probeSeekFinished(probeStartedAt);
     },
 
     setSpeed: function (speed) {
@@ -212,6 +314,13 @@
       } catch (e) {
         fail("resize", e);
       }
+    },
+
+    /** Debug-only: reports the phase that just ended and starts timing `phase`. */
+    probeMark: function (phase) {
+      if (!probe) return;
+      probeFlush();
+      probeReset(String(phase));
     },
 
     teardown: function () {

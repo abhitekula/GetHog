@@ -88,6 +88,15 @@ public struct SnapshotEvent: Sendable, Equatable {
 
     /// rrweb event type 2 — a full DOM snapshot, required to start playback.
     public var isFullSnapshot: Bool { type == 2 }
+
+    /// rrweb's own definition of a user interaction, which is what its
+    /// skip-inactive rule measures gaps between: an incremental snapshot (type 3)
+    /// whose source is a mouse move, mouse interaction, scroll, viewport resize
+    /// or input (sources 1 through 5). DOM mutations alone are not activity.
+    public var isUserInteraction: Bool {
+        guard type == 3, let source = event["data"]?["source"]?.intValue else { return false }
+        return (1...5).contains(source)
+    }
 }
 
 public enum SnapshotParser {

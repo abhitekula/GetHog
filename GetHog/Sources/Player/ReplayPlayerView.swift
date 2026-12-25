@@ -327,10 +327,27 @@ final class ReplayPlayerController {
                     "skipInactive": \(acceptedSkipInactive), \
                     "mouseTail": \(acceptedReduceMotion ? "false" : "true"), \
                     "rendererGeneration": \(acceptedGeneration), \
+                    "probe": \(self.probesRenderer), \
                     "tailColor": "\(Self.cssHex(Theme.accent, in: acceptedColorScheme))"}
                     """
                 self.evaluate("window.GetHogReplay.boot(\(payload), \(options));")
             } else {
+                #if DEBUG && os(iOS)
+                if self.probesRenderer {
+                    let startedAt = Date()
+                    let bytes = payload.utf8.count
+                    let count = events.count
+                    self.webView?.evaluateJavaScript(
+                        "window.GetHogReplay.append(\(payload));\nnull;"
+                    ) { _, _ in
+                        ReplayProbe.log(String(
+                            format: "append events=%d bytes=%d roundTripMS=%.0f",
+                            count, bytes, Date().timeIntervalSince(startedAt) * 1_000
+                        ))
+                    }
+                    return
+                }
+                #endif
                 self.evaluate("window.GetHogReplay.append(\(payload));")
             }
         }
@@ -460,6 +477,23 @@ final class ReplayPlayerController {
         evaluate("window.GetHogReplay.setSkipInactive(\(value));")
     }
 
+    /// DEBUG only: whether this renderer times itself for `ReplayProbe`. Only
+    /// the inline (autostarting) player does, so the full-screen one stays out
+    /// of the numbers.
+    var probesRenderer: Bool {
+        #if DEBUG && os(iOS)
+        autostarts && ReplayProbe.isEnabled
+        #else
+        false
+        #endif
+    }
+
+    /// DEBUG only: closes the probe's current phase and opens `phase`.
+    func probeMark(_ phase: String) {
+        guard probesRenderer else { return }
+        evaluate("window.GetHogReplay.probeMark(\"\(phase)\");")
+    }
+
     // MARK: Bridge
 
     func handle(message body: [String: Any]) {
@@ -503,6 +537,11 @@ final class ReplayPlayerController {
         case "finish":
             isPlaying = false
             didFinish = true
+
+        case "probe":
+            #if DEBUG && os(iOS)
+            ReplayProbe.log("page \(ReplayProbe.describe(body))")
+            #endif
 
         case "error":
             let message = body["message"] as? String ?? "The replay player failed."
@@ -914,6 +953,9 @@ struct ReplayPlayerView: View {
     @State private var seekArbiter = ReplaySeekArbiter()
     @State private var isExpanded = false
     @State private var resumeAfterExpansion = false
+    #if DEBUG && os(iOS)
+    @State private var probeRunner = ReplayProbeRunner()
+    #endif
     #if os(macOS)
     @State private var macReplayWindowController: MacReplayWindowController?
     #endif
@@ -930,6 +972,14 @@ struct ReplayPlayerView: View {
         SessionReplayMarker.make(summary: summary, duration: duration)
     }
 
+    private var debugProbeRunner: AnyObject? {
+        #if DEBUG && os(iOS)
+        controller.probesRenderer ? probeRunner : nil
+        #else
+        nil
+        #endif
+    }
+
     var body: some View {
         // Just the player card. The console and network panes used to be
         // emitted here as siblings — which silently wedged ~1,500pt of
@@ -939,6 +989,12 @@ struct ReplayPlayerView: View {
         // timeline, where a reader who has finished the story goes looking for
         // evidence.
         playerCard
+        #if DEBUG && os(iOS)
+        .task(id: controller.isReady) {
+            guard controller.isReady, controller.probesRenderer else { return }
+            await probeRunner.run(controller: controller, loader: loader) { duration }
+        }
+        #endif
         .onChange(of: loader.pendingCount, initial: true) { _, _ in feedPlayer() }
         .onChange(of: controller.isDocumentReady, initial: true) { _, _ in feedPlayer() }
         // Coverage prefetch keyed to the half-second playhead, not the 20 Hz
@@ -1043,7 +1099,8 @@ struct ReplayPlayerView: View {
                             },
                             onMarkerSeek: { target in
                                 seek(to: target, resume: controller.isPlaying)
-                            }
+                            },
+                            probeRunner: debugProbeRunner
                         )
                         streamingFootnote
                     }
@@ -1396,6 +1453,9 @@ struct PlayerTransportBar: View {
     let onScrubCommitted: (TimeInterval, Bool) -> Void
     let onScrubBegan: (Int) -> Void
     let onMarkerSeek: (TimeInterval) -> Void
+    /// DEBUG only: a `ReplayProbeRunner` that may drive this slider. Typed as
+    /// `AnyObject` so release builds carry no probe type at all.
+    var probeRunner: AnyObject? = nil
 
     @State private var interaction = ReplayTransportInteraction()
     /// Width of the scrubber row, for tap-to-seek and the buffered underlay.
@@ -1521,6 +1581,20 @@ struct PlayerTransportBar: View {
                 isComplete: isComplete
             ))
         }
+        #if DEBUG && os(iOS)
+        .task(id: (probeRunner as? ReplayProbeRunner)?.scrubRequest?.id) {
+            guard let runner = probeRunner as? ReplayProbeRunner else { return }
+            runner.isTransportAttached = true
+            guard let request = runner.scrubRequest else { return }
+            editingChanged(true)
+            for target in request.path {
+                position.wrappedValue = target
+                try? await Task.sleep(for: .milliseconds(16))
+            }
+            editingChanged(false)
+            runner.finishScrub()
+        }
+        #endif
         .onChange(of: scrubCancellationToken) { _, token in
             guard let token, interaction.cancel(ifMatching: token) else { return }
             controller.isScrubbing = false
