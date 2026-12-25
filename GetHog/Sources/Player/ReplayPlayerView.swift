@@ -1231,13 +1231,15 @@ struct ReplayPlayerView: View {
                 loader: loader,
                 initialPosition: controller.expansionHandoffPosition,
                 initialSpeed: controller.speed,
+                initialSkipInactive: controller.skipInactive,
                 // Expansion used to pause: the cover's controller prepared its
                 // playback without a resume flag, so going full screen was
                 // silently also pressing pause. Playback intent survives the
                 // trip in both directions now.
                 initialResume: resumeAfterExpansion,
                 markers: markers,
-                onClose: { position, wasPlaying in
+                onClose: { position, wasPlaying, skipInactive in
+                    controller.setSkipInactive(skipInactive)
                     seek(to: position, resume: wasPlaying, byViewer: false)
                     // The inline stage sat behind the cover through all of
                     // this; if its frame settled while covered, its scale is
@@ -1556,9 +1558,11 @@ struct ReplayPlayerView: View {
                 loader: loader,
                 initialPosition: controller.expansionHandoffPosition,
                 initialSpeed: controller.speed,
+                initialSkipInactive: controller.skipInactive,
                 initialResume: resumeAfterExpansion,
                 markers: markers,
-                onClose: { position, wasPlaying in
+                onClose: { position, wasPlaying, skipInactive in
+                    controller.setSkipInactive(skipInactive)
                     seek(to: position, resume: wasPlaying, byViewer: false)
                     controller.refit()
                 },

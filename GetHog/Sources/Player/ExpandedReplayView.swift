@@ -30,13 +30,17 @@ struct ExpandedReplayView: View {
     let loader: ReplayLoader
     let initialPosition: TimeInterval
     let initialSpeed: Double
+    /// The inline player's skip-inactive switch. It used to be left behind:
+    /// full screen always opened with skipping off.
+    var initialSkipInactive = false
     /// Whether playback was running when the user expanded. Full screen is a
     /// bigger seat for the same show — it must not also be the pause button.
     var initialResume = false
     let markers: [SessionReplayMarker]
-    /// Reports where the playhead ended up and whether it was playing, so the
-    /// inline player can pick up mid-motion exactly where this view left off.
-    let onClose: (TimeInterval, Bool) -> Void
+    /// Reports where the playhead ended up, whether it was playing and the
+    /// skip-inactive switch, so the inline player can pick up mid-motion
+    /// exactly where this view left off.
+    let onClose: (TimeInterval, Bool, Bool) -> Void
     /// Native hosts can close their own window after the replay handoff. The
     /// iOS and iPadOS cover continues to dismiss through SwiftUI.
     var closeAction: (() -> Void)?
@@ -197,6 +201,7 @@ struct ExpandedReplayView: View {
             position: 0,
             speed: initialSpeed
         )
+        controller.setSkipInactive(initialSkipInactive)
     }
 
     /// Seeks to the handoff position once this player can reach it, resuming
@@ -262,7 +267,8 @@ struct ExpandedReplayView: View {
                 // Read before dismissal tears the controller down: if the show was
                 // running in here, it keeps running inline. Closing a bigger
                 // window is not a pause gesture.
-                controller.isPlaying
+                controller.isPlaying,
+                controller.skipInactive
             )
         }
     }
