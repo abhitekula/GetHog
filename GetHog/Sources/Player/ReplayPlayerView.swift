@@ -171,6 +171,16 @@ final class ReplayPlayerController {
     /// that point. Without it, rewinding into a gap jumped straight forward
     /// again before a frame of what they asked for was on screen.
     @ObservationIgnored private var skipHold: TimeInterval?
+    /// The last skip, shown briefly as "Skipped 1:42 of inactivity".
+    private(set) var skipNotice: SkipNotice?
+
+    struct SkipNotice: Equatable {
+        let id: Int
+        let skipped: TimeInterval
+
+        var text: String { "Skipped \(SessionClock.clock(skipped)) of inactivity" }
+        var spokenText: String { "Skipped \(SessionClock.spoken(skipped)) of inactivity" }
+    }
     @ObservationIgnored private var seekGate = ReplaySeekGate()
     #if DEBUG && os(iOS)
     @ObservationIgnored private var probeCallSyncMaxMS: Double = 0
@@ -271,6 +281,7 @@ final class ReplayPlayerController {
         skipStatus = nil
         lastCoverageAsk = nil
         skipHold = nil
+        skipNotice = nil
         if autostarts {
             preparedPlayback = (position: 0, speed: speed, resume: true)
         }
@@ -296,6 +307,7 @@ final class ReplayPlayerController {
         skipStatus = nil
         lastCoverageAsk = nil
         skipHold = nil
+        skipNotice = nil
     }
 
     /// Rebuilds rrweb against an archive whose origin moved earlier while
@@ -620,6 +632,10 @@ final class ReplayPlayerController {
         evaluateSkip()
     }
 
+    func clearSkipNotice(id: Int) {
+        guard skipNotice?.id == id else { return }
+        skipNotice = nil
+    }
 
     /// Updates what the skip rule knows about activity and coverage. The
     /// renderer's own duration caps the coverage, so a jump never lands past
@@ -661,6 +677,12 @@ final class ReplayPlayerController {
             if skipStatus != nil { skipStatus = nil }
         case .jump(let target):
             RequestTrace.record(String(format: "ui replay-skip %.1f->%.1f", currentTime, target))
+            // Skips a second apart (sparse activity) read as one: the notice
+            // still on screen grows instead of flickering to a new number.
+            skipNotice = SkipNotice(
+                id: (skipNotice?.id ?? 0) &+ 1,
+                skipped: (skipNotice?.skipped ?? 0) + target - currentTime
+            )
             seek(to: target, resume: true, byViewer: false)
         case .awaitCoverage(let through):
             if skipStatus != Self.skipLoadingStatus { skipStatus = Self.skipLoadingStatus }
@@ -1671,6 +1693,7 @@ struct PlayerTransportBar: View {
     /// `AnyObject` so release builds carry no probe type at all.
     var probeRunner: AnyObject? = nil
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var interaction = ReplayTransportInteraction()
     /// Width of the scrubber row, for tap-to-seek and the buffered underlay.
     @State private var trackWidth: CGFloat = 0
@@ -1808,6 +1831,14 @@ struct PlayerTransportBar: View {
             runner.finishScrub()
         }
         #endif
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: controller.skipNotice)
+        .task(id: controller.skipNotice?.id) {
+            guard let id = controller.skipNotice?.id else { return }
+            // Long enough to be read by someone watching the stage, not
+            // the line under it.
+            try? await Task.sleep(for: .seconds(4))
+            controller.clearSkipNotice(id: id)
+        }
         .onChange(of: scrubCancellationToken) { _, token in
             guard let token, interaction.cancel(ifMatching: token) else { return }
             controller.isScrubbing = false
@@ -1830,6 +1861,15 @@ struct PlayerTransportBar: View {
                     .lineLimit(2)
                     .foregroundStyle(Theme.Ink.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
+            } else if let notice = controller.skipNotice {
+                // A jump is otherwise only a knob that moved on its own.
+                Label(notice.text, systemImage: "forward.end")
+                    .font(.caption2.weight(.medium))
+                    .lineLimit(2)
+                    .foregroundStyle(Theme.Ink.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityLabel(notice.spokenText)
+                    .transition(reduceMotion ? .identity : .opacity)
             } else if let active = activeMarker {
                 Text(active.label)
                     .font(.caption2.weight(.medium))

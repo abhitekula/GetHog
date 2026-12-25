@@ -217,6 +217,30 @@ struct ReplayControllerPlaybackTests {
         #expect(controller.currentTime == 20)
     }
 
+    @Test("a skip says how much it skipped")
+    func skipNotice() {
+        let controller = playingController(totalSeconds: 600)
+        controller.setSkipInactive(true)
+        controller.updateActivity(interactions: [5, 300], buffered: 600, isComplete: true)
+
+        controller.handle(message: ["type": "time", "currentTime": 6_000.0])
+
+        #expect(controller.skipNotice?.skipped == 293)
+        #expect(controller.skipNotice?.text == "Skipped 4:53 of inactivity")
+        // A second skip while the notice shows adds to it.
+        controller.handle(message: ["type": "seeked", "token": 1])
+        controller.updateActivity(interactions: [5, 300, 400], buffered: 600, isComplete: true)
+        controller.handle(message: ["type": "time", "currentTime": 300_500.0])
+        #expect(controller.currentTime == 399)
+        #expect(controller.skipNotice?.skipped == 293 + 98.5)
+
+        let id = controller.skipNotice!.id
+        controller.clearSkipNotice(id: id + 1)
+        #expect(controller.skipNotice != nil)
+        controller.clearSkipNotice(id: id)
+        #expect(controller.skipNotice == nil)
+    }
+
     @Test("rewinding into a gap after a skip plays what the viewer asked for")
     func rewindAfterSkipHolds() {
         let controller = playingController(totalSeconds: 600)
