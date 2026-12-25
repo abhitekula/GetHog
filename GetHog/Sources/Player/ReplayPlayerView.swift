@@ -167,6 +167,9 @@ final class ReplayPlayerController {
     @ObservationIgnored var onCoverageNeeded: ((TimeInterval) -> Void)?
     @ObservationIgnored private var lastCoverageAsk: TimeInterval?
     @ObservationIgnored private var seekGate = ReplaySeekGate()
+    #if DEBUG && os(iOS)
+    @ObservationIgnored private var probeCallSyncMaxMS: Double = 0
+    #endif
 
     @ObservationIgnored private weak var webView: WKWebView?
     @ObservationIgnored private var reduceMotion = false
@@ -328,48 +331,73 @@ final class ReplayPlayerController {
         submissionCoordinator.accept { [weak self] kind in
             // Encoding a megabyte of rrweb JSON is real work; keep it off the
             // main actor so the timeline stays scrollable while a chunk lands.
-            let payload = await Task.detached(priority: .userInitiated) {
-                Self.encode(events)
+            let pieces = await Task.detached(priority: .userInitiated) {
+                Self.encode(events, pieceBytes: kind == .boot ? nil : Self.appendPieceBytes)
             }.value
 
             guard let self else { return }
             guard acceptedGeneration == self.submissionGeneration else { return }
-            guard let payload else {
+            guard let pieces else {
                 self.failure = "Could not prepare the replay data."
                 return
             }
             guard self.failure == nil else { return }
+            #if DEBUG && os(iOS)
+            let startedAt = Date()
+            #endif
             if kind == .boot {
-                let options = """
-                    {"speed": \(acceptedSpeed), \
-                    "mouseTail": \(acceptedReduceMotion ? "false" : "true"), \
-                    "rendererGeneration": \(acceptedGeneration), \
-                    "probe": \(self.probesRenderer), \
-                    "tailColor": "\(Self.cssHex(Theme.accent, in: acceptedColorScheme))"}
-                    """
-                self.evaluate("window.GetHogReplay.boot(\(payload), \(options));")
+                let options: [String: Any] = [
+                    "speed": acceptedSpeed,
+                    "mouseTail": !acceptedReduceMotion,
+                    "rendererGeneration": acceptedGeneration,
+                    "probe": self.probesRenderer,
+                    "tailColor": Self.cssHex(Theme.accent, in: acceptedColorScheme),
+                ]
+                await self.callPage(
+                    "window.GetHogReplay.bootJSON(payload, options);",
+                    arguments: ["payload": pieces.first ?? "[]", "options": options]
+                )
             } else {
-                #if DEBUG && os(iOS)
-                if self.probesRenderer {
-                    let startedAt = Date()
-                    let bytes = payload.utf8.count
-                    let count = events.count
-                    self.webView?.evaluateJavaScript(
-                        "window.GetHogReplay.append(\(payload));\nnull;"
-                    ) { _, _ in
-                        ReplayProbe.log(String(
-                            format: "append events=%d bytes=%d roundTripMS=%.0f",
-                            count, bytes, Date().timeIntervalSince(startedAt) * 1_000
-                        ))
-                    }
-                    return
+                // One piece at a time, each waited for: the page hands every
+                // piece to rrweb in frame-sized slices, and sending the next
+                // only once it is in keeps the page free to draw between them.
+                for piece in pieces {
+                    guard acceptedGeneration == self.submissionGeneration else { return }
+                    await self.callPage(
+                        "await window.GetHogReplay.appendJSON(payload);",
+                        arguments: ["payload": piece]
+                    )
                 }
-                #endif
-                self.evaluate("window.GetHogReplay.append(\(payload));")
             }
+            #if DEBUG && os(iOS)
+            if self.probesRenderer {
+                ReplayProbe.log(String(
+                    format: "%@ events=%d pieces=%d bytes=%d roundTripMS=%.0f mainThreadCallMaxMS=%.1f",
+                    kind == .boot ? "boot" : "append",
+                    events.count, pieces.count, pieces.reduce(0) { $0 + $1.utf8.count },
+                    Date().timeIntervalSince(startedAt) * 1_000,
+                    self.probeCallSyncMaxMS
+                ))
+                self.probeCallSyncMaxMS = 0
+            }
+            #endif
         }
         return true
     }
+
+    /// Roughly how much JSON one append call carries. A chunk can be over ten
+    /// megabytes. Measured: in 512 KB pieces a 12 MB chunk took ten times as
+    /// long and dropped more frames than in one call, because every call has a
+    /// fixed cost in both processes; whole, it holds the main thread for the
+    /// copy. Four megabytes keeps the calls few and each copy short.
+    nonisolated static let appendPieceBytes: Int = {
+        #if DEBUG
+        if let raw = ProcessInfo.processInfo.environment["GETHOG_REPLAY_PIECE_KB"], let kb = Int(raw) {
+            return kb * 1_024
+        }
+        #endif
+        return 4 * 1_024 * 1_024
+    }()
 
     private func invalidateSubmissions() {
         submissionGeneration &+= 1
@@ -402,24 +430,69 @@ final class ReplayPlayerController {
     }
 
     /// Serialises the rrweb events verbatim — `SnapshotEvent.event` is the whole
-    /// original object, so the player sees exactly what the browser recorded.
-    private nonisolated static func encode(_ events: [SnapshotEvent]) -> String? {
+    /// original object, so the player sees exactly what the browser recorded —
+    /// as JSON arrays of about `pieceBytes` each, or one array when nil. Each
+    /// piece holds at least one event, however large.
+    nonisolated static func encode(_ events: [SnapshotEvent], pieceBytes: Int?) -> [String]? {
         let encoder = JSONEncoder()
         // A single non-finite number inside one event must not cost the batch.
         encoder.nonConformingFloatEncodingStrategy = .convertToString(
             positiveInfinity: "0", negativeInfinity: "0", nan: "0"
         )
-        guard let data = try? encoder.encode(events.map(\.event)) else { return nil }
-
-        var text = String(decoding: data, as: UTF8.self)
-        // Legal in JSON, historically illegal in JS source: escape before the
-        // array is injected as a JavaScript expression.
-        if text.contains("\u{2028}") || text.contains("\u{2029}") {
-            text = text
-                .replacingOccurrences(of: "\u{2028}", with: "\\u2028")
-                .replacingOccurrences(of: "\u{2029}", with: "\\u2029")
+        guard let pieceBytes else {
+            guard let data = try? encoder.encode(events.map(\.event)) else { return nil }
+            return [String(decoding: data, as: UTF8.self)]
         }
-        return text
+        var pieces: [String] = []
+        var current = Data("[".utf8)
+        var count = 0
+        for event in events {
+            guard let data = try? encoder.encode(event.event) else { return nil }
+            if count > 0, current.count + data.count > pieceBytes {
+                current.append(UInt8(ascii: "]"))
+                pieces.append(String(decoding: current, as: UTF8.self))
+                current = Data("[".utf8)
+                count = 0
+            }
+            if count > 0 { current.append(UInt8(ascii: ",")) }
+            current.append(data)
+            count += 1
+        }
+        if count > 0 {
+            current.append(UInt8(ascii: "]"))
+            pieces.append(String(decoding: current, as: UTF8.self))
+        }
+        return pieces
+    }
+
+    /// Runs `body` as an async function in the page with `arguments` bound as
+    /// parameters, and returns when its promise settles.
+    ///
+    /// Arguments cross as values, so a multi-megabyte event array arrives as
+    /// a string for `JSON.parse` instead of as source text the page has to
+    /// compile — the old `evaluateJavaScript("append([...])")`.
+    private func callPage(_ body: String, arguments: [String: Any]) async {
+        guard let webView else { return }
+        #if DEBUG && os(iOS)
+        let callStartedAt = Date()
+        #endif
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            #if DEBUG && os(iOS)
+            defer {
+                if probesRenderer {
+                    probeCallSyncMaxMS = max(probeCallSyncMaxMS, Date().timeIntervalSince(callStartedAt) * 1_000)
+                }
+            }
+            #endif
+            webView.callAsyncJavaScript(
+                body + "\nreturn null;",
+                arguments: arguments,
+                in: nil,
+                in: .page
+            ) { _ in
+                continuation.resume()
+            }
+        }
     }
 
     // MARK: Transport

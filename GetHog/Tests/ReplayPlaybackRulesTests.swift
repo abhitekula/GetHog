@@ -230,6 +230,47 @@ struct ReplayControllerPlaybackTests {
     }
 }
 
+@Suite("Replay renderer payloads")
+struct ReplayPayloadTests {
+    private func event(_ index: Int, bytes: Int) -> SnapshotEvent {
+        SnapshotEvent(
+            windowID: "w",
+            type: 3,
+            timestamp: Double(index),
+            event: .object(["i": .number(Double(index)), "pad": .string(String(repeating: "x", count: bytes))])
+        )
+    }
+
+    @Test("appends split into JSON arrays near the piece size, keeping every event in order")
+    func piecesKeepEvents() throws {
+        let events = (0..<10).map { event($0, bytes: 100) }
+        let pieces = try #require(ReplayPlayerController.encode(events, pieceBytes: 350))
+        #expect(pieces.count > 1)
+
+        var indices: [Int] = []
+        for piece in pieces {
+            let array = try #require(
+                try JSONSerialization.jsonObject(with: Data(piece.utf8)) as? [[String: Any]]
+            )
+            #expect(!array.isEmpty)
+            indices += array.compactMap { $0["i"] as? Int }
+        }
+        #expect(indices == Array(0..<10))
+    }
+
+    @Test("an event bigger than the piece size still travels, alone")
+    func oversizedEvent() throws {
+        let pieces = try #require(ReplayPlayerController.encode([event(0, bytes: 1_000)], pieceBytes: 10))
+        #expect(pieces.count == 1)
+    }
+
+    @Test("boot sends one array")
+    func bootIsOnePiece() throws {
+        let pieces = try #require(ReplayPlayerController.encode((0..<10).map { event($0, bytes: 100) }, pieceBytes: nil))
+        #expect(pieces.count == 1)
+    }
+}
+
 @Suite("Replay interaction index")
 struct ReplayInteractionIndexTests {
     private func interaction(at timestamp: Double, source: Int = 2) -> SnapshotEvent {
@@ -254,9 +295,22 @@ struct ReplayInteractionIndexTests {
     @Test("chunks merge into one sorted index, whatever order they arrive in")
     @MainActor
     func mergesChunks() {
-        let first = ReplayLoader.mergedSorted([], [3_000, 5_000])
-        #expect(first == [3_000, 5_000])
-        #expect(ReplayLoader.mergedSorted(first, [1_000, 4_000]) == [1_000, 3_000, 4_000, 5_000])
-        #expect(ReplayLoader.mergedSorted(first, []) == first)
+        let late = ReplayLoader.merge(
+            [interaction(at: 5_000), interaction(at: 3_000), interaction(at: 9_000, source: 0)],
+            archive: [],
+            diagnostics: ReplayDiagnostics(),
+            interactions: []
+        )
+        #expect(late.interactions == [3_000, 5_000])
+        #expect(late.batch.map(\.timestamp) == [3_000, 5_000, 9_000])
+
+        let early = ReplayLoader.merge(
+            [interaction(at: 1_000), interaction(at: 4_000)],
+            archive: late.archive,
+            diagnostics: late.diagnostics,
+            interactions: late.interactions
+        )
+        #expect(early.interactions == [1_000, 3_000, 4_000, 5_000])
+        #expect(early.archive.map(\.timestamp) == [1_000, 3_000, 4_000, 5_000, 9_000])
     }
 }

@@ -369,19 +369,31 @@ final class ReplayLoader {
             )
             guard generation == loadGeneration else { return false }
             // ~1.6 MB of JSONL per range; parsing it on the main actor would
-            // drop frames in whatever is already on screen. The console and
-            // network extraction rides along in the same detached task so the
-            // megabyte is walked once, off the main actor, rather than twice.
-            let (events, chunk) = try await Task.detached(priority: .userInitiated) {
+            // drop frames in whatever is already on screen. Everything derived
+            // from it rides along in the same detached task — the console and
+            // network extraction, the sort, and the merges into the archive,
+            // the diagnostics and the interaction index, which grow with the
+            // recording and used to run on the main actor as each chunk landed.
+            // `pump` serialises loads, so nothing else writes these meanwhile.
+            let existingArchive = archivedEvents
+            let existingDiagnostics = diagnostics
+            let existingInteractions = interactionTimestampsMS
+            let merged = try await Task.detached(priority: .userInitiated) {
                 let events = try SnapshotParser.parse(jsonl: data)
-                return (events, ReplayDiagnostics.extract(from: events))
+                return Self.merge(
+                    events,
+                    archive: existingArchive,
+                    diagnostics: existingDiagnostics,
+                    interactions: existingInteractions
+                )
             }.value
             guard generation == loadGeneration else { return false }
 
             nextRangeIndex += 1
             loadedRangeCount = nextRangeIndex
-            diagnostics.merge(chunk)
-            ingest(events)
+            diagnostics = merged.diagnostics
+            interactionTimestampsMS = merged.interactions
+            ingest(merged.batch, archive: merged.archive)
             return true
         } catch {
             guard generation == loadGeneration else { return false }
@@ -397,23 +409,67 @@ final class ReplayLoader {
         }
     }
 
-    private func ingest(_ events: [SnapshotEvent]) {
-        guard !events.isEmpty else {
-            if isComplete, !canBoot { availability = .noData }
-            return
-        }
+    struct MergedChunk: Sendable {
+        /// The chunk's own events, sorted by timestamp, source order on ties.
+        let batch: [SnapshotEvent]
+        let archive: [SnapshotEvent]
+        let diagnostics: ReplayDiagnostics
+        let interactions: [Double]
+    }
 
-        let archiveBatch = events.enumerated().sorted { left, right in
+    nonisolated static func merge(
+        _ events: [SnapshotEvent],
+        archive: [SnapshotEvent],
+        diagnostics: ReplayDiagnostics,
+        interactions: [Double]
+    ) -> MergedChunk {
+        let batch = events.enumerated().sorted { left, right in
             left.element.timestamp == right.element.timestamp
                 ? left.offset < right.offset
                 : left.element.timestamp < right.element.timestamp
         }.map(\.element)
-        let previousFirstTimestampMS = firstTimestampMS
-        archivedEvents = Self.mergedArchivedEvents(archivedEvents, with: archiveBatch)
-        interactionTimestampsMS = Self.mergedSorted(
-            interactionTimestampsMS,
-            archiveBatch.lazy.filter(\.isUserInteraction).map(\.timestamp)
+        var mergedDiagnostics = diagnostics
+        mergedDiagnostics.merge(ReplayDiagnostics.extract(from: events))
+        return MergedChunk(
+            batch: batch,
+            archive: mergedArchivedEvents(archive, with: batch),
+            diagnostics: mergedDiagnostics,
+            interactions: mergedSorted(
+                interactions,
+                batch.lazy.filter(\.isUserInteraction).map(\.timestamp)
+            )
         )
+    }
+
+    nonisolated static func mergedSorted(_ existing: [Double], _ incoming: some Sequence<Double>) -> [Double] {
+        let incoming = Array(incoming)
+        guard !incoming.isEmpty else { return existing }
+        var merged: [Double] = []
+        merged.reserveCapacity(existing.count + incoming.count)
+        var left = 0
+        var right = 0
+        while left < existing.count, right < incoming.count {
+            if existing[left] <= incoming[right] {
+                merged.append(existing[left])
+                left += 1
+            } else {
+                merged.append(incoming[right])
+                right += 1
+            }
+        }
+        merged.append(contentsOf: existing[left...])
+        merged.append(contentsOf: incoming[right...])
+        return merged
+    }
+
+    private func ingest(_ archiveBatch: [SnapshotEvent], archive: [SnapshotEvent]) {
+        guard !archiveBatch.isEmpty else {
+            if isComplete, !canBoot { availability = .noData }
+            return
+        }
+
+        let previousFirstTimestampMS = firstTimestampMS
+        archivedEvents = archive
         let newFirstTimestampMS = archivedEvents.first?.timestamp
         if let previousFirstTimestampMS,
            let newFirstTimestampMS,
@@ -454,31 +510,10 @@ final class ReplayLoader {
         }
     }
 
-    static func mergedSorted(_ existing: [Double], _ incoming: some Sequence<Double>) -> [Double] {
-        let incoming = Array(incoming)
-        guard !incoming.isEmpty else { return existing }
-        var merged: [Double] = []
-        merged.reserveCapacity(existing.count + incoming.count)
-        var left = 0
-        var right = 0
-        while left < existing.count, right < incoming.count {
-            if existing[left] <= incoming[right] {
-                merged.append(existing[left])
-                left += 1
-            } else {
-                merged.append(incoming[right])
-                right += 1
-            }
-        }
-        merged.append(contentsOf: existing[left...])
-        merged.append(contentsOf: incoming[right...])
-        return merged
-    }
-
     /// Merges timestamp-sorted archive batches while preserving source order for
     /// equal timestamps. Existing archive events win ties because they were
     /// fetched from an earlier blob range.
-    static func mergedArchivedEvents(
+    nonisolated static func mergedArchivedEvents(
         _ existing: [SnapshotEvent],
         with incoming: [SnapshotEvent]
     ) -> [SnapshotEvent] {

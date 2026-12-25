@@ -48,6 +48,14 @@
   var stage = document.getElementById("stage");
   var player = null;
   var rendererGeneration = null;
+  // Appends waiting to be handed to rrweb a slice at a time; see `append`.
+  var appendQueue = [];
+  var appendWaiters = [];
+  var appendTimer = null;
+  // How long one slice of appended events may hold the page's thread before it
+  // yields a frame. A chunk can be thousands of events; handing them over in
+  // one go was a visible freeze when one landed mid-playback.
+  var APPEND_SLICE_MS = 6;
 
   function post(message) {
     try {
@@ -120,6 +128,7 @@
       seeksIssued: 0,
       lastSeekPaintedEpoch: 0,
       appends: [],
+      parses: [],
       appendEvents: 0,
       timePosts: 0
     };
@@ -171,6 +180,8 @@
       appendEvents: probe.appendEvents,
       appendMax: round1(Math.max.apply(null, probe.appends.concat([0]))),
       appendTotal: round1(probe.appends.reduce(function (a, b) { return a + b; }, 0)),
+      parseMax: round1(Math.max.apply(null, probe.parses.concat([0]))),
+      parseTotal: round1(probe.parses.reduce(function (a, b) { return a + b; }, 0)),
       timePosts: probe.timePosts
     });
   }
@@ -189,6 +200,41 @@
       target.seekPaint.push(performance.now() - startedAt);
       target.lastSeekPaintedEpoch = Date.now();
     });
+  }
+
+  function flushAppendWaiters() {
+    var waiters = appendWaiters;
+    appendWaiters = [];
+    for (var i = 0; i < waiters.length; i++) { waiters[i](); }
+  }
+
+  function scheduleAppendSlice() {
+    if (appendTimer != null) return;
+    // A timer, not an animation frame: animation frames stop while the web
+    // view is not on screen, and the inline player keeps taking chunks behind
+    // the full-screen one.
+    appendTimer = setTimeout(runAppendSlice, 0);
+  }
+
+  function runAppendSlice() {
+    appendTimer = null;
+    var generation = rendererGeneration;
+    if (!player) { appendQueue = []; flushAppendWaiters(); return; }
+    var startedAt = performance.now();
+    try {
+      while (appendQueue.length && performance.now() - startedAt < APPEND_SLICE_MS) {
+        player.addEvent(appendQueue.shift());
+      }
+    } catch (e) {
+      appendQueue = [];
+      fail("append", e, generation);
+    }
+    if (probe) { probe.appends.push(performance.now() - startedAt); }
+    if (appendQueue.length) { scheduleAppendSlice(); return; }
+    // The duration is reported once per chunk, not per slice. `addEvent`
+    // reaches the replayer's state machine through a microtask and the player
+    // refreshes its metadata through another, so it is read a task later.
+    setTimeout(function () { postMeta(null, generation); flushAppendWaiters(); }, 0);
   }
 
   var api = {
@@ -211,6 +257,8 @@
         if (player) { api.teardown(); }
 
         var size = stageSize();
+        appendQueue = [];
+        flushAppendWaiters();
 
         player = new Player({
           target: stage,
@@ -257,26 +305,39 @@
       }
     },
 
-    /** Appends a progressively-fetched chunk without disturbing playback. */
+    /** Boots from JSON text handed over as an argument, not as source. */
+    bootJSON: function (text, options) {
+      var events;
+      try { events = JSON.parse(text); } catch (e) { fail("boot", e, Number(options && options.rendererGeneration)); return; }
+      api.boot(events, options);
+    },
+
+    /**
+     * Appends a progressively-fetched chunk without disturbing playback.
+     *
+     * The events arrive as JSON text, parsed here: a multi-megabyte array used
+     * to be injected as a JavaScript literal, which made the page compile it
+     * as source. They are then handed to rrweb a few milliseconds' worth at a
+     * time, so a frame can be drawn between slices, and the new duration is
+     * reported to the app once, after the last slice. Returns a promise that settles when every event is in, which the
+     * app waits on before sending the next piece.
+     */
+    appendJSON: function (text) {
+      if (!player) return Promise.resolve();
+      var events;
+      var parseStartedAt = performance.now();
+      try { events = JSON.parse(text); } catch (e) { fail("append", e); return Promise.resolve(); }
+      if (probe) { probe.parses.push(performance.now() - parseStartedAt); }
+      return api.append(events);
+    },
+
     append: function (events) {
-      if (!player || !events || !events.length) return;
-      var generation = rendererGeneration;
-      try {
-        var appendStartedAt = performance.now();
-        for (var i = 0; i < events.length; i++) {
-          player.addEvent(events[i]);
-        }
-        if (probe) {
-          probe.appends.push(performance.now() - appendStartedAt);
-          probe.appendEvents += events.length;
-        }
-        // `addEvent` reaches the replayer's state machine through a microtask,
-        // and the player refreshes its metadata through another, so reading the
-        // new duration synchronously would report the pre-append total.
-        setTimeout(function () { postMeta(null, generation); }, 0);
-      } catch (e) {
-        fail("append", e, generation);
-      }
+      if (!player || !events || !events.length) return Promise.resolve();
+      for (var i = 0; i < events.length; i++) { appendQueue.push(events[i]); }
+      if (probe) { probe.appendEvents += events.length; }
+      var settled = new Promise(function (resolve) { appendWaiters.push(resolve); });
+      scheduleAppendSlice();
+      return settled;
     },
 
     play: function () { if (player) { try { player.play(); } catch (e) { fail("play", e); } } },
@@ -334,6 +395,8 @@
     },
 
     teardown: function () {
+      appendQueue = [];
+      flushAppendWaiters();
       if (!player) return;
       try { player.pause(); } catch (e) { /* already stopped */ }
       try { player.$destroy(); } catch (e) { /* already gone */ }
