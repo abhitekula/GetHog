@@ -52,10 +52,17 @@
   var appendQueue = [];
   var appendWaiters = [];
   var appendTimer = null;
+  // The last playhead posted, and when, for throttling `time` messages.
+  var lastTimePostAt = 0;
+  var lastPostedTime = null;
   // How long one slice of appended events may hold the page's thread before it
   // yields a frame. A chunk can be thousands of events; handing them over in
   // one go was a visible freeze when one landed mid-playback.
   var APPEND_SLICE_MS = 6;
+  // `time` messages at most this often. rrweb ticks on every animation frame
+  // (120 a second on ProMotion), and each tick was a bridge message the app
+  // then mostly threw away.
+  var TIME_POST_INTERVAL_MS = 50;
 
   function post(message) {
     try {
@@ -259,6 +266,8 @@
         var size = stageSize();
         appendQueue = [];
         flushAppendWaiters();
+        lastTimePostAt = 0;
+        lastPostedTime = null;
 
         player = new Player({
           target: stage,
@@ -283,8 +292,16 @@
         });
 
         player.addEventListener("ui-update-current-time", function (detail) {
+          var now = performance.now();
+          var time = detail.payload;
+          // A jump (a seek, a skip) is always worth reporting at once; steady
+          // playback only needs to be reported often enough to move a knob.
+          var jumped = lastPostedTime == null || Math.abs(time - lastPostedTime) > 1000;
+          if (!jumped && now - lastTimePostAt < TIME_POST_INTERVAL_MS) return;
+          lastTimePostAt = now;
+          lastPostedTime = time;
           if (probe) { probe.timePosts++; }
-          postRenderer({ type: "time", currentTime: detail.payload }, generation);
+          postRenderer({ type: "time", currentTime: time }, generation);
         });
         player.addEventListener("ui-update-player-state", function (detail) {
           postRenderer({ type: "state", state: detail.payload }, generation);
@@ -360,6 +377,8 @@
       var report = function () {
         var current = timeOffset;
         try { current = player ? player.getReplayer().getCurrentTime() : timeOffset; } catch (e) { /* keep target */ }
+        lastTimePostAt = performance.now();
+        lastPostedTime = current;
         postRenderer({ type: "seeked", token: token, currentTime: current }, generation);
       };
       // An animation frame is the honest "painted"; the timer is the fallback

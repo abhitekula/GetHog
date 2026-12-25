@@ -1372,7 +1372,10 @@ struct ReplayPlayerView: View {
                         .font(.title3.weight(.semibold))
                         .frame(width: 44, height: 44)
                         .foregroundStyle(Theme.Status.accentInk)
-                        .background(.regularMaterial, in: .circle)
+                        // A flat fill, not a material: a blur over a live web
+                        // view re-samples the page under it on every frame the
+                        // replay draws.
+                        .background(Theme.cardBackground.opacity(0.94), in: .circle)
                         .overlay {
                             Circle().stroke(Theme.accent.opacity(0.18), lineWidth: 1)
                         }

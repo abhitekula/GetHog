@@ -127,7 +127,10 @@ struct ExpandedReplayView: View {
             .onChange(of: loader.archiveDeliveryRevision) { _, _ in
                 feedArchive()
             }
-            .onChange(of: controller.currentTime) { _, now in
+            // The half-second playhead, not the 20 Hz one: reading
+            // `currentTime` here re-ran this whole body, web view and
+            // transport included, on every tick.
+            .onChange(of: controller.coarseTime) { _, now in
                 requestCoverage(for: now)
             }
             .replayInactivitySkipping(controller: controller, loader: loader)
