@@ -34,14 +34,13 @@ struct SessionReplayMarker: Identifiable, Equatable, Sendable {
                     pendingText = ""
                     continue
                 }
-                let trimmed = pendingText.trimmingCharacters(in: .whitespacesAndNewlines)
                 markers.append(Self(
                     id: "summary-citation-\(markers.count)",
                     offset: min(
                         upperBound,
                         max(0, TimeInterval(milliseconds) / 1_000)
                     ),
-                    label: trimmed.isEmpty ? "Summary citation" : trimmed,
+                    label: readableLabel(pendingText),
                     kind: .keyAction
                 ))
                 pendingText = ""
@@ -53,6 +52,18 @@ struct SessionReplayMarker: Identifiable, Equatable, Sendable {
         return markers.sorted { left, right in
             left.offset == right.offset ? left.id < right.id : left.offset < right.offset
         }
+    }
+
+    /// The text between two citation chips, minus what the previous
+    /// sentence left behind. The summary reads "…contact details [chip]. Then
+    /// they…", so the text before a chip can begin with the full stop that
+    /// closed the last one, and a chip at a sentence end leaves nothing but
+    /// that stop. An empty label means there is nothing worth showing.
+    static func readableLabel(_ text: String) -> String {
+        let leading = CharacterSet.whitespacesAndNewlines.union(.punctuationCharacters)
+        let readable = text.unicodeScalars.drop { leading.contains($0) }
+        return String(String.UnicodeScalarView(readable))
+            .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     static func active(in markers: [Self], at position: TimeInterval) -> Self? {

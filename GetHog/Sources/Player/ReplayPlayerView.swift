@@ -1737,7 +1737,7 @@ struct PlayerTransportBar: View {
         var value = "\(SessionClock.spoken(position.wrappedValue)) of \(SessionClock.spoken(duration))"
         guard !markers.isEmpty else { return value }
         value += ". \(SessionReplayMarker.accessibilityCountDescription(markers.count))"
-        if let activeMarker {
+        if let activeMarker, !activeMarker.label.isEmpty {
             value += ". Current key event: \(activeMarker.label)"
         }
         return value
@@ -1870,7 +1870,7 @@ struct PlayerTransportBar: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityLabel(notice.spokenText)
                     .transition(reduceMotion ? .identity : .opacity)
-            } else if let active = activeMarker {
+            } else if let active = activeMarker, !active.label.isEmpty {
                 Text(active.label)
                     .font(.caption2.weight(.medium))
                     .lineLimit(2)

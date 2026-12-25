@@ -53,8 +53,34 @@ struct ReplayTimelineMarkerTests {
         let markers = SessionReplayMarker.make(summary: summary, duration: 10)
 
         #expect(markers.map(\.offset) == [1, 10])
-        #expect(markers.map(\.label) == ["Summary citation", "Past the replay"])
+        #expect(markers.map(\.label) == ["", "Past the replay"])
         #expect(SessionReplayMarker.make(summary: nil, duration: 10).isEmpty)
+    }
+
+    @Test("drops the punctuation a previous sentence left before a citation")
+    func trimsLeadingPunctuation() throws {
+        let summary = try JSONDecoder().decode(ReplayVisionSummary.self, from: Data(#"""
+        {
+          "summary_segments":[
+            {"kind":"text","value":"Opened the fictional settings page "},
+            {"kind":"chip","timestamp_ms":1000},
+            {"kind":"text","value":". "},
+            {"kind":"chip","timestamp_ms":2000},
+            {"kind":"text","value":", \u2014 then saved a draft"},
+            {"kind":"chip","timestamp_ms":3000}
+          ]
+        }
+        """#.utf8))
+
+        let markers = SessionReplayMarker.make(summary: summary, duration: 10)
+
+        #expect(markers.map(\.label) == [
+            "Opened the fictional settings page",
+            "",
+            "then saved a draft",
+        ])
+        #expect(SessionReplayMarker.readableLabel("  ...  ") == "")
+        #expect(SessionReplayMarker.readableLabel("Kept. As is.") == "Kept. As is.")
     }
 
     @Test("selects the active, previous and next summary citations")
