@@ -10,24 +10,25 @@ enum ReplayScrubCommit: Equatable {
     case seek(target: TimeInterval, resume: Bool)
 }
 
+/// Turns slider samples into preview seeks and a final commit.
+///
+/// Every sample inside the buffer asks for a preview. It used to be throttled
+/// here to one every 0.12 seconds, sent whether or not the last had been drawn;
+/// pacing now belongs to `ReplaySeekGate` in the controller, which waits for
+/// each preview to paint and sends only the newest target after it.
 struct ReplayScrubCoordinator {
-    static let previewInterval: TimeInterval = 0.12
-
     private var resumeAfterCommit = false
-    private var lastPreviewAt: TimeInterval?
     private(set) var pendingTarget: TimeInterval?
 
     mutating func begin(isPlaying: Bool) -> Bool {
         resumeAfterCommit = isPlaying
-        lastPreviewAt = nil
         pendingTarget = nil
         return isPlaying
     }
 
     mutating func update(
         position: TimeInterval,
-        buffered: TimeInterval,
-        now: TimeInterval
+        buffered: TimeInterval
     ) -> ReplayScrubUpdate {
         guard position <= buffered else {
             return ReplayScrubUpdate(
@@ -35,23 +36,8 @@ struct ReplayScrubCoordinator {
                 coverageTarget: position
             )
         }
-        let canPreview: Bool
-        if let lastPreviewAt, now < lastPreviewAt {
-            // `systemUptime` is monotonic in production, but deterministic tests
-            // and future injected clocks can move backwards. Rebase the window
-            // without treating the rollback sample as a second immediate seek.
-            self.lastPreviewAt = now
-            canPreview = false
-        } else {
-            canPreview = lastPreviewAt.map {
-                now >= $0 + Self.previewInterval
-            } ?? true
-        }
-        if canPreview {
-            lastPreviewAt = now
-        }
         return ReplayScrubUpdate(
-            previewPosition: canPreview ? position : nil,
+            previewPosition: position,
             coverageTarget: nil
         )
     }
@@ -76,7 +62,6 @@ struct ReplayScrubCoordinator {
 
     mutating func cancel() {
         resumeAfterCommit = false
-        lastPreviewAt = nil
         pendingTarget = nil
     }
 }
@@ -131,8 +116,7 @@ struct ReplayTransportInteraction {
         position: TimeInterval,
         buffered: TimeInterval,
         duration: TimeInterval,
-        isComplete: Bool,
-        now: TimeInterval
+        isComplete: Bool
     ) -> [ReplayTransportEffect] {
         guard isEditing else { return [] }
         let target = Self.clamped(position, duration: duration)
@@ -143,8 +127,7 @@ struct ReplayTransportInteraction {
                 buffered: buffered,
                 duration: duration,
                 isComplete: isComplete
-            ),
-            now: now
+            )
         )
         var effects: [ReplayTransportEffect] = []
         if let preview = update.previewPosition {

@@ -441,7 +441,16 @@ final class NestedGestureTapTests: XCTestCase {
     func testNetworkSeekButtonFiresOnFirstTap() {
         let app = launchReplay()
         let slider = app.sliders["Playback position"]
+        // The demo recording's events end at 1.2 s, so the autostarted player
+        // is already standing at "1 second" — this row's own target. Rewind
+        // first, or a seek that works is indistinguishable from one that
+        // doesn't. (The clock used to stay at 0 there, which hid this.)
+        let rewind = app.buttons["Back 10 seconds"]
+        XCTAssertTrue(reveal(rewind, in: app), "The transport's rewind button never came into reach.")
+        rewind.tap()
+        DemoLaunch.wait { (slider.value as? String ?? "").hasPrefix("0 seconds") }
         let start = slider.value as? String ?? ""
+        XCTAssertTrue(start.hasPrefix("0 seconds"), "Rewinding did not bring the playhead to 0: \(start)")
 
         let chip = app.buttons["Fetch & XHR, 1 request"]
         XCTAssertTrue(reveal(chip, in: app), "The network pane's filter strip never came into reach.")

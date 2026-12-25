@@ -77,7 +77,7 @@ struct ExpandedReplayView: View {
                     markers: markers,
                     positionAccessibilityLabel: "Full-screen playback position",
                     scrubCancellationToken: seekArbiter.sliderCancellationToken,
-                    onPreviewSeek: { controller.seek(to: $0, resume: false) },
+                    onPreviewSeek: { controller.previewSeek(to: $0) },
                     onCoverageRequested: { requestCoverage(for: $0) },
                     onScrubCommitted: { target, resume in
                         commitSliderSeek(to: target, resume: resume)

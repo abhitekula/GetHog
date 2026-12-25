@@ -155,6 +155,7 @@ final class ReplayPlayerController {
     private(set) var skipInactive = false
 
     @ObservationIgnored var isScrubbing = false
+    @ObservationIgnored private var seekGate = ReplaySeekGate()
 
     @ObservationIgnored private weak var webView: WKWebView?
     @ObservationIgnored private var reduceMotion = false
@@ -230,6 +231,7 @@ final class ReplayPlayerController {
         interactiveSeekPosition = nil
         preparedPlayback = nil
         didRestorePreparedPlayback = false
+        seekGate.reset()
     }
 
     /// Wipes player state so a retry starts from a clean web view.
@@ -246,6 +248,7 @@ final class ReplayPlayerController {
         interactiveSeekPosition = nil
         preparedPlayback = nil
         didRestorePreparedPlayback = false
+        seekGate.reset()
         if autostarts {
             preparedPlayback = (position: 0, speed: speed, resume: true)
         }
@@ -267,6 +270,7 @@ final class ReplayPlayerController {
         interactiveSeekPosition = nil
         preparedPlayback = nil
         didRestorePreparedPlayback = false
+        seekGate.reset()
     }
 
     /// Rebuilds rrweb against an archive whose origin moved earlier while
@@ -324,8 +328,8 @@ final class ReplayPlayerController {
             if kind == .boot {
                 let options = """
                     {"speed": \(acceptedSpeed), \
-                    "skipInactive": \(acceptedSkipInactive), \
                     "mouseTail": \(acceptedReduceMotion ? "false" : "true"), \
+                    "skipInactive": \(acceptedSkipInactive), \
                     "rendererGeneration": \(acceptedGeneration), \
                     "probe": \(self.probesRenderer), \
                     "tailColor": "\(Self.cssHex(Theme.accent, in: acceptedColorScheme))"}
@@ -442,15 +446,46 @@ final class ReplayPlayerController {
         let shouldResumeIntent = resume ?? isPlaying
         isPlaying = shouldResumeIntent
         let target = max(0, seconds)
+        beginSeek(to: target)
+        let seek = seekGate.commit(target, now: ProcessInfo.processInfo.systemUptime)
+        sendSeek(seek, resume: shouldResumeIntent)
+    }
+
+    /// A scrub preview: paused, at most one in flight, newest target wins.
+    ///
+    /// The knob and time label follow the finger from the slider's own state;
+    /// this only decides when the page is asked to draw a new frame.
+    func previewSeek(to seconds: TimeInterval) {
+        guard isReady else { return }
+        let target = max(0, seconds)
+        // Observation publishes every write, equal or not; previews arrive
+        // dozens of times a second.
+        if isPlaying { isPlaying = false }
+        guard let seek = seekGate.preview(target, now: ProcessInfo.processInfo.systemUptime) else { return }
+        beginSeek(to: target, movesClock: false)
+        sendSeek(seek, resume: false)
+    }
+
+    /// - Parameter movesClock: whether the published playhead jumps to the
+    ///   target now. Scrub previews leave it alone: the transport shows the
+    ///   finger's position while editing, and moving `currentTime` and
+    ///   `coarseTime` for every preview re-rendered every view that reads
+    ///   them, dozens of times a second, for a value nobody was looking at.
+    ///   The commit that ends the scrub moves it once.
+    private func beginSeek(to target: TimeInterval, movesClock: Bool = true) {
         pendingSeekAcknowledgement = PendingSeekAcknowledgement(
             origin: currentTime,
             target: target,
             setAt: ProcessInfo.processInfo.systemUptime
         )
+        didFinish = false
+        guard movesClock else { return }
         currentTime = target
         coarseTime = (target / Self.coarseQuantum).rounded(.down) * Self.coarseQuantum
-        didFinish = false
-        evaluate("window.GetHogReplay.seek(\(Int(target * 1000)), \(shouldResumeIntent));")
+    }
+
+    private func sendSeek(_ seek: ReplaySeekGate.Seek, resume: Bool) {
+        evaluate("window.GetHogReplay.seek(\(Int(seek.target * 1000)), \(resume), \(seek.token));")
     }
 
     /// Re-measures the stage and rescales the replay to it.
@@ -514,6 +549,14 @@ final class ReplayPlayerController {
 
         case "meta":
             if let total = body["totalTime"] as? Double { playerDuration = total / 1000 }
+
+        case "seeked":
+            guard let token = (body["token"] as? NSNumber)?.intValue else { return }
+            let now = ProcessInfo.processInfo.systemUptime
+            if let next = seekGate.painted(token: token, now: now) {
+                beginSeek(to: next.target, movesClock: false)
+                sendSeek(next, resume: false)
+            }
 
         case "time":
             guard !isScrubbing, let ms = body["currentTime"] as? Double else { return }
@@ -1087,7 +1130,7 @@ struct ReplayPlayerView: View {
                             isComplete: loader.isComplete,
                             markers: markers,
                             scrubCancellationToken: seekArbiter.sliderCancellationToken,
-                            onPreviewSeek: { controller.seek(to: $0, resume: false) },
+                            onPreviewSeek: { controller.previewSeek(to: $0) },
                             onCoverageRequested: {
                                 loader.ensureCoverage(upTo: $0 + ReplayLoader.prefetchLead)
                             },
@@ -1478,8 +1521,7 @@ struct PlayerTransportBar: View {
                     position: target,
                     buffered: buffered,
                     duration: duration,
-                    isComplete: isComplete,
-                    now: ProcessInfo.processInfo.systemUptime
+                    isComplete: isComplete
                 ))
             }
         )

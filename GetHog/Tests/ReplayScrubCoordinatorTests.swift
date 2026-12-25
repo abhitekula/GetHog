@@ -4,22 +4,20 @@ import Testing
 
 @Suite("Replay scrub coordination")
 struct ReplayScrubCoordinatorTests {
-    @Test("a drag pauses once, previews at 120ms, and requests remote coverage immediately")
+    @Test("a drag pauses once, previews every in-buffer sample, and requests remote coverage immediately")
     func previewAndCoverage() {
         var scrub = ReplayScrubCoordinator()
         #expect(scrub.begin(isPlaying: true) == true)
 
-        let first = scrub.update(position: 10, buffered: 30, now: 0)
+        let first = scrub.update(position: 10, buffered: 30)
         #expect(first.previewPosition == 10)
         #expect(first.coverageTarget == nil)
 
-        let throttled = scrub.update(position: 12, buffered: 30, now: 0.05)
-        #expect(throttled.previewPosition == nil)
+        // Pacing is the seek gate's job now, so a quick second sample is not
+        // dropped here: the gate keeps it as the next target.
+        #expect(scrub.update(position: 12, buffered: 30).previewPosition == 12)
 
-        let next = scrub.update(position: 14, buffered: 30, now: 0.12)
-        #expect(next.previewPosition == 14)
-
-        let remote = scrub.update(position: 90, buffered: 30, now: 0.13)
+        let remote = scrub.update(position: 90, buffered: 30)
         #expect(remote.previewPosition == nil)
         #expect(remote.coverageTarget == 90)
     }
@@ -43,17 +41,6 @@ struct ReplayScrubCoordinatorTests {
         _ = scrub.begin(isPlaying: false)
         #expect(scrub.end(position: 50, buffered: 30) == .waiting(target: 50))
         #expect(scrub.coverageAdvanced(to: 50) == .seek(target: 50, resume: false))
-    }
-
-    @Test("duplicate time stays throttled and a clock rollback rebases the preview window")
-    func clockRollback() {
-        var scrub = ReplayScrubCoordinator()
-        _ = scrub.begin(isPlaying: false)
-
-        #expect(scrub.update(position: 1, buffered: 10, now: 10).previewPosition == 1)
-        #expect(scrub.update(position: 2, buffered: 10, now: 10).previewPosition == nil)
-        #expect(scrub.update(position: 3, buffered: 10, now: 9).previewPosition == nil)
-        #expect(scrub.update(position: 4, buffered: 10, now: 9.12).previewPosition == 4)
     }
 
     // MARK: - Production transport contract
@@ -80,8 +67,7 @@ struct ReplayScrubCoordinatorTests {
                 position: 90,
                 buffered: 30,
                 duration: 100,
-                isComplete: false,
-                now: 0
+                isComplete: false
             ) == [.requestCoverage(target: 90)]
         )
         #expect(transport.displayedPosition(current: 5) == 90)
@@ -102,8 +88,7 @@ struct ReplayScrubCoordinatorTests {
             position: 90,
             buffered: 30,
             duration: 100,
-            isComplete: false,
-            now: 0
+            isComplete: false
         )
         _ = transport.end(buffered: 30, duration: 100, isComplete: false)
 
@@ -134,8 +119,7 @@ struct ReplayScrubCoordinatorTests {
             position: 90,
             buffered: 30,
             duration: 100,
-            isComplete: false,
-            now: 0
+            isComplete: false
         )
 
         #expect(
@@ -171,8 +155,7 @@ struct ReplayScrubCoordinatorTests {
             position: 90,
             buffered: 30,
             duration: 100,
-            isComplete: false,
-            now: 0
+            isComplete: false
         )
         _ = transport.end(buffered: 30, duration: 100, isComplete: false)
 
@@ -181,8 +164,7 @@ struct ReplayScrubCoordinatorTests {
             position: 50,
             buffered: 30,
             duration: 100,
-            isComplete: false,
-            now: 1
+            isComplete: false
         )
         _ = transport.end(buffered: 30, duration: 100, isComplete: false)
 
@@ -210,8 +192,7 @@ struct ReplayScrubCoordinatorTests {
                 position: 1,
                 buffered: 0.9,
                 duration: 0.9,
-                isComplete: true,
-                now: 0
+                isComplete: true
             ) == [.preview(target: 0.9)]
         )
         #expect(
@@ -225,8 +206,7 @@ struct ReplayScrubCoordinatorTests {
             position: 0.001,
             buffered: 0,
             duration: 0,
-            isComplete: true,
-            now: 1
+            isComplete: true
         )
         #expect(
             transport.end(buffered: 0, duration: 0, isComplete: true)
@@ -255,8 +235,7 @@ struct ReplayScrubCoordinatorTests {
             position: 50,
             buffered: 20,
             duration: 100,
-            isComplete: false,
-            now: 0
+            isComplete: false
         )
         _ = transport.end(buffered: 20, duration: 100, isComplete: false)
 
@@ -288,8 +267,7 @@ struct ReplayScrubCoordinatorTests {
             position: 80,
             buffered: 20,
             duration: 100,
-            isComplete: false,
-            now: 0
+            isComplete: false
         )
         _ = transport.end(buffered: 20, duration: 100, isComplete: false)
 
@@ -350,8 +328,7 @@ struct ReplayScrubCoordinatorTests {
                 position: 40,
                 buffered: 100,
                 duration: 100,
-                isComplete: true,
-                now: 1
+                isComplete: true
             ) == [.preview(target: 40)]
         )
         #expect(
@@ -391,8 +368,7 @@ struct ReplayScrubCoordinatorTests {
                 position: 80,
                 buffered: 100,
                 duration: 100,
-                isComplete: true,
-                now: 1
+                isComplete: true
             ).isEmpty
         )
         #expect(

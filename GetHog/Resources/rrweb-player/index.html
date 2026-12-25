@@ -281,11 +281,31 @@
     play: function () { if (player) { try { player.play(); } catch (e) { fail("play", e); } } },
     pause: function () { if (player) { try { player.pause(); } catch (e) { fail("pause", e); } } },
 
-    seek: function (timeOffset, resume) {
+    /**
+     * Seeks, then reports `seeked` with `token` once the new frame is drawn.
+     *
+     * The app keeps at most one scrub preview in flight and sends the next
+     * only when this arrives: a backward seek rebuilds the page from the last
+     * full snapshot, and previews sent on a timer piled up behind each other.
+     */
+    seek: function (timeOffset, resume, token) {
       if (!player) return;
+      var generation = rendererGeneration;
       var probeStartedAt = probeSeekStarted();
       try { player.goto(timeOffset, !!resume); } catch (e) { fail("seek", e); }
       probeSeekFinished(probeStartedAt);
+      if (token == null) return;
+      var report = function () {
+        var current = timeOffset;
+        try { current = player ? player.getReplayer().getCurrentTime() : timeOffset; } catch (e) { /* keep target */ }
+        postRenderer({ type: "seeked", token: token, currentTime: current }, generation);
+      };
+      // An animation frame is the honest "painted"; the timer is the fallback
+      // for a page that is not on screen, where frames never come.
+      var done = false;
+      var once = function () { if (!done) { done = true; report(); } };
+      requestAnimationFrame(function () { setTimeout(once, 0); });
+      setTimeout(once, 250);
     },
 
     setSpeed: function (speed) {
