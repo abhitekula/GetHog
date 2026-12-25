@@ -601,7 +601,7 @@ final class ReplayPlayerController {
     }
 
     private func sendSeek(_ seek: ReplaySeekGate.Seek, resume: Bool) {
-        evaluate("window.GetHogReplay.seek(\(Int(seek.target * 1000)), \(resume), \(seek.token));")
+        evaluate(probeSeekStamp + "window.GetHogReplay.seek(\(Int(seek.target * 1000)), \(resume), \(seek.token));")
     }
 
     /// Re-measures the stage and rescales the replay to it.
@@ -707,6 +707,20 @@ final class ReplayPlayerController {
     func probeMark(_ phase: String) {
         guard probesRenderer else { return }
         evaluate("window.GetHogReplay.probeMark(\"\(phase)\");")
+    }
+
+    /// DEBUG only: holds the page's main thread `milliseconds` on every seek,
+    /// standing in for a device that draws a seek far slower.
+    func probeSeekStall(_ milliseconds: Int) {
+        guard probesRenderer else { return }
+        evaluate("window.__probeSeekStallMS = \(milliseconds);")
+    }
+
+    /// DEBUG only: stamps the next seek with when the app sent it, so the page
+    /// can tell how long it waited in line behind earlier ones.
+    private var probeSeekStamp: String {
+        guard probesRenderer else { return "" }
+        return String(format: "window.__probeIssued = %.1f;", Date().timeIntervalSince1970 * 1_000)
     }
 
     // MARK: Bridge
@@ -1822,12 +1836,16 @@ struct PlayerTransportBar: View {
             guard let runner = probeRunner as? ReplayProbeRunner else { return }
             runner.isTransportAttached = true
             guard let request = runner.scrubRequest else { return }
+            var samples: [(epoch: Double, position: TimeInterval)] = []
             editingChanged(true)
             for target in request.path {
                 position.wrappedValue = target
+                samples.append((Date().timeIntervalSince1970 * 1_000, target))
                 try? await Task.sleep(for: .milliseconds(16))
             }
+            let liftEpoch = Date().timeIntervalSince1970 * 1_000
             editingChanged(false)
+            ReplayProbeRunner.logFinger(samples, liftEpoch: liftEpoch)
             runner.finishScrub()
         }
         #endif

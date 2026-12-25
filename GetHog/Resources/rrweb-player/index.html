@@ -137,7 +137,8 @@
       appends: [],
       parses: [],
       appendEvents: 0,
-      timePosts: 0
+      timePosts: 0,
+      seekLog: []
     };
   }
 
@@ -189,23 +190,47 @@
       appendTotal: round1(probe.appends.reduce(function (a, b) { return a + b; }, 0)),
       parseMax: round1(Math.max.apply(null, probe.parses.concat([0]))),
       parseTotal: round1(probe.parses.reduce(function (a, b) { return a + b; }, 0)),
-      timePosts: probe.timePosts
+      timePosts: probe.timePosts,
+      seekLog: probeSeekLog(probe.seekLog)
     });
   }
 
-  function probeSeekStarted() {
-    if (!probe) return null;
-    probe.seeksIssued++;
-    return performance.now();
+  // One entry per seek: when the app sent it, when the page got to it, when
+  // its frame was drawn (epoch ms) and the target (ms).
+  function probeSeekLog(entries) {
+    return entries.map(function (e) {
+      return (e[0] == null ? "-" : e[0].toFixed(1)) + ":" + e[1].toFixed(1) + ":" + e[2].toFixed(1) + ":" + e[3];
+    }).join(",");
   }
 
-  function probeSeekFinished(startedAt) {
-    if (!probe || startedAt == null) return;
+  function probeSeekStarted(timeOffset) {
+    if (!probe) return null;
+    probe.seeksIssued++;
+    var record = {
+      startedAt: performance.now(),
+      issued: window.__probeIssued == null ? null : window.__probeIssued,
+      entered: performance.timeOrigin + performance.now(),
+      target: timeOffset
+    };
+    window.__probeIssued = null;
+    var stall = window.__probeSeekStallMS || 0;
+    if (stall > 0) {
+      var until = performance.now() + stall;
+      while (performance.now() < until) { /* stand-in for a slow device */ }
+    }
+    return record;
+  }
+
+  function probeSeekFinished(record) {
+    if (!probe || record == null) return;
     var target = probe;
-    target.seekSync.push(performance.now() - startedAt);
+    target.seekSync.push(performance.now() - record.startedAt);
     requestAnimationFrame(function () {
-      target.seekPaint.push(performance.now() - startedAt);
+      target.seekPaint.push(performance.now() - record.startedAt);
       target.lastSeekPaintedEpoch = Date.now();
+      setTimeout(function () {
+        target.seekLog.push([record.issued, record.entered, performance.timeOrigin + performance.now(), record.target]);
+      }, 0);
     });
   }
 
@@ -370,7 +395,7 @@
     seek: function (timeOffset, resume, token) {
       if (!player) return;
       var generation = rendererGeneration;
-      var probeStartedAt = probeSeekStarted();
+      var probeStartedAt = probeSeekStarted(timeOffset);
       try { player.goto(timeOffset, !!resume); } catch (e) { fail("seek", e); }
       probeSeekFinished(probeStartedAt);
       if (token == null) return;

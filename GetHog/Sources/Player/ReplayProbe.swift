@@ -84,12 +84,26 @@ final class ReplayNativeFrameMonitor: NSObject {
 }
 
 /// Runs the fixed measurement scenario against the inline player once.
+///
+/// `GETHOG_REPLAY_PROBE_SCENARIO` picks it: `full` (default) plays, scrubs and
+/// skips; `scrub` only scrubs; `skipspeed` crosses gaps at 2x and 4x and runs
+/// into the end of the recording. `GETHOG_REPLAY_SEEK_STALL_MS` holds the
+/// page's main thread that long on every seek, to stand in for a device
+/// that draws a seek far slower than the simulator.
 @MainActor
 @Observable
 final class ReplayProbeRunner {
     struct ScrubRequest: Equatable {
         let id: Int
         let path: [TimeInterval]
+    }
+
+    static var scenario: String {
+        ProcessInfo.processInfo.environment["GETHOG_REPLAY_PROBE_SCENARIO"] ?? "full"
+    }
+
+    static var seekStallMS: Int {
+        Int(ProcessInfo.processInfo.environment["GETHOG_REPLAY_SEEK_STALL_MS"] ?? "") ?? 0
     }
 
     /// Picked up by the transport bar, which drags its own slider through
@@ -116,6 +130,17 @@ final class ReplayProbeRunner {
         }
     }
 
+    /// One line per finger sample batch: epoch of each sample and where the
+    /// finger put the knob, for lining up against what the page drew.
+    static func logFinger(_ samples: [(epoch: Double, position: TimeInterval)], liftEpoch: Double) {
+        guard let first = samples.first else { return }
+        let body = samples.map { String(format: "%.1f:%.3f", $0.epoch - first.epoch, $0.position) }
+            .joined(separator: ",")
+        log(String(format: "finger t0=%.1f lift=%.1f samples=%@", first.epoch, liftEpoch, body))
+    }
+
+    private static func log(_ line: String) { ReplayProbe.log(line) }
+
     func run(
         controller: ReplayPlayerController,
         loader: ReplayLoader,
@@ -123,15 +148,16 @@ final class ReplayProbeRunner {
     ) async {
         guard ReplayProbe.isEnabled, !hasRun else { return }
         hasRun = true
+        let scenario = Self.scenario
 
-        guard await wait(seconds: 90, until: {
-            controller.isReady && self.isTransportAttached && (loader.bufferedSeconds >= 90 || loader.isComplete)
+        guard await wait(seconds: 150, until: {
+            controller.isReady && self.isTransportAttached && (loader.bufferedSeconds >= 300 || loader.isComplete)
         }) else {
             ReplayProbe.log("abort reason=not-ready buffered=\(Int(loader.bufferedSeconds))")
             return
         }
         ReplayProbe.log(
-            "begin duration=\(Int(duration())) events=\(loader.archivedEventCount) buffered=\(Int(loader.bufferedSeconds))"
+            "begin scenario=\(scenario) stallMS=\(Self.seekStallMS) duration=\(Int(duration())) events=\(loader.archivedEventCount) buffered=\(Int(loader.bufferedSeconds))"
         )
         monitor.start()
         // A run lasts minutes with nobody touching the phone; auto-lock would
@@ -140,7 +166,29 @@ final class ReplayProbeRunner {
         defer { UIApplication.shared.isIdleTimerDisabled = false }
         try? await Task.sleep(for: .seconds(2))
 
-        // 1. A minute of ordinary playback at 1x, then at 4x.
+        if scenario == "full" {
+            await playPhases(controller: controller, loader: loader)
+        }
+        if scenario == "full" || scenario == "scrub" {
+            await scrubPhases(controller: controller, loader: loader)
+        }
+        if scenario == "full" {
+            await skipPhases(controller: controller, loader: loader)
+        }
+        if scenario == "skipspeed" {
+            await skipSpeedPhases(controller: controller, loader: loader, duration: duration)
+        }
+
+        mark("done", controller)
+        monitor.stop()
+        // The page reports the last phase asynchronously.
+        try? await Task.sleep(for: .seconds(1))
+        ReplayProbe.log("end")
+    }
+
+    // 1. A minute of ordinary playback at 1x, then at 4x, then across the
+    //    buffer's edge at 2x so a chunk lands mid-play.
+    private func playPhases(controller: ReplayPlayerController, loader: ReplayLoader) async {
         mark("play1x", controller)
         controller.setSkipInactive(false)
         controller.setSpeed(1)
@@ -149,7 +197,6 @@ final class ReplayProbeRunner {
         mark("play4x", controller)
         controller.setSpeed(4)
         try? await Task.sleep(for: .seconds(60))
-        // Playback across the buffer's edge at 2x, so a chunk lands mid-play.
         mark("play-edge", controller)
         let edge = loader.bufferedSeconds
         controller.setSpeed(2)
@@ -159,20 +206,42 @@ final class ReplayProbeRunner {
         controller.pause()
         controller.setSpeed(1)
         try? await Task.sleep(for: .seconds(2))
+    }
 
-        // 2. A fixed scrub: two minutes forward, four back, two forward again.
-        let origin = min(max(controller.currentTime, 150), max(0, loader.bufferedSeconds - 130))
-        let path = Self.ramp(from: origin, to: origin + 120, samples: 120)
-            + Self.ramp(from: origin + 120, to: max(0, origin - 120), samples: 240)
-            + Self.ramp(from: max(0, origin - 120), to: origin, samples: 120)
-        mark("scrub", controller)
-        await scrub(path)
-        ReplayProbe.log(String(format: "scrub-end epoch=%.0f target=%.1f", Date().timeIntervalSince1970 * 1_000, origin))
-        try? await Task.sleep(for: .seconds(3))
-        ReplayProbe.log(String(format: "scrub-settled position=%.1f", controller.currentTime))
+    // 2. Four drags, each from rest and each ending with a lift: slow, fast
+    //    forward, fast back (the expensive direction: rrweb rebuilds from the
+    //    last full snapshot), and a quick back and forth.
+    private func scrubPhases(controller: ReplayPlayerController, loader: ReplayLoader) async {
+        controller.pause()
+        controller.setSkipInactive(false)
+        controller.setSpeed(1)
+        let origin = min(300, max(0, (loader.bufferedSeconds - 60) / 2))
+        let reach = min(250, max(0, loader.bufferedSeconds - 50 - origin))
+        let wiggle = [origin, origin + 60, origin - 60, origin + 60, origin - 60, origin]
+            .map { min(max(0, $0), loader.bufferedSeconds - 10) }
+        let segments: [(String, [TimeInterval])] = [
+            ("scrub-slow", Self.ramp(from: origin, to: origin + 30, samples: 180)),
+            ("scrub-fastfwd", Self.ramp(from: origin + 30, to: origin + reach, samples: 30)),
+            ("scrub-fastback", Self.ramp(from: origin + reach, to: max(0, origin - 200), samples: 30)),
+            ("scrub-wiggle", zip(wiggle, wiggle.dropFirst()).flatMap { Self.ramp(from: $0, to: $1, samples: 15) }),
+        ]
+        for (name, path) in segments {
+            guard let start = path.first else { continue }
+            controller.seek(to: start, resume: false)
+            try? await Task.sleep(for: .seconds(2))
+            mark(name, controller)
+            await scrub(path)
+            try? await Task.sleep(for: .milliseconds(2500))
+            ReplayProbe.log(String(
+                format: "scrub-settled phase=%@ final=%.3f position=%.3f",
+                name, path.last ?? 0, controller.currentTime
+            ))
+        }
+    }
 
-        // 3. Skip inactive over long gaps: once arriving with skip on, once
-        //    switching it on in the middle of a gap.
+    // 3. Skip inactive over long gaps: once arriving with skip on, once
+    //    switching it on in the middle of a gap.
+    private func skipPhases(controller: ReplayPlayerController, loader: ReplayLoader) async {
         let gaps = ReplayProbe.gaps(
             in: ReplayProbe.interactionOffsets(loader.archivedEvents),
             minimum: 30
@@ -198,10 +267,74 @@ final class ReplayProbeRunner {
             controller.pause()
             controller.setSkipInactive(false)
         }
+    }
 
-        mark("done", controller)
-        monitor.stop()
-        ReplayProbe.log("end")
+    // 4. Gaps crossed at 2x and 4x, where a gap has to be longer to count,
+    //    and inactivity that runs to the end of the recording.
+    private func skipSpeedPhases(
+        controller: ReplayPlayerController,
+        loader: ReplayLoader,
+        duration: @escaping @MainActor () -> TimeInterval
+    ) async {
+        for speed in [2.0, 4.0] {
+            let offsets = ReplayProbe.interactionOffsets(loader.archivedEvents)
+            let gaps = ReplayProbe.gaps(in: offsets, minimum: 10 * speed + 10)
+                .filter { $0.end < loader.bufferedSeconds - 5 }
+            guard let gap = gaps.first else {
+                ReplayProbe.log("skip-speed speed=\(speed) none")
+                continue
+            }
+            mark("skip-\(Int(speed))x", controller)
+            controller.pause()
+            controller.setSkipInactive(false)
+            controller.setSpeed(speed)
+            controller.seek(to: max(0, gap.start - 2), resume: false)
+            try? await Task.sleep(for: .seconds(1))
+            controller.setSkipInactive(true)
+            controller.play()
+            await measureCrossing(gap: gap, controller: controller, loader: loader)
+            controller.pause()
+            controller.setSkipInactive(false)
+        }
+
+        // Load to the end: park near it and let the loader catch up.
+        controller.setSpeed(1)
+        controller.seek(to: max(0, duration() - 30), resume: false)
+        let loaded = await wait(seconds: 240) { loader.isComplete }
+        let offsets = ReplayProbe.interactionOffsets(loader.archivedEvents)
+        guard loaded, let last = offsets.last else {
+            ReplayProbe.log("skip-end skipped complete=\(loader.isComplete) buffered=\(Int(loader.bufferedSeconds))")
+            return
+        }
+        let end = duration()
+        for speed in [1.0, 4.0] {
+            mark("skip-end-\(Int(speed))x", controller)
+            controller.pause()
+            controller.setSkipInactive(false)
+            controller.setSpeed(speed)
+            controller.seek(to: max(0, last - 2), resume: false)
+            try? await Task.sleep(for: .seconds(1))
+            controller.setSkipInactive(true)
+            controller.play()
+            let began = Date()
+            var finishedAfter: TimeInterval?
+            while Date().timeIntervalSince(began) < 30 {
+                if controller.didFinish {
+                    finishedAfter = Date().timeIntervalSince(began)
+                    break
+                }
+                try? await Task.sleep(for: .milliseconds(50))
+            }
+            try? await Task.sleep(for: .seconds(2))
+            ReplayProbe.log(String(
+                format: "skip-end speed=%.0f lastInteraction=%.1f end=%.1f trailing=%.0f finishedAfterMS=%@ position=%.1f",
+                speed, last, end, end - last,
+                finishedAfter.map { String(format: "%.0f", $0 * 1_000) } ?? "never",
+                controller.currentTime
+            ))
+            controller.pause()
+            controller.setSkipInactive(false)
+        }
     }
 
     private func measureCrossing(
@@ -225,8 +358,8 @@ final class ReplayProbeRunner {
         // at normal speed, not overshoot the buffer.
         try? await Task.sleep(for: .seconds(5))
         ReplayProbe.log(String(
-            format: "skip-cross gap=%.0f-%.0f length=%.0f crossedAfterMS=%@ maxPosition=%.1f afterFive=%.1f buffered=%.0f finished=%@",
-            gap.start, gap.end, gap.end - gap.start,
+            format: "skip-cross speed=%.0f gap=%.0f-%.0f length=%.0f crossedAfterMS=%@ maxPosition=%.1f afterFive=%.1f buffered=%.0f finished=%@",
+            controller.speed, gap.start, gap.end, gap.end - gap.start,
             crossed.map { String(format: "%.0f", $0 * 1_000) } ?? "never",
             maximum, controller.currentTime, loader.bufferedSeconds,
             controller.didFinish ? "yes" : "no"
@@ -234,6 +367,7 @@ final class ReplayProbeRunner {
     }
 
     private func mark(_ next: String, _ controller: ReplayPlayerController) {
+        controller.probeSeekStall(Self.seekStallMS)
         ReplayProbe.log("native phase=\(phase) \(monitor.flush())")
         phase = next
         controller.probeMark(next)
