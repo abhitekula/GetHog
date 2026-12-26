@@ -224,6 +224,10 @@ final class ReplayProbeRunner {
             ("scrub-fastfwd", Self.ramp(from: origin + 30, to: origin + reach, samples: 30)),
             ("scrub-fastback", Self.ramp(from: origin + reach, to: max(0, origin - 200), samples: 30)),
             ("scrub-wiggle", zip(wiggle, wiggle.dropFirst()).flatMap { Self.ramp(from: $0, to: $1, samples: 15) }),
+            // A finger usually rests before it lifts: a short drag, then about
+            // a third of a second still.
+            ("scrub-rest", Self.ramp(from: origin, to: origin + 20, samples: 60)
+                + Array(repeating: origin + 20, count: 20)),
         ]
         for (name, path) in segments {
             guard let start = path.first else { continue }
