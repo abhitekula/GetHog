@@ -102,6 +102,10 @@ struct ReplaySeekGate {
     private var nextToken = 0
     private(set) var inFlight: (token: Int, sentAt: TimeInterval)?
     private(set) var queued: TimeInterval?
+    /// The preview in flight, if the seek in flight is one.
+    private var inFlightPreview: TimeInterval?
+    /// The preview the page last drew, while nothing has moved it since.
+    private var drawnPreview: TimeInterval?
 
     var isIdle: Bool { inFlight == nil }
 
@@ -118,7 +122,7 @@ struct ReplaySeekGate {
             queued = target
             return nil
         }
-        return issue(target, now: now)
+        return issue(target, now: now, isPreview: true)
     }
 
     /// Any seek that is not a preview — a commit, a marker, a skip — goes out
@@ -128,23 +132,60 @@ struct ReplaySeekGate {
         return issue(target, now: now)
     }
 
+    /// The paused landing at the end of a scrub: nothing to send when the page
+    /// is already drawing, or has drawn, that very frame.
+    ///
+    /// A finger usually rests before it lifts, so the last preview is the
+    /// landing. Sending it again queued a second identical seek behind the
+    /// first — a whole extra seek, measured at 80 ms on a page slowed to
+    /// 80 ms a seek, before the scrub settled.
+    mutating func land(_ target: TimeInterval, now: TimeInterval) -> Seek? {
+        let shown: TimeInterval?
+        if let inFlight, now - inFlight.sentAt < Self.patience {
+            shown = inFlightPreview
+        } else {
+            shown = inFlight == nil ? drawnPreview : nil
+        }
+        if let shown, Self.sameFrame(shown, target) {
+            queued = nil
+            return nil
+        }
+        return commit(target, now: now)
+    }
+
+    /// Playback moved the page away from the last drawn preview.
+    mutating func forgetDrawn() {
+        drawnPreview = nil
+    }
+
+    /// The page seeks to whole milliseconds.
+    private static func sameFrame(_ a: TimeInterval, _ b: TimeInterval) -> Bool {
+        Int(a * 1000) == Int(b * 1000)
+    }
+
     /// The page drew seek `token`. Returns the waiting preview to send next.
     mutating func painted(token: Int, now: TimeInterval) -> Seek? {
         guard inFlight?.token == token else { return nil }
         inFlight = nil
+        drawnPreview = inFlightPreview
+        inFlightPreview = nil
         guard let queued else { return nil }
         self.queued = nil
-        return issue(queued, now: now)
+        return issue(queued, now: now, isPreview: true)
     }
 
     mutating func reset() {
         inFlight = nil
         queued = nil
+        inFlightPreview = nil
+        drawnPreview = nil
     }
 
-    private mutating func issue(_ target: TimeInterval, now: TimeInterval) -> Seek {
+    private mutating func issue(_ target: TimeInterval, now: TimeInterval, isPreview: Bool = false) -> Seek {
         nextToken &+= 1
         inFlight = (nextToken, now)
+        inFlightPreview = isPreview ? target : nil
+        drawnPreview = nil
         return Seek(token: nextToken, target: target)
     }
 }

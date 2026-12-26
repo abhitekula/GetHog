@@ -125,6 +125,38 @@ struct ReplaySeekGateTests {
         #expect(gate.isIdle)
     }
 
+    @Test("a scrub that lands where the last preview is sends nothing more")
+    func landOnPreview() {
+        var gate = ReplaySeekGate()
+        let first = gate.preview(10, now: 0)!
+        // Still drawing the landing frame: nothing to add.
+        #expect(gate.land(10, now: 0.05) == nil)
+        #expect(gate.painted(token: first.token, now: 0.1) == nil)
+        #expect(gate.isIdle)
+        // Already drawn and untouched since: nothing either.
+        #expect(gate.land(10.0001, now: 0.2) == nil)
+        // A different frame still goes out, and drops the waiting preview.
+        _ = gate.preview(20, now: 0.3)
+        _ = gate.preview(25, now: 0.31)
+        let landing = gate.land(25, now: 0.32)
+        #expect(landing?.target == 25)
+        #expect(gate.queued == nil)
+    }
+
+    @Test("a landing after playback moved the page is sent again")
+    func landAfterPlayback() {
+        var gate = ReplaySeekGate()
+        let first = gate.preview(10, now: 0)!
+        _ = gate.painted(token: first.token, now: 0.1)
+        gate.forgetDrawn()
+        #expect(gate.land(10, now: 0.2)?.target == 10)
+        // A commit in between is not a preview the page shows.
+        var other = ReplaySeekGate()
+        let commit = other.commit(10, now: 0)
+        _ = other.painted(token: commit.token, now: 0.1)
+        #expect(other.land(10, now: 0.2)?.target == 10)
+    }
+
     @Test("a seek that is never acknowledged does not latch the scrub")
     func patience() {
         var gate = ReplaySeekGate()

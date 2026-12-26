@@ -537,6 +537,7 @@ final class ReplayPlayerController {
             return
         }
         isPlaying = true
+        seekGate.forgetDrawn()
         evaluate("window.GetHogReplay.play();")
         evaluateSkip()
     }
@@ -563,8 +564,12 @@ final class ReplayPlayerController {
         }
         beginSeek(to: target)
         skipStatus = nil
-        let seek = seekGate.commit(target, now: ProcessInfo.processInfo.systemUptime)
-        sendSeek(seek, resume: shouldResumeIntent)
+        let now = ProcessInfo.processInfo.systemUptime
+        if shouldResumeIntent {
+            sendSeek(seekGate.commit(target, now: now), resume: true)
+        } else if let seek = seekGate.land(target, now: now) {
+            sendSeek(seek, resume: false)
+        }
     }
 
     /// A scrub preview: paused, at most one in flight, newest target wins.
