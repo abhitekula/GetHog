@@ -99,6 +99,7 @@ let sourceSymbolManifest: [String] = [
     "flask",
     "flask.fill",
     "folder",
+    "forward.end",
     "forward.end.alt",
     "function",
     "gauge",
