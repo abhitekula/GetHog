@@ -278,6 +278,6 @@ final class ReplayPlayerController {
     let didFinish = false
     let playerDuration: TimeInterval = 0
     init(autostarts _: Bool = false) {}
-    func seek(to offset: TimeInterval, resume: Bool) {}
+    func seek(to offset: TimeInterval, resume: Bool, byViewer: Bool = true) {}
     func resetForRetry() {}
 }
