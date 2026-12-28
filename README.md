@@ -1,6 +1,6 @@
 # GetHog
 
-![GetHog — PostHog, pocket-sized](docs/images/gethog-social-preview.png)
+![GetHog](docs/images/gethog-social-preview.png)
 
 The PostHog companion I wanted on my phone. I built it over a weekend, and then
 it got a little out of hand.
@@ -9,11 +9,20 @@ it got a little out of hand.
   <img src="https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg" alt="Download GetHog on the App Store" height="52">
 </a>
 
-On the App Store for iPhone and iPad, with the Apple Watch app included. The
-listing shows which other versions you can download. The Mac, Vision Pro, and
-Apple TV apps build from the same source; see [DEVELOPMENT.md](DEVELOPMENT.md)
-for their schemes and destinations. Every version needs a 26 release of its
-system, such as iOS 26 or macOS 26.
+Free on the App Store for iPhone, iPad, Apple Watch, Apple Vision Pro, and Apple
+TV. On a Mac with Apple silicon, the store installs the iPad version. The native
+Mac app isn't in the store yet, but you can
+[build it from source](DEVELOPMENT.md#building-the-mac-app). Every version needs
+a 26 release of its system, such as iOS 26.
+
+<p>
+  <img src="docs/images/screenshot-today.png" width="24%" alt="Today: alerts, outdated SDKs, errors, and ingestion warnings that need attention, above the numbers you picked">
+  <img src="docs/images/screenshot-dashboard.png" width="24%" alt="A saved dashboard with native line charts and a date range picker">
+  <img src="docs/images/screenshot-error.png" width="24%" alt="An error issue with user, session, and occurrence counts, and buttons to resolve, suppress, or assign it">
+  <img src="docs/images/screenshot-flag.png" width="24%" alt="A feature flag with its rollout percentage, on and off switch, and release conditions">
+</p>
+
+Screenshots are from the built-in demo, so everything in them is fictional.
 
 > GetHog is an independent community project. It is not affiliated with,
 > endorsed by, or maintained by PostHog.
