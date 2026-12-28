@@ -197,6 +197,8 @@ let sourceSymbolManifest: [String] = [
     "square.dashed",
     "square.grid.2x2",
     "square.stack.3d.up",
+    "star",
+    "star.bubble",
     "star.fill",
     "stop.circle",
     "stop.circle.fill",

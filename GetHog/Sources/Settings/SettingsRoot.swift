@@ -589,10 +589,24 @@ struct SettingsSDKHealthSection: View {
 // MARK: - About
 
 struct SettingsAboutSection: View {
+    #if !os(tvOS)
+    private static let rateURL = URL(string: "https://apps.apple.com/app/id6798921061?action=write-review")!
+    private static let sourceURL = URL(string: "https://github.com/abhitekula/gethog")!
+    #endif
+
     var openAbout: (() -> Void)? = nil
 
     var body: some View {
         Section {
+            #if !os(tvOS)
+            // No browser on Apple TV, so a link there would do nothing.
+            Link(destination: Self.rateURL) {
+                Label("Rate GetHog", systemImage: "star.bubble")
+            }
+            Link(destination: Self.sourceURL) {
+                Label("Star on GitHub", systemImage: "star")
+            }
+            #endif
             if let openAbout {
                 Button(action: openAbout) {
                     Label("About GetHog", systemImage: "info.circle")
