@@ -130,6 +130,11 @@ struct ErrorTrackingCompositionTests {
         window.makeKeyAndOrderFront(nil)
         defer { window.close() }
 
+        // The first read in a process loads Vision's model, which has taken from
+        // a few seconds to thirty, with the main actor held throughout. Pay for
+        // it before the clock starts, or the screen gets no time to load.
+        _ = try recognizedText(in: controller.view)
+
         let deadline = ContinuousClock.now.advanced(by: .seconds(10))
         var text: [String] = []
         while ContinuousClock.now < deadline {

@@ -616,6 +616,10 @@ struct CompactClickmapCompositionTests {
         window.orderBack(nil)
         defer { window.close() }
 
+        // Load Vision's model before the clock starts; see
+        // `ErrorTrackingCompositionTests.renderedSurface`.
+        _ = try recognizedText(in: controller.view)
+
         var renderedText: [String] = []
         let deadline = ContinuousClock.now.advanced(by: .seconds(10))
         while ContinuousClock.now < deadline {

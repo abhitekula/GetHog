@@ -193,7 +193,7 @@ struct MacBuildGraphTests {
             )
             #expect(debug.contains("ENABLE_TESTABILITY = YES;"))
             #expect(debug.contains("SWIFT_OPTIMIZATION_LEVEL = \"-Onone\";"))
-            #expect(debug.contains("SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;"))
+            #expect(compilationConditions(in: debug).contains("DEBUG"))
 
             let releaseMatches = hostConfigurations.filter {
                 $0.contains(host.marker) && $0.contains("name = Release;")
@@ -205,10 +205,22 @@ struct MacBuildGraphTests {
             )
             #expect(!release.contains("ENABLE_TESTABILITY = YES;"))
             #expect(!release.contains("SWIFT_OPTIMIZATION_LEVEL = \"-Onone\";"))
-            #expect(!release.contains("SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;"))
+            #expect(!compilationConditions(in: release).contains("DEBUG"))
         }
         #expect(hostConfigurations.filter { $0.contains("name = Debug;") }.count == 5)
         #expect(hostConfigurations.filter { $0.contains("name = Release;") }.count == 5)
+    }
+
+    /// The conditions one configuration compiles with. A target can add its own
+    /// beside `DEBUG`, as the Mac app does, and XcodeGen quotes the list then.
+    private func compilationConditions(in configuration: String) -> [String] {
+        let key = "SWIFT_ACTIVE_COMPILATION_CONDITIONS = "
+        guard let start = configuration.range(of: key)?.upperBound,
+              let end = configuration[start...].firstIndex(of: ";") else { return [] }
+        return configuration[start..<end]
+            .trimmingCharacters(in: CharacterSet(charactersIn: "\""))
+            .split(separator: " ")
+            .map(String.init)
     }
 
     @Test("build configuration parser ignores braces in values and comments")
