@@ -501,9 +501,8 @@ final class AccessibilityAuditTests: XCTestCase {
         XCTAssertTrue(DemoLaunch.wait(for: row), "The notebooks list drew no row to open.")
         row.tap()
 
-        let paragraph = "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up."
-            + "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up."
-            + "-fixture-7031"
+        let paragraph = "Trial starts rose after the new onboarding flow went out on Monday. "
+            + "The largest gain came from people invited by a teammate."
         let paragraphText = app.staticTexts.matching(
             NSPredicate(format: "label == %@", paragraph)
         ).firstMatch
@@ -516,7 +515,7 @@ final class AccessibilityAuditTests: XCTestCase {
         // The embedded chart, matched on the funnel's exact summary rather than on
         // the block's title. The title is drawn by `CardHeader` whatever the
         // fetch returned, so it is equally true of a block showing "Run it" or
-        // an error; this string only exists once the fictional four-step Harbor
+        // an error; this string only exists once the four-step activation
         // funnel in `insights_list.json` has been built.
         //
         // That is the assertion behind the `short_id` filter. The block names
@@ -526,7 +525,7 @@ final class AccessibilityAuditTests: XCTestCase {
         // Read off the rendered tree rather than guessed: the individual step
         // rows are inside the container the chart's accessibility publishes, and
         // this is the label that container carries.
-        let funnelSummary = "Funnel with 4 steps, 0% overall conversion"
+        let funnelSummary = "Funnel with 4 steps, 26% overall conversion"
         let funnel = app.descendants(matching: .any).matching(
             NSPredicate(format: "label == %@", funnelSummary)
         ).firstMatch
@@ -539,7 +538,7 @@ final class AccessibilityAuditTests: XCTestCase {
         }
         XCTAssertTrue(
             DemoLaunch.wait(for: funnel, timeout: 5),
-            "The embedded insight drew no four-step Harbor funnel. Either "
+            "The embedded insight drew no four-step activation funnel. Either "
                 + "/insights/?short_id=example-constellation-journey "
                 + "stopped being filtered to that insight, or the row it answers with "
                 + "lost its stored result."

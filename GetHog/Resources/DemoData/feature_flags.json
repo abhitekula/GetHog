@@ -150,8 +150,8 @@
     },
     {
       "id": 710303,
-      "name": "Global search",
-      "key": "global-search",
+      "name": "Search everywhere",
+      "key": "search-everywhere",
       "filters": {
         "groups": [
           {
@@ -438,8 +438,8 @@
     },
     {
       "id": 710307,
-      "name": "Feature tooltips",
-      "key": "feature-tooltips",
+      "name": "Smart tooltips",
+      "key": "smart-tooltips",
       "filters": {
         "groups": [
           {
@@ -626,8 +626,8 @@
     },
     {
       "id": 710399,
-      "name": "Dark mode",
-      "key": "dark-mode",
+      "name": "Night theme",
+      "key": "night-theme",
       "filters": {
         "groups": [
           {

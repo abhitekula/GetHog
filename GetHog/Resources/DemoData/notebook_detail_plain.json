@@ -9,20 +9,20 @@
   "last_modified_at": "2026-01-28T00:00:00.000Z",
   "last_modified_by": null,
   "user_access_level": "viewer",
-  "text_content": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.",
+  "text_content": "Trial starts rose after the new onboarding flow went out on Monday. The largest gain came from people invited by a teammate.",
   "content": {
     "type": "doc",
     "content": [
       {
         "type": "phMarkdownDocumentNodeNameNotEstablished",
         "attrs": {
-          "note": "Example note 1930"
+          "note": "Ready for review"
         }
       },
       {
         "type": "phMarkdownDocumentNodeNameNotEstablished",
         "attrs": {
-          "note": "Example note 1930-fixture-7220"
+          "note": "Ready for review"
         }
       }
     ]

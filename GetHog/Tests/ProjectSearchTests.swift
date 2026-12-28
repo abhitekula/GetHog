@@ -60,10 +60,10 @@ struct ProjectSearchTests {
     @Test("matches a name that itself contains a slash")
     func matchesEscapedSlashInName() async throws {
         let index = try await demoIndex()
-        let hits = ProjectSearchIndex.results(in: index, query: "Observatory / test").flatMap(\.entries)
+        let hits = ProjectSearchIndex.results(in: index, query: "Beta / early").flatMap(\.entries)
 
         #expect(hits.count == 1)
-        #expect(hits.first?.name == "Observatory / test crew")
+        #expect(hits.first?.name == "Beta / early access")
         #expect(hits.first?.folderDisplayPath == "Sandbox / Groups")
     }
 

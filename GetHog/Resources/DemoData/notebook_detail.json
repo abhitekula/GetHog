@@ -17,7 +17,7 @@
   "last_modified_at": "2026-01-28T00:00:00.000Z",
   "last_modified_by": null,
   "user_access_level": "editor",
-  "text_content": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.",
+  "text_content": "Trial starts rose after the new onboarding flow went out on Monday. The largest gain came from people invited by a teammate.",
   "content": {
     "type": "doc",
     "content": [
@@ -27,11 +27,11 @@
         "content": [
           {
             "type": "text",
-            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up."
+            "text": "Trial starts rose after the new onboarding flow went out on Monday. "
           },
           {
             "type": "text",
-            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7031"
+            "text": "The largest gain came from people invited by a teammate."
           }
         ],
         "synthetic_fixture_ordinal": 8000
@@ -41,7 +41,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7008"
+            "text": "Checkout conversion held steady through the pricing page test."
           },
           {
             "type": "text",
@@ -53,11 +53,11 @@
                 "type": "bold"
               }
             ],
-            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7011-fixture-7034"
+            "text": "Weekly active users reached a new high on Thursday."
           },
           {
             "type": "text",
-            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7029"
+            "text": "Most people who leave onboarding do it on the import step."
           },
           {
             "type": "text",
@@ -69,11 +69,11 @@
                 "type": "code"
               }
             ],
-            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7027"
+            "text": "Shorten the import step and measure again next week."
           },
           {
             "type": "text",
-            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7024"
+            "text": "Mobile visitors finish checkout less often than desktop visitors."
           },
           {
             "type": "text",
@@ -91,11 +91,11 @@
                 }
               }
             ],
-            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7022"
+            "text": "The export timeout affects only the largest reports."
           },
           {
             "type": "text",
-            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7018"
+            "text": "Search is now the most used way to find a saved report."
           },
           {
             "type": "text",
@@ -107,11 +107,11 @@
                 "type": "italic"
               }
             ],
-            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7016"
+            "text": "People who create a project on day one come back twice as often."
           },
           {
             "type": "text",
-            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7013"
+            "text": "Keep the new pricing layout for another week before deciding."
           },
           {
             "type": "text",
@@ -123,7 +123,7 @@
                 "type": "bold"
               }
             ],
-            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7011"
+            "text": "Invite reminders brought back a few dozen quiet teams."
           }
         ],
         "synthetic_fixture_ordinal": 8001
@@ -133,11 +133,11 @@
         "content": [
           {
             "type": "text",
-            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up."
+            "text": "Support asked for clearer wording on the billing page."
           },
           {
             "type": "text",
-            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7036"
+            "text": "Compare signups by channel once the campaign ends."
           }
         ],
         "synthetic_fixture_ordinal": 8002
@@ -150,11 +150,11 @@
         "content": [
           {
             "type": "text",
-            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up."
+            "text": "Session replays show people looking for the filter button."
           },
           {
             "type": "text",
-            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7038"
+            "text": "Move the filter button next to the date range."
           }
         ],
         "synthetic_fixture_ordinal": 8003
@@ -180,7 +180,7 @@
         "type": "ph-latex",
         "attrs": {
           "nodeId": "018f9000-0000-7000-8000-000000000308",
-          "formula": "Example formula 0565"
+          "formula": "A / B"
         },
         "synthetic_fixture_ordinal": 8006
       },
@@ -190,7 +190,7 @@
           "nodeId": "018f9000-0000-7000-8000-000000000191",
           "src": null,
           "file": null,
-          "title": "Meteor report detail"
+          "title": "Trial starts by week"
         },
         "synthetic_fixture_ordinal": 8007
       },
@@ -199,7 +199,7 @@
         "attrs": {
           "nodeId": "018f9000-0000-7000-8000-000000000186",
           "code": "SELECT properties.$browser AS browser, uniq(distinct_id) AS people FROM events GROUP BY browser",
-          "returnVariable": "Example returnvariable 0563",
+          "returnVariable": "browser_people",
           "hogqlExecution": null,
           "showSettings": false
         },
@@ -234,7 +234,7 @@
         "type": "ph-recording-playlist",
         "attrs": {
           "nodeId": "018f9000-0000-7000-8000-000000000207",
-          "title": "Nebula export detail",
+          "title": "New accounts by plan",
           "universalFilters": {
             "date_from": "-18d",
             "filter_group": {
@@ -260,7 +260,7 @@
         "type": "ph-query",
         "attrs": {
           "nodeId": "018f9000-0000-7000-8000-000000000063",
-          "title": "Orbit chart reference",
+          "title": "Weekly active users",
           "query": {
             "kind": "InsightVizNode",
             "source": {
@@ -284,7 +284,7 @@
           },
           "isDefaultFilterApplied": false,
           "showSettings": false,
-          "outputTab": "Example outputtab 0548"
+          "outputTab": "results"
         },
         "synthetic_fixture_ordinal": 8014
       },
@@ -295,16 +295,16 @@
       {
         "type": "codeBlock",
         "attrs": {
-          "language": "Example language 0559"
+          "language": "sql"
         },
         "content": [
           {
             "type": "text",
-            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up."
+            "text": "Daily retention improved for the last three cohorts."
           },
           {
             "type": "text",
-            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7040"
+            "text": "Ask five new customers how they found the product."
           }
         ],
         "synthetic_fixture_ordinal": 8016
@@ -317,11 +317,11 @@
             "content": [
               {
                 "type": "text",
-                "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up."
+                "text": "The dark mode flag can be removed after this release."
               },
               {
                 "type": "text",
-                "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7069"
+                "text": "Review alerts that fired more than once this week."
               }
             ]
           },
@@ -330,11 +330,11 @@
             "content": [
               {
                 "type": "text",
-                "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7043"
+                "text": "Checkout conversion held steady through the pricing page test."
               },
               {
                 "type": "text",
-                "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7043-fixture-7071"
+                "text": "Weekly active users reached a new high on Thursday."
               }
             ]
           }
@@ -355,11 +355,11 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up."
+                    "text": "Most people who leave onboarding do it on the import step."
                   },
                   {
                     "type": "text",
-                    "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7116"
+                    "text": "Shorten the import step and measure again next week."
                   }
                 ]
               },
@@ -368,11 +368,11 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7074"
+                    "text": "Mobile visitors finish checkout less often than desktop visitors."
                   },
                   {
                     "type": "text",
-                    "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7074-fixture-7118"
+                    "text": "The export timeout affects only the largest reports."
                   }
                 ]
               }
@@ -389,11 +389,11 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7047"
+                    "text": "Search is now the most used way to find a saved report."
                   },
                   {
                     "type": "text",
-                    "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7047-fixture-7120"
+                    "text": "People who create a project on day one come back twice as often."
                   }
                 ]
               },
@@ -402,11 +402,11 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7047-fixture-7077"
+                    "text": "Keep the new pricing layout for another week before deciding."
                   },
                   {
                     "type": "text",
-                    "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7047-fixture-7077-fixture-7122"
+                    "text": "Invite reminders brought back a few dozen quiet teams."
                   }
                 ]
               }
@@ -423,11 +423,11 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up."
+                    "text": "Support asked for clearer wording on the billing page."
                   },
                   {
                     "type": "text",
-                    "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7124"
+                    "text": "Compare signups by channel once the campaign ends."
                   }
                 ]
               },
@@ -436,11 +436,11 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7080"
+                    "text": "Session replays show people looking for the filter button."
                   },
                   {
                     "type": "text",
-                    "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7080-fixture-7126"
+                    "text": "Move the filter button next to the date range."
                   }
                 ]
               }
@@ -463,11 +463,11 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up."
+                    "text": "Daily retention improved for the last three cohorts."
                   },
                   {
                     "type": "text",
-                    "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7128"
+                    "text": "Ask five new customers how they found the product."
                   }
                 ]
               },
@@ -476,11 +476,11 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7083"
+                    "text": "The dark mode flag can be removed after this release."
                   },
                   {
                     "type": "text",
-                    "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7083-fixture-7130"
+                    "text": "Review alerts that fired more than once this week."
                   }
                 ]
               }
@@ -494,11 +494,11 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7051"
+                    "text": "Checkout conversion held steady through the pricing page test."
                   },
                   {
                     "type": "text",
-                    "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7051-fixture-7132"
+                    "text": "Weekly active users reached a new high on Thursday."
                   }
                 ]
               },
@@ -507,11 +507,11 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7051-fixture-7086"
+                    "text": "Most people who leave onboarding do it on the import step."
                   },
                   {
                     "type": "text",
-                    "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7051-fixture-7086-fixture-7134"
+                    "text": "Shorten the import step and measure again next week."
                   }
                 ]
               }
@@ -525,11 +525,11 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up."
+                    "text": "Mobile visitors finish checkout less often than desktop visitors."
                   },
                   {
                     "type": "text",
-                    "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7136"
+                    "text": "The export timeout affects only the largest reports."
                   }
                 ]
               },
@@ -538,11 +538,11 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7089"
+                    "text": "Search is now the most used way to find a saved report."
                   },
                   {
                     "type": "text",
-                    "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7089-fixture-7138"
+                    "text": "People who create a project on day one come back twice as often."
                   }
                 ]
               }
@@ -562,11 +562,11 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up."
+                    "text": "Keep the new pricing layout for another week before deciding."
                   },
                   {
                     "type": "text",
-                    "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7140"
+                    "text": "Invite reminders brought back a few dozen quiet teams."
                   }
                 ]
               },
@@ -575,11 +575,11 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7092"
+                    "text": "Support asked for clearer wording on the billing page."
                   },
                   {
                     "type": "text",
-                    "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7092-fixture-7142"
+                    "text": "Compare signups by channel once the campaign ends."
                   }
                 ]
               }
@@ -593,11 +593,11 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7055"
+                    "text": "Session replays show people looking for the filter button."
                   },
                   {
                     "type": "text",
-                    "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7055-fixture-7144"
+                    "text": "Move the filter button next to the date range."
                   }
                 ]
               },
@@ -612,11 +612,11 @@
                         "content": [
                           {
                             "type": "text",
-                            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7060-fixture-7097"
+                            "text": "Daily retention improved for the last three cohorts."
                           },
                           {
                             "type": "text",
-                            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7060-fixture-7097-fixture-7188"
+                            "text": "Ask five new customers how they found the product."
                           }
                         ]
                       },
@@ -625,11 +625,11 @@
                         "content": [
                           {
                             "type": "text",
-                            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7060-fixture-7097-fixture-7165"
+                            "text": "The dark mode flag can be removed after this release."
                           },
                           {
                             "type": "text",
-                            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7060-fixture-7097-fixture-7165-fixture-7190"
+                            "text": "Review alerts that fired more than once this week."
                           }
                         ]
                       }
@@ -643,11 +643,11 @@
                         "content": [
                           {
                             "type": "text",
-                            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7060-fixture-7097-fixture-7148"
+                            "text": "Checkout conversion held steady through the pricing page test."
                           },
                           {
                             "type": "text",
-                            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7060-fixture-7097-fixture-7148-fixture-7192"
+                            "text": "Weekly active users reached a new high on Thursday."
                           }
                         ]
                       },
@@ -656,11 +656,11 @@
                         "content": [
                           {
                             "type": "text",
-                            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7060-fixture-7097-fixture-7148-fixture-7168"
+                            "text": "Most people who leave onboarding do it on the import step."
                           },
                           {
                             "type": "text",
-                            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7060-fixture-7097-fixture-7148-fixture-7168-fixture-7194"
+                            "text": "Shorten the import step and measure again next week."
                           }
                         ]
                       }
@@ -679,11 +679,11 @@
                         "content": [
                           {
                             "type": "text",
-                            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7060"
+                            "text": "Mobile visitors finish checkout less often than desktop visitors."
                           },
                           {
                             "type": "text",
-                            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7060-fixture-7196"
+                            "text": "The export timeout affects only the largest reports."
                           }
                         ]
                       },
@@ -692,11 +692,11 @@
                         "content": [
                           {
                             "type": "text",
-                            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7060-fixture-7171"
+                            "text": "Search is now the most used way to find a saved report."
                           },
                           {
                             "type": "text",
-                            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7060-fixture-7171-fixture-7198"
+                            "text": "People who create a project on day one come back twice as often."
                           }
                         ]
                       }
@@ -710,11 +710,11 @@
                         "content": [
                           {
                             "type": "text",
-                            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7060-fixture-7152"
+                            "text": "Keep the new pricing layout for another week before deciding."
                           },
                           {
                             "type": "text",
-                            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7060-fixture-7152-fixture-7200"
+                            "text": "Invite reminders brought back a few dozen quiet teams."
                           }
                         ]
                       },
@@ -723,11 +723,11 @@
                         "content": [
                           {
                             "type": "text",
-                            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7060-fixture-7152-fixture-7174"
+                            "text": "Support asked for clearer wording on the billing page."
                           },
                           {
                             "type": "text",
-                            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7060-fixture-7152-fixture-7174-fixture-7202"
+                            "text": "Compare signups by channel once the campaign ends."
                           }
                         ]
                       }
@@ -745,11 +745,11 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up."
+                    "text": "Session replays show people looking for the filter button."
                   },
                   {
                     "type": "text",
-                    "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7154"
+                    "text": "Move the filter button next to the date range."
                   }
                 ]
               },
@@ -764,11 +764,11 @@
                         "content": [
                           {
                             "type": "text",
-                            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7102"
+                            "text": "Daily retention improved for the last three cohorts."
                           },
                           {
                             "type": "text",
-                            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7102-fixture-7204"
+                            "text": "Ask five new customers how they found the product."
                           }
                         ]
                       },
@@ -777,11 +777,11 @@
                         "content": [
                           {
                             "type": "text",
-                            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7102-fixture-7177"
+                            "text": "The dark mode flag can be removed after this release."
                           },
                           {
                             "type": "text",
-                            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7102-fixture-7177-fixture-7206"
+                            "text": "Review alerts that fired more than once this week."
                           }
                         ]
                       }
@@ -795,11 +795,11 @@
                         "content": [
                           {
                             "type": "text",
-                            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7102-fixture-7158"
+                            "text": "Checkout conversion held steady through the pricing page test."
                           },
                           {
                             "type": "text",
-                            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7102-fixture-7158-fixture-7208"
+                            "text": "Weekly active users reached a new high on Thursday."
                           }
                         ]
                       },
@@ -808,11 +808,11 @@
                         "content": [
                           {
                             "type": "text",
-                            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7102-fixture-7158-fixture-7180"
+                            "text": "Most people who leave onboarding do it on the import step."
                           },
                           {
                             "type": "text",
-                            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7102-fixture-7158-fixture-7180-fixture-7210"
+                            "text": "Shorten the import step and measure again next week."
                           }
                         ]
                       }
@@ -831,11 +831,11 @@
                         "content": [
                           {
                             "type": "text",
-                            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up."
+                            "text": "Mobile visitors finish checkout less often than desktop visitors."
                           },
                           {
                             "type": "text",
-                            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7212"
+                            "text": "The export timeout affects only the largest reports."
                           }
                         ]
                       },
@@ -844,11 +844,11 @@
                         "content": [
                           {
                             "type": "text",
-                            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7183"
+                            "text": "Search is now the most used way to find a saved report."
                           },
                           {
                             "type": "text",
-                            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7183-fixture-7214"
+                            "text": "People who create a project on day one come back twice as often."
                           }
                         ]
                       }
@@ -862,11 +862,11 @@
                         "content": [
                           {
                             "type": "text",
-                            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7162"
+                            "text": "Keep the new pricing layout for another week before deciding."
                           },
                           {
                             "type": "text",
-                            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7162-fixture-7216"
+                            "text": "Invite reminders brought back a few dozen quiet teams."
                           }
                         ]
                       },
@@ -875,11 +875,11 @@
                         "content": [
                           {
                             "type": "text",
-                            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7162-fixture-7186"
+                            "text": "Support asked for clearer wording on the billing page."
                           },
                           {
                             "type": "text",
-                            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7162-fixture-7186-fixture-7218"
+                            "text": "Compare signups by channel once the campaign ends."
                           }
                         ]
                       }
@@ -897,11 +897,11 @@
         "content": [
           {
             "type": "text",
-            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up."
+            "text": "Session replays show people looking for the filter button."
           },
           {
             "type": "text",
-            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7062"
+            "text": "Move the filter button next to the date range."
           }
         ],
         "synthetic_fixture_ordinal": 8021
@@ -914,11 +914,11 @@
         "content": [
           {
             "type": "text",
-            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up."
+            "text": "What changed this week"
           },
           {
             "type": "text",
-            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7064"
+            "text": "Activation"
           }
         ],
         "synthetic_fixture_ordinal": 8022
@@ -927,7 +927,7 @@
         "type": "ph-query",
         "attrs": {
           "nodeId": "018f9000-0000-7000-8000-000000000420",
-          "title": "Observation archive note",
+          "title": "Activation funnel",
           "height": 727,
           "query": {
             "kind": "SavedInsightNode",
@@ -935,7 +935,7 @@
           },
           "isDefaultFilterApplied": false,
           "showSettings": false,
-          "outputTab": "Example outputtab 0548"
+          "outputTab": "results"
         },
         "synthetic_fixture_ordinal": 8023
       },
@@ -944,7 +944,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up."
+            "text": "Daily retention improved for the last three cohorts."
           },
           {
             "type": "text",
@@ -956,11 +956,11 @@
                 "type": "bold"
               }
             ],
-            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up.-fixture-7067"
+            "text": "Ask five new customers how they found the product."
           },
           {
             "type": "text",
-            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up."
+            "text": "The dark mode flag can be removed after this release."
           },
           {
             "type": "text",
@@ -972,11 +972,11 @@
                 "type": "code"
               }
             ],
-            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up."
+            "text": "Review alerts that fired more than once this week."
           },
           {
             "type": "text",
-            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up."
+            "text": "Checkout conversion held steady through the pricing page test."
           },
           {
             "type": "text",
@@ -994,11 +994,11 @@
                 }
               }
             ],
-            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up."
+            "text": "Weekly active users reached a new high on Thursday."
           },
           {
             "type": "text",
-            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up."
+            "text": "Most people who leave onboarding do it on the import step."
           },
           {
             "type": "text",
@@ -1010,11 +1010,11 @@
                 "type": "italic"
               }
             ],
-            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up."
+            "text": "Shorten the import step and measure again next week."
           },
           {
             "type": "text",
-            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up."
+            "text": "Mobile visitors finish checkout less often than desktop visitors."
           },
           {
             "type": "text",
@@ -1026,7 +1026,7 @@
                 "type": "bold"
               }
             ],
-            "text": "Observatory Lab reviewed a fictional orbit signal and recorded the follow-up."
+            "text": "The export timeout affects only the largest reports."
           }
         ],
         "synthetic_fixture_ordinal": 8024

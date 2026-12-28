@@ -15,8 +15,8 @@ struct FileSystemTests {
     /// The single most dangerous thing about this endpoint.
     ///
     /// A segment that itself contains a slash escapes it as `\/`, so an entry
-    /// named `Observatory / test crew` arrives as
-    /// `Sandbox/Archive/Groups/Observatory \/ test crew`.
+    /// named `Beta / early access` arrives as
+    /// `Sandbox/Archive/Groups/Beta \/ early access`.
     /// Splitting on `/` yields four segments and invents an extra folder, a tree that
     /// disagrees with the `depth` the API sent alongside it.
     @Test("does not split a path on a slash that was escaped")
@@ -76,7 +76,7 @@ struct FileSystemTests {
         let page = try Page<FileSystemEntry>.decode(from: Fixture.data("file_system.json"))
         let cohort = try #require(page.results.first { $0.type == .cohort })
 
-        #expect(cohort.name == "Observatory / test crew")
+        #expect(cohort.name == "Beta / early access")
         #expect(cohort.folderSegments == ["Sandbox", "Archive", "Groups"])
         // `depth` is PostHog's own count, and it agrees with a correct split —
         // which is what makes a naive split detectably wrong.
