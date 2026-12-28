@@ -17,7 +17,7 @@ Describe the expected behavior and what happened instead.
 ## Environment
 
 - GetHog version or commit:
-- Device and iOS version:
+- Device and system version:
 - Is this reproducible in demo mode?
 - If not, which broad PostHog surface is involved (for example, dashboards or sessions)?
 
