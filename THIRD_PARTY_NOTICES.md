@@ -72,3 +72,10 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 The file also carries TypeScript's tslib helpers, Copyright (c) Microsoft
 Corporation, whose 0BSD notice is kept in the file itself.
+
+## Website fonts
+
+The website in `docs/` serves [Overpass](https://github.com/RedHatOfficial/Overpass)
+and [Sofia Sans Condensed](https://github.com/lettersoup/Sofia-Sans), both under
+the SIL Open Font License 1.1. The copyright notices and license are in
+[docs/fonts/OFL.txt](docs/fonts/OFL.txt). The apps don't use these fonts.
