@@ -7,6 +7,7 @@
 <meta name="description" content="How to connect an iPhone or iPad to a self-hosted PostHog server: the address, the API key, the permissions to pick and what to do on a private network.">
 <link rel="canonical" href="https://abhitekula.github.io/GetHog/self-hosted-posthog-iphone/">
 <meta name="apple-itunes-app" content="app-id=6798921061">
+<meta name="theme-color" content="#043f49">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Self-hosted PostHog on your iPhone">
 <meta property="og:description" content="How to connect an iPhone or iPad to a self-hosted PostHog server: the address, the API key, the permissions to pick and what to do on a private network.">
@@ -15,6 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../images/site-icon.png">
 <link rel="apple-touch-icon" href="../images/site-icon.png">
+<link rel="preload" href="../fonts/overpass.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../site.css">
 <script type="application/ld+json">
 {
@@ -34,33 +36,39 @@
 </script>
 </head>
 <body>
-<header class="sea">
-<nav class="top" aria-label="Main">
-    <a class="brand" href="../"><img src="../images/site-icon.png" alt="" width="34" height="34">GetHog</a>
-    <a href="../posthog-iphone-app/">iPhone apps compared</a>
+<header class="halt">
+<nav class="wayfinding" aria-label="Main">
+    <a class="brand" href="../"><img src="../images/site-icon.png" alt="" width="40" height="40">GetHog</a>
+    <a href="../posthog-iphone-app/">Apps compared</a>
     <a href="../posthog-mac-apple-watch-apple-tv/">Mac, Watch and TV</a>
     <a href="../self-hosted-posthog-iphone/" aria-current="page">Self-hosted</a>
-    <a href="https://github.com/abhitekula/GetHog">GitHub</a>
+    <a class="code" href="https://github.com/abhitekula/GetHog">GitHub</a>
+    <a class="go" href="https://apps.apple.com/us/app/gethog/id6798921061">Get the app</a>
 </nav>
-<div class="hero page-hero">
+<div class="canopy"></div>
+<div class="front">
 <div class="words">
 <h1>Self-hosted PostHog on your iPhone</h1>
 <p class="lead">Connect with your server’s address and a personal API key. Nothing passes through anyone else’s server.</p>
 <p class="fine">These steps use GetHog, the free, open source app we make. It isn’t affiliated with PostHog.</p>
 </div>
+<img class="guide" src="../images/site-hog-tracks.png" width="980" height="647" alt="">
 </div>
-<svg class="edge" viewBox="0 0 1440 74" preserveAspectRatio="none" aria-hidden="true"><path d="M0,58C180,30 300,64 520,44S860,8 1060,26 1330,10 1440,0V74H0Z" fill="var(--page)"/><path d="M0,58C180,30 300,64 520,44S860,8 1060,26 1330,10 1440,0" fill="none" stroke="var(--line)" stroke-width="5" vector-effect="non-scaling-stroke"/></svg>
 </header>
-<main class="band plain">
-<div class="prose">
+<main class="reading">
+<section class="entry">
 <h2>What you need</h2>
+<div class="prose">
 <ul>
 <li>A PostHog server your phone can open in Safari at an <code>https://</code> address.</li>
 <li>An account on that server.</li>
 <li><a href="https://apps.apple.com/us/app/gethog/id6798921061">GetHog</a> on an iPhone or iPad with iOS 26 or later.</li>
 </ul>
-
+</div>
+</section>
+<section class="entry">
 <h2>Connect it</h2>
+<div class="prose">
 <ol>
 <li>In PostHog, open your account settings, then <strong>Personal API keys</strong>. On most servers that is <code>/settings/user-api-keys</code> after your own address.</li>
 <li>Create a key. Give it a name such as “GetHog on my iPhone” and pick the permissions in the table below.</li>
@@ -69,9 +77,11 @@
 </ol>
 <p>PostHog Cloud users can sign in with their account instead. Self-hosted servers always use a key.</p>
 </div>
+</section>
 
 <div class="table fit">
 <table>
+<caption>Permissions to pick</caption>
 <thead><tr><th scope="col">Permission</th><th scope="col">What it’s for</th><th scope="col">Needed?</th></tr></thead>
 <tbody>
 <tr><th scope="row">project:<wbr>read</th><td>Finding your project</td><td>Yes</td></tr>
@@ -87,36 +97,45 @@
 </div>
 <p class="small">Some screens need one more permission. GetHog names it on the screen, so you can add it when you get there.</p>
 
-<div class="prose">
+<section class="entry">
 <h2>If your server is on a private network</h2>
+<div class="prose">
 <p>GetHog connects from your phone, so your phone has to be able to reach the server. Turn on the same VPN you use on your laptop, such as WireGuard or Tailscale, and open the address in Safari first. If Safari can’t load it, GetHog can’t either.</p>
 <p>Use a proper HTTPS certificate. iPhones block plain <code>http://</code> addresses and certificates they don’t trust.</p>
-
+</div>
+</section>
+<section class="entry listed">
 <h2>If something doesn’t load</h2>
-<h3>“Missing permission” on one screen</h3>
-<p>Edit the key in PostHog, add the permission GetHog names, and pull down to refresh.</p>
-<h3>One feature is missing but the rest works</h3>
-<p>Your server may be older than that feature. PostHog changes quickly, and self-hosted servers only get new features when you upgrade.</p>
-<h3>It’s slow, or you see a rate limit message</h3>
-<p>GetHog keeps showing your last saved data while it waits. Give it a minute, then refresh.</p>
-
+<dl class="rows">
+<div><dt>“Missing permission” on one screen</dt><dd>Edit the key in PostHog, add the permission GetHog names, and pull down to refresh.</dd></div>
+<div><dt>One feature is missing but the rest works</dt><dd>Your server may be older than that feature. PostHog changes quickly, and self-hosted servers only get new features when you upgrade.</dd></div>
+<div><dt>It’s slow, or you see a rate limit message</dt><dd>GetHog keeps showing your last saved data while it waits. Give it a minute, then refresh.</dd></div>
+</dl>
+</section>
+<section class="entry">
 <h2>Where your data goes</h2>
+<div class="prose">
 <p>Only between your phone and your server. GetHog has no server of its own, collects nothing and keeps the key in your device’s Keychain. Signing out deletes the key and all saved data. You can <a href="https://github.com/abhitekula/GetHog">read the code</a>.</p>
 <p class="get"><a class="button" href="https://apps.apple.com/us/app/gethog/id6798921061">Get the free app</a></p>
 <p class="small">Stuck? <a href="https://github.com/abhitekula/GetHog/issues">Open an issue on GitHub</a>. Please leave out your key and your server’s address.</p>
 </div>
+</section>
 </main>
 
 <footer>
 <nav aria-label="Footer">
-    <a href="../">Home</a>
-    <a href="../posthog-iphone-app/">iPhone apps compared</a>
-    <a href="../posthog-mac-apple-watch-apple-tv/">Mac, Watch and TV</a>
-    <a href="../self-hosted-posthog-iphone/">Self-hosted</a>
+<ul class="map">
+    <li><a href="../">Home</a></li>
+    <li><a href="../posthog-iphone-app/">iPhone apps compared</a></li>
+    <li><a href="../posthog-mac-apple-watch-apple-tv/">Mac, Watch and TV</a></li>
+    <li><a href="../self-hosted-posthog-iphone/" aria-current="page">Self-hosted</a></li>
+</ul>
+<div class="exits">
     <a href="https://apps.apple.com/us/app/gethog/id6798921061">App Store</a>
     <a href="https://github.com/abhitekula/GetHog">GitHub</a>
     <a href="https://github.com/abhitekula/GetHog/blob/main/PRIVACY.md">Privacy</a>
     <a href="https://github.com/abhitekula/GetHog/blob/main/SUPPORT.md">Support</a>
+</div>
 </nav>
 <p>GetHog is an independent project by Automorphism, LLC. It is not affiliated with, endorsed by, or maintained by PostHog. PostHog is a trademark of PostHog Inc. Apple, iPhone, iPad, Mac, Apple Watch, Apple TV and Apple Vision Pro are trademarks of Apple Inc.</p>
 </footer>

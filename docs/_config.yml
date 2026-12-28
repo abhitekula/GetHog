@@ -5,3 +5,4 @@ exclude:
   - POSTHOG-API-NOTES.md
   - macos-verification-checklist.md
   - decisions/
+  - DESIGN.md
