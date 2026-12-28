@@ -1,0 +1,7 @@
+# GitHub Pages serves this folder. The internal notes beside the site stay in
+# the repository but out of the published pages.
+title: GetHog
+exclude:
+  - POSTHOG-API-NOTES.md
+  - macos-verification-checklist.md
+  - decisions/
