@@ -37,7 +37,10 @@ You can connect in one of two ways:
   Self-hosted PostHog uses this way only.
 
 The token or key is stored in your device's Keychain and is sent only to the
-PostHog host you connected to. Revealing a stored API key in Settings can be
+PostHog host you connected to. The one exception is yours to choose: "Send API
+key to Apple Watch" in Settings copies a key from your iPhone to GetHog on your
+own watch, through Apple's device-to-device connection, and the watch keeps it
+in its Keychain. Revealing a stored API key in Settings can be
 gated behind Face ID; the Face ID check happens entirely on the device, as it
 always does. Signing out deletes the token or key from the Keychain along with
 every cache the app has written.
