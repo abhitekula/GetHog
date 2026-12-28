@@ -131,6 +131,18 @@ is_allowed_png_path() {
     esac
 }
 
+# The website serves its own fonts, so a visit sends nothing to a font host.
+is_allowed_font() {
+    case "$2" in
+        docs/fonts/*.woff2)
+            [ "$(LC_ALL=C head -c 4 "$1")" = "wOF2" ]
+            ;;
+        *)
+            return 1
+            ;;
+    esac
+}
+
 scan_text_file() {
     full_path=$1
     relative_path=$2
@@ -303,7 +315,9 @@ scan_one_path() {
             fi
             ;;
         *)
-            record_violation "binary-artifact" "$relative_path"
+            if ! is_allowed_font "$full_path" "$relative_path"; then
+                record_violation "binary-artifact" "$relative_path"
+            fi
             ;;
     esac
 
