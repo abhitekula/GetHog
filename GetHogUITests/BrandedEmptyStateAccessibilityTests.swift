@@ -94,11 +94,10 @@ final class BrandedEmptyStateAccessibilityTests: XCTestCase {
         )
     }
 
-    /// Automation is a report with one empty section, not an empty screen. Its
-    /// `List` already owns scrolling and its section header already says
-    /// Workflows, so the result belongs in the compact inline state rather than
-    /// repeating a full-canvas icon and title inside the row.
-    func testAutomationEmptySectionUsesCompactStateAtAX5() {
+    /// An empty Workflows collection is a complete outcome inside a screen that
+    /// keeps its resource picker, so it states a heading and a reason once, in
+    /// the section, rather than replacing the screen.
+    func testAutomationEmptySectionStatesItsOutcomeOnceAtAX5() {
         let app = DemoLaunch.launch(
             tab: "automation",
             extraArguments: [
@@ -109,16 +108,17 @@ final class BrandedEmptyStateAccessibilityTests: XCTestCase {
         defer { app.terminate() }
 
         XCTAssertTrue(DemoLaunch.wait(for: app.navigationBars["Automation"]))
-        let compactSentence = app.staticTexts[
+        let reason = app.staticTexts[
             "Workflows chain messaging and automation steps behind a trigger. This project has none."
         ]
         XCTAssertTrue(
-            DemoLaunch.wait(for: compactSentence),
-            "Automation did not render its empty List section as one compact explanatory state."
+            DemoLaunch.wait(for: reason),
+            "Automation did not explain its empty Workflows section."
         )
-        XCTAssertFalse(
-            app.staticTexts["No workflows"].exists,
-            "Automation still embeds a full-canvas empty-state title inside its Workflows section."
+        XCTAssertEqual(
+            app.staticTexts.matching(identifier: "No workflows").count,
+            1,
+            "Automation should name the empty Workflows outcome exactly once."
         )
     }
 
