@@ -34,7 +34,7 @@ struct SnapshotTests {
     func parsesJSONL() throws {
         let events = try SnapshotParser.parse(jsonl: Fixture.data("snapshot_blobs.jsonl"))
 
-        #expect(events.count == 7)
+        #expect(events.count == 11)
         #expect(events.first?.timestamp == 1_768_478_400_000)
         #expect(events[0].windowID == "018f1000-0000-7000-8000-000000000002")
         #expect(events[0].type == 4)

@@ -38,10 +38,11 @@ final class StoreScreenshotTests: ScreenshotCase {
             let slider = app.sliders["Playback position"]
             guard DemoLaunch.wait(timeout: 150, until: { slider.exists && slider.isEnabled })
             else { return false }
-            // Playing, so the frame is the page being used and not its poster.
-            app.buttons["Play"].firstMatch.tap()
+            // A recording starts by itself. Three seconds in, the page is drawn
+            // and the pointer is on its way across it.
             return DemoLaunch.wait(timeout: 10) {
-                !((slider.value as? String) ?? "").hasPrefix("0 ")
+                let position = (slider.value as? String) ?? ""
+                return ["3 ", "4 ", "5 "].contains { position.hasPrefix($0) }
             }
         }
     }
