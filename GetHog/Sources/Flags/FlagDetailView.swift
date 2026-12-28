@@ -388,6 +388,10 @@ struct FlagDetailView: View {
                     Text("0%").font(.caption2).foregroundStyle(Theme.Ink.secondary)
                 } maximumValueLabel: {
                     Text("100%").font(.caption2).foregroundStyle(Theme.Ink.secondary)
+                } tick: { _ in
+                    // A mark per step would be 101 of them, run together into a
+                    // gray line under the track.
+                    nil
                 }
                 .disabled(isBusy)
 
