@@ -1713,12 +1713,13 @@ struct DemoTransport: HTTPTransport {
     }
 
     /// The same bytes, for the three routes that re-shape a fixture rather than
-    /// serving it whole.
+    /// serving it whole. Every demo file is read here, so this is where its
+    /// dates become recent.
     private static func loadData(_ name: String, ext: String = "json") -> Data? {
         guard let url = Bundle.main.url(forResource: name, withExtension: ext)
             ?? Bundle.main.url(forResource: "DemoData/\(name)", withExtension: ext)
         else { return nil }
-        return try? Data(contentsOf: url)
+        return (try? Data(contentsOf: url)).map { DemoDates.moved($0, file: name) }
     }
 
     /// Serves a collection fixture's first row as a detail response.

@@ -429,7 +429,7 @@ struct WatchDemoTransport: HTTPTransport {
         guard let url = bundle.url(forResource: name, withExtension: "json")
             ?? bundle.url(forResource: "DemoData/\(name)", withExtension: "json")
         else { return nil }
-        return try? Data(contentsOf: url)
+        return (try? Data(contentsOf: url)).map { DemoDates.moved($0, file: name) }
     }
 
     static func unrouted(_ path: String) -> Reply {

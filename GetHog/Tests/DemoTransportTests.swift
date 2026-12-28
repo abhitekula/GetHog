@@ -847,10 +847,11 @@ struct DemoTransportTests {
             "018f2000-0000-7000-8000-000000000601",
             "018f2000-0000-7000-8000-000000000602",
         ])
-        #expect(page.results.map(\.lastActivityAt) == [
-            try Date("2026-02-12T14:30:00.000Z", strategy: .iso8601),
-            try Date("2026-02-11T16:45:00.000Z", strategy: .iso8601),
-        ])
+        // Newest first, and recent: the newest is always yesterday at 14:30 UTC.
+        let activity = page.results.compactMap(\.lastActivityAt)
+        #expect(activity.count == 2)
+        #expect(activity[0].timeIntervalSince(activity[1]) == 78_300)
+        #expect((0...(2 * 86_400)).contains(Date().timeIntervalSince(activity[0])))
     }
 
     /// The ticket thread is a sub-resource of a path that already matches, so it
@@ -948,7 +949,10 @@ struct DemoTransportTests {
 
     @Test("a session timeline stays inside the canonical replay window")
     func sessionTimelineUsesCanonicalFixture() async throws {
-        let start = Date(timeIntervalSince1970: 1_768_478_400)
+        let sessions = try Page<SessionRecording>.decode(
+            from: try await fixture(for: PostHogAPI.sessionRecordings(projectID: Self.projectID))
+        )
+        let start = try #require(sessions.results.first?.startTime)
         let end = start.addingTimeInterval(10)
         let data = try await fixture(
             for: PostHogAPI.sessionEvents(
@@ -1270,7 +1274,8 @@ extension DemoTransportTests {
         #expect(running.featureFlagKey == "cache-strategy")
         #expect(running.featureFlagRaw?["key"]?.stringValue == "cache-strategy")
         #expect(running.status == .running)
-        #expect(running.startDate == PostHogDate.parse("2026-01-27T09:14:00.000Z"))
+        let runningSince = try #require(running.startDate)
+        #expect((4 * 86_400...6 * 86_400).contains(Date().timeIntervalSince(runningSince)))
         #expect(running.endDate == nil)
         #expect(running.conclusion == nil)
         #expect(running.variants.map(\.key) == [
@@ -1293,8 +1298,10 @@ extension DemoTransportTests {
         #expect(complete.featureFlagKey == "export-format")
         #expect(complete.featureFlagRaw?["key"]?.stringValue == "export-format")
         #expect(complete.status == .stopped)
-        #expect(complete.startDate == PostHogDate.parse("2026-01-11T10:02:00.000Z"))
-        #expect(complete.endDate == PostHogDate.parse("2026-01-24T18:41:00.000Z"))
+        // Three days before the running one started, as in the list.
+        let ended = try #require(complete.endDate)
+        #expect(ended.timeIntervalSince(try #require(complete.startDate)) == 1_154_340)
+        #expect(runningSince.timeIntervalSince(ended) == 225_180)
         #expect(complete.conclusion == .won)
         #expect(complete.variants.map(\.key) == [
             "reference-export-71103", "focused-export-71103", "holdout-71103",
@@ -2567,14 +2574,14 @@ extension DemoTransportTests {
         let firing = try #require(all.results.first { $0.state == .firing })
         #expect(firing.subscribedUsers.count == 3)
         #expect(firing.deliverySummary.contains("Alex Rivera"))
-        let fixtureNow = try #require(Date("2026-01-15T12:00:00.000Z", strategy: .iso8601) as Date?)
-        #expect(firing.isSnoozed(now: fixtureNow) == false)
+        #expect(firing.isSnoozed(now: Date()) == false)
         #expect(firing.id == "018f3300-0000-7000-8000-000000000801")
         #expect(firing.name == "Trial starts below target")
         #expect(firing.insightID == 710101)
 
         let snoozed = try #require(all.results.first { $0.state == .snoozed })
-        #expect(snoozed.isSnoozed(now: fixtureNow))
+        let snoozedUntil = try #require(snoozed.snoozedUntil)
+        #expect(snoozed.isSnoozed(now: snoozedUntil.addingTimeInterval(-60)))
         #expect(snoozed.enabled == false)
 
         let filtered = try Page<InsightAlert>.decode(

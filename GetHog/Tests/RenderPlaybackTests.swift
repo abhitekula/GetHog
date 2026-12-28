@@ -383,6 +383,6 @@ struct RenderPlaybackTests {
         #expect(loader.availability == .ready)
         #expect(loader.canBoot)
         #expect(loader.pendingCount == 7)
-        #expect(loader.replayStart == Date(timeIntervalSince1970: 1_768_478_400))
+        #expect(loader.replayStart == recording.startTime)
     }
 }
