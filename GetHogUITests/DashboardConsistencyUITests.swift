@@ -189,6 +189,45 @@ final class DashboardConsistencyUITests: XCTestCase {
         )
     }
 
+    /// iPadOS insets a two-column screen below the floating tab bar, so what
+    /// shows behind the bar is whatever the screen paints there: the system's
+    /// white, unless it paints the app's ground.
+    func testRegularSplitScreensUseTheAppGroundBehindTheTabBar() throws {
+        let deviceName = ProcessInfo.processInfo.environment["SIMULATOR_DEVICE_NAME"] ?? ""
+        try XCTSkipUnless(
+            deviceName.localizedCaseInsensitiveContains("iPad"),
+            "Only iPad draws the tab bar above a two-column screen."
+        )
+
+        let screens = [
+            "flags": "Flags", "errorTracking": "Errors", "insights": "Insights",
+            "sessions": "Sessions", "people": "People", "events": "Events",
+        ]
+        for (tab, title) in screens {
+            let app = DemoLaunch.launch(tab: tab)
+            defer { app.terminate() }
+            try XCTSkipUnless(app.frame.width > 700, "The app window is compact.")
+            guard DemoLaunch.wait(for: app.navigationBars[title]) else {
+                XCTFail("\(title) never came up.")
+                continue
+            }
+            DemoLaunch.settle(app)
+
+            let frame = app.frame
+            let sample = try pixel(
+                in: XCUIScreen.main.screenshot(),
+                at: CGPoint(x: frame.minX + 20, y: frame.minY + 60),
+                screenFrame: frame
+            )
+            let lightGround = (red: 242, green: 239, blue: 233)
+            let darkGround = (red: 21, green: 20, blue: 19)
+            XCTAssertTrue(
+                sample.matches(lightGround) || sample.matches(darkGround),
+                "\(title) sampled \(sample) behind the tab bar, not the app ground."
+            )
+        }
+    }
+
     /// The regular hub must not accept a side-by-side project summary if doing
     /// so leaves its pinned preview too narrow for the two readable columns the
     /// preview promises.

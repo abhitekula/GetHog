@@ -437,6 +437,9 @@ struct RootView: View {
                 // its list column must not say it a second time. Each detail
                 // pane turns this back off for itself.
                 .environment(\.suppressesFullStates, tab.ownsRegularNestedSplit)
+                // iPadOS insets a split below the floating tab bar and paints
+                // nothing in the gap, so the window's white showed there.
+                .background(Theme.pageBackground)
         } else {
             NavigationStack {
                 TabRootView(tab: tab)
