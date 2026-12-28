@@ -69,7 +69,7 @@
         "configuration": {
           "type": "absolute",
           "bounds": {
-            "lower": 42,
+            "lower": 80,
             "upper": null
           }
         }
@@ -93,7 +93,7 @@
       "snoozed_until": null,
       "skip_weekend": false,
       "schedule_restriction": null,
-      "last_value": 34
+      "last_value": 73
     },
     {
       "id": "018f3300-0000-7000-8000-000000000802",
