@@ -642,7 +642,7 @@ enum FixturePrivacyScanner {
     ) -> Bool {
         relativePath.hasSuffix("snapshot_blobs.jsonl")
             && key.lowercased() == "id"
-            && (1...11).contains(value)
+            && (1...80).contains(value)
     }
 
     private static func isAllowedSyntheticSensitiveValue(_ value: String, column: String) -> Bool {

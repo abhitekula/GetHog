@@ -36,6 +36,9 @@
     border-radius: 0 !important;
     float: none !important;
   }
+  /* A page that sets no background of its own is white in a browser. Without
+     this its frame shows the stage through, and dark text disappears. */
+  .replayer-wrapper > iframe { background: #fff; }
 </style>
 </head>
 <body>
