@@ -382,7 +382,7 @@ struct RenderPlaybackTests {
 
         #expect(loader.availability == .ready)
         #expect(loader.canBoot)
-        #expect(loader.pendingCount == 7)
+        #expect(loader.pendingCount == 11)
         #expect(loader.replayStart == recording.startTime)
     }
 }
