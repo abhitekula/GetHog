@@ -61,7 +61,7 @@
       "validation_failures": []
     },
     {
-      "key": "synthetic-observer-71103",
+      "key": "holdout-71103",
       "method": "frequentist",
       "number_of_samples": 1,
       "sum": 0,

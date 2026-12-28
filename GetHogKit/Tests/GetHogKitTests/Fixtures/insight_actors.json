@@ -31,15 +31,15 @@
         "is_identified": true,
         "properties": {
           "synthetic_trait_28": "synthetic-value-28",
-          "name": "Example App metric 483",
+          "name": "Dana Whitfield",
           "email": "alex+0041@example.com",
-          "$browser": "Example browser 0485",
-          "$device_type": "Example device type 0486",
+          "$browser": "Safari",
+          "$device_type": "Mobile",
           "$host": "app.example.com",
           "$current_url": "https://app.example.com/demo/example-8121",
-          "$geoip_city_name": "Example geoip city name 0487",
-          "$geoip_country_code": "Example geoip country code 0488",
-          "$geoip_country_name": "Example geoip country name 0489",
+          "$geoip_city_name": "Lisbon",
+          "$geoip_country_code": "PT",
+          "$geoip_country_name": "Portugal",
           "$initial_referring_domain": "app.example.com",
           "utm_source": null,
           "synthetic_note_28": "Synthetic note 28"
@@ -79,14 +79,14 @@
         "is_identified": true,
         "properties": {
           "synthetic_trait_29": "synthetic-value-29",
-          "name": "Example App metric 492",
+          "name": "Noor Haddad",
           "email": "alex+0042@example.com",
-          "$browser": "Example browser 0494",
-          "$device_type": "Example device type 0495",
+          "$browser": "Chrome",
+          "$device_type": "Desktop",
           "$host": "app.example.com",
-          "$geoip_city_name": "Example geoip city name 0496",
-          "$geoip_country_code": "Example geoip country code 0497",
-          "$geoip_country_name": "Example geoip country name 0498",
+          "$geoip_city_name": "Oslo",
+          "$geoip_country_code": "NO",
+          "$geoip_country_name": "Norway",
           "synthetic_note_29": "Synthetic note 29"
         }
       },
@@ -125,10 +125,10 @@
         "properties": {
           "synthetic_trait_30": "synthetic-value-30",
           "email": "alex+0044@example.com",
-          "$browser": "Example browser 0502",
-          "$device_type": "Example device type 0486",
-          "$geoip_country_code": "Example geoip country code 0503",
-          "$geoip_country_name": "Example geoip country name 0504",
+          "$browser": "Firefox",
+          "$device_type": "Mobile",
+          "$geoip_country_code": "CA",
+          "$geoip_country_name": "Canada",
           "synthetic_note_30": "Synthetic note 30"
         }
       },
@@ -152,10 +152,10 @@
         "properties": {
           "synthetic_trait_30": "synthetic-value-30",
           "email": "alex+0044@example.com",
-          "$browser": "Example browser 0502",
-          "$device_type": "Example device type 0486",
-          "$geoip_country_code": "Example geoip country code 0503",
-          "$geoip_country_name": "Example geoip country name 0504",
+          "$browser": "Firefox",
+          "$device_type": "Mobile",
+          "$geoip_country_code": "CA",
+          "$geoip_country_name": "Canada",
           "synthetic_note_30": "Synthetic note 30"
         }
       },

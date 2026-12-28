@@ -45,9 +45,9 @@ final class VisionNavigationTests: XCTestCase {
         analyzeSection.tap()
 
         let visibleAnalyzeDestinations = [
-            ("Dashboards", "Example App metric 33"),
-            ("Events", "meteor_report_opened"),
-            ("Sessions", "Alex Example")
+            ("Dashboards", "Product overview"),
+            ("Events", "report_opened"),
+            ("Sessions", "Alex Rivera")
         ]
 
         for (destination, anchor) in visibleAnalyzeDestinations {
@@ -82,8 +82,8 @@ final class VisionNavigationTests: XCTestCase {
             DemoLaunch.wait(for: app.staticTexts.matching(
                 NSPredicate(
                     format: "label CONTAINS %@ OR value CONTAINS %@",
-                    "Example cache strategy trial",
-                    "Example cache strategy trial"
+                    "Cache strategy test",
+                    "Cache strategy test"
                 )
             ).firstMatch),
             "Selecting Experiments from the Experiment section did not render its fixture."
@@ -106,8 +106,8 @@ final class VisionNavigationTests: XCTestCase {
         let experimentFixture = app.staticTexts.matching(
             NSPredicate(
                 format: "label CONTAINS %@ OR value CONTAINS %@",
-                "Example cache strategy trial",
-                "Example cache strategy trial"
+                "Cache strategy test",
+                "Cache strategy test"
             )
         ).firstMatch
         guard DemoLaunch.wait(for: experimentFixture) else {
@@ -149,8 +149,8 @@ final class VisionNavigationTests: XCTestCase {
             DemoLaunch.wait(for: restored.staticTexts.matching(
                 NSPredicate(
                     format: "label CONTAINS %@ OR value CONTAINS %@",
-                    "Example cache strategy trial",
-                    "Example cache strategy trial"
+                    "Cache strategy test",
+                    "Cache strategy test"
                 )
             ).firstMatch),
             "Relaunch restored the section but not the selected Experiments screen."
@@ -176,7 +176,7 @@ final class VisionNavigationTests: XCTestCase {
         }
         result.tap()
 
-        let loadedTitle = app.navigationBars["Example App metric 829"].firstMatch
+        let loadedTitle = app.navigationBars["Onboarding feedback"].firstMatch
         let loadedDetail = app.staticTexts.matching(
             NSPredicate(
                 format: "label CONTAINS %@ OR value CONTAINS %@",

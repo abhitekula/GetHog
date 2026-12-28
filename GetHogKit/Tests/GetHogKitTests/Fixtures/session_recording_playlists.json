@@ -6,9 +6,9 @@
     {
       "id": -101,
       "short_id": "example-reviewed-orbits",
-      "name": "Example reviewed orbit sessions",
+      "name": "Reviewed sessions",
       "derived_name": null,
-      "description": "Fictional orbit sessions already reviewed by the demo operator.",
+      "description": "Sessions the team has already watched.",
       "pinned": false,
       "created_at": null,
       "created_by": null,

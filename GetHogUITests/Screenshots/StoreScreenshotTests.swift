@@ -20,7 +20,7 @@ final class StoreScreenshotTests: ScreenshotCase {
     func testToday() {
         captureStore("store-today", tab: "today") { app in
             DemoLaunch.wait(for: app.navigationBars["Today"])
-                && self.waitForText("Example meteor report", in: app)
+                && self.waitForText("Trial starts", in: app)
         }
     }
 
@@ -29,7 +29,7 @@ final class StoreScreenshotTests: ScreenshotCase {
             "store-error",
             url: "gethog://error_tracking/018f3300-0000-7000-8000-000000000901"
         ) { app in
-            DemoLaunch.wait(for: app.navigationBars["HarborRenderFault"])
+            DemoLaunch.wait(for: app.navigationBars["CheckoutRenderError"])
         }
     }
 
@@ -50,7 +50,7 @@ final class StoreScreenshotTests: ScreenshotCase {
         captureStore("store-flag", tab: "flags") { app in
             guard DemoLaunch.wait(for: app.navigationBars["Flags"]) else { return false }
             let row = app.buttons
-                .matching(NSPredicate(format: "label CONTAINS %@", "example-navigation"))
+                .matching(NSPredicate(format: "label CONTAINS %@", "new-onboarding"))
                 .firstMatch
             guard DemoLaunch.wait(for: row) else { return false }
             row.tap()

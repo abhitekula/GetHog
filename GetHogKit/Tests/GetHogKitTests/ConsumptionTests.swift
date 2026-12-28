@@ -280,19 +280,19 @@ struct ConsumptionTests {
     @Test("surfaces the supplied SDK reason exactly")
     func sdkHealthReasonIsExactly() throws {
         let report = try SDKHealthReport.decode(from: Fixture.data("sdk_health_report.json"))
-        let node = try #require(report.sdks.first { $0.name == "Example sdk name 0429" })
+        let node = try #require(report.sdks.first { $0.name == "web" })
 
-        #expect(node.reason == "The synthetic request was rejected for deterministic error coverage.")
+        #expect(node.reason == "Several versions behind. Newer versions fix lost events.")
         #expect(node.banners.count == 2)
-        #expect(node.banners == ["Example banners 0428", "Example banners 0428-synthetic-added"])
-        #expect(node.currentVersion == "Example current version 0431")
-        #expect(node.latestVersion == "Example latest version 0430")
+        #expect(node.banners == ["A newer version is available.", "Session replay fixes are in newer versions."])
+        #expect(node.currentVersion == "1.180.0")
+        #expect(node.latestVersion == "1.212.0")
     }
 
     @Test("ranks the worst SDK first")
     func sdkHealthOrdering() throws {
         let report = try SDKHealthReport.decode(from: Fixture.data("sdk_health_report.json"))
-        #expect(report.sdks.last?.name == "Example sdk name 0652")
+        #expect(report.sdks.last?.name == "python")
         #expect(report.sdks.last?.severity == .info)
         #expect(report.sdks.last?.severity.isConcerning == false)
     }
@@ -302,10 +302,10 @@ struct ConsumptionTests {
     @Test("handles an empty banners array")
     func sdkHealthEmptyBanners() throws {
         let report = try SDKHealthReport.decode(from: Fixture.data("sdk_health_report.json"))
-        let python = try #require(report.sdks.first { $0.name == "Example sdk name 0652" })
+        let python = try #require(report.sdks.first { $0.name == "python" })
 
         #expect(python.banners.isEmpty)
-        #expect(python.reason == "The synthetic request was rejected for deterministic error coverage.")
+        #expect(python.reason == "On the latest version.")
         #expect(python.health == .healthy)
     }
 

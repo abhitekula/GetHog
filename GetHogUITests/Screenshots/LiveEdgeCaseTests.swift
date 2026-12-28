@@ -17,7 +17,7 @@ import XCTest
 /// **Layout stress** is rotation and accessibility type size, both against live
 /// data. The demo sweep already covers AX5 on synthetic labels; what it cannot
 /// cover is a real project's own names, which are longer, unpadded and
-/// occasionally a URL. Text that fits "Example weekly engagement pulse" at AX5
+/// occasionally a URL. Text that fits "Weekly active users" at AX5
 /// is not evidence that it fits whatever the project actually calls things.
 final class LiveEdgeCaseTests: LiveScreenshotCase {
 

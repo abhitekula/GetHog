@@ -11,7 +11,7 @@
       "error_reason": "",
       "workflow_id": "replay-vision-orbit-review",
       "scanner_snapshot": {
-        "name": "Orbital summary scanner",
+        "name": "Session summary",
         "scanner_type": "summarizer",
         "scanner_version": 1,
         "model": "gemini-3-flash-preview",
@@ -24,12 +24,12 @@
       "scanner_result": {
         "model_output": {
           "scanner_type": "summarizer",
-          "title": "Reviewed the orbital dashboard",
-          "summary": "The user opened the orbital dashboard, compared telemetry, and refreshed a slow status widget before finishing the review.",
+          "title": "Reviewed the product dashboard",
+          "summary": "They opened the product dashboard, compared this week with last week, and refreshed a slow widget.",
           "summary_segments": [
             {
               "kind": "text",
-              "value": "Opened the orbital dashboard and compared telemetry."
+              "value": "Opened the product dashboard and compared this week with last week."
             },
             {
               "kind": "chip",
@@ -44,13 +44,13 @@
               "timestamp_ms": 7600
             }
           ],
-          "intent": "Review current orbital telemetry.",
+          "intent": "Review this week's numbers.",
           "outcome": "The dashboard review was completed.",
           "friction_points": [
             "The status widget refreshed slowly."
           ],
           "keywords": [
-            "orbital dashboard",
+            "product dashboard",
             "telemetry",
             "refresh"
           ],

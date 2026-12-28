@@ -6,7 +6,7 @@
     {
       "id": "018f9000-0000-7000-8000-000000000012",
       "short_id": "synthetic-id-0098",
-      "name": "Example App metric 1831",
+      "name": "Pricing page",
       "url": "https://app.example.com/api/projects/1001/fictional/resource-0123/?limit=9",
       "data_url": "https://app.example.com/api/projects/1001/fictional/resource-0124/?limit=10",
       "target_widths": [
@@ -65,7 +65,7 @@
     {
       "id": "018f9a00-0000-7000-8000-000000000009",
       "short_id": "synthetic-id-added-777",
-      "name": "Synthetic added Example App metric 1831",
+      "name": "Checkout page",
       "url": "https://app.example.com/api/projects/1001/fictional/resource-0123/?limit=9",
       "data_url": "https://app.example.com/api/projects/1001/fictional/resource-0124/?limit=10",
       "target_widths": [

@@ -20,7 +20,7 @@
     ],
     [
       "018f4000-0000-7000-8000-000000000002",
-      "harbor_filter_changed",
+      "filter_changed",
       "2026-01-15T12:00:03.000Z",
       "person-example-001",
       "https://app.example.com/dashboard",
@@ -30,7 +30,7 @@
     ],
     [
       "018f4000-0000-7000-8000-000000000003",
-      "harbor_dashboard_opened",
+      "dashboard_opened",
       "2026-01-15T12:00:05.000Z",
       "person-example-001",
       "https://app.example.com/dashboard",
@@ -40,7 +40,7 @@
     ],
     [
       "018f4000-0000-7000-8000-000000000004",
-      "harbor_report_downloaded",
+      "report_downloaded",
       "2026-01-15T12:00:07.000Z",
       "person-example-001",
       "https://app.example.com/reports/harbor",

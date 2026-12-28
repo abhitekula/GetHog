@@ -15,11 +15,11 @@ final class AlertAndNarrowingTests: XCTestCase {
 
     /// The first row of `insights_list.json`, and the insight `alerts.json`'s
     /// firing alert points at.
-    private static let insightTitle = "Example meteor report"
+    private static let insightTitle = "Trial starts"
 
     /// The two rows in `alerts.json`. The first is firing and awake, the second
     /// snoozed and paused — the pair the row's state logic has to tell apart.
-    private static let firingAlertName = "Harbor trials below floor"
+    private static let firingAlertName = "Trial starts below target"
 
     override func setUp() {
         super.setUp()
@@ -70,7 +70,7 @@ final class AlertAndNarrowingTests: XCTestCase {
         // Who gets told — the fact this screen exists to state, and the one the
         // alert row could not carry before `subscribed_users` was decoded.
         XCTAssertTrue(
-            app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'Alex Example'"))
+            app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'Alex Rivera'"))
                 .firstMatch.exists,
             "The row never said who PostHog e-mails."
         )
@@ -202,7 +202,7 @@ final class InsightsOverviewUITests: XCTestCase {
                 overview.exists,
                 "The compact host mounted a second navigation surface in its content."
             )
-            XCTAssertTrue(app.staticTexts["Example meteor report"].firstMatch.exists)
+            XCTAssertTrue(app.staticTexts["Trial starts"].firstMatch.exists)
             return
         }
 
@@ -233,7 +233,7 @@ final class InsightsOverviewUITests: XCTestCase {
 
         trends.tap()
         XCTAssertTrue(
-            DemoLaunch.wait(for: app.navigationBars["Example meteor report"]),
+            DemoLaunch.wait(for: app.navigationBars["Trial starts"]),
             "The Trends overview row did not open its newest loaded insight."
         )
     }

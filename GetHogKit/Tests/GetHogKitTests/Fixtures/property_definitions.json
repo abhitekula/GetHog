@@ -6,7 +6,7 @@
     {
       "id": "018f9000-0000-7000-8000-000000000352",
       "name": "account_tier",
-      "description": "Tracks fictional Example App behavior for deterministic client coverage.",
+      "description": "Reviewed weekly by the product team.",
       "tags": [],
       "is_numerical": false,
       "updated_at": "2026-01-28T00:00:00.000Z",
@@ -51,7 +51,7 @@
     {
       "id": "018f9000-0000-7000-8000-000000000360",
       "name": "notification_opt_in",
-      "description": "Tracks fictional Example App behavior for deterministic client coverage.",
+      "description": "Reviewed weekly by the product team.",
       "tags": [],
       "is_numerical": false,
       "updated_at": "2026-01-28T00:00:00.000Z",
@@ -66,7 +66,7 @@
     {
       "id": "018f9a00-0000-7000-8000-000000000017",
       "name": "Synthetic added notification_opt_in",
-      "description": "Tracks fictional Example App behavior for deterministic client coverage.",
+      "description": "Reviewed weekly by the product team.",
       "tags": [],
       "is_numerical": false,
       "updated_at": "2026-01-28T00:00:00.000Z",

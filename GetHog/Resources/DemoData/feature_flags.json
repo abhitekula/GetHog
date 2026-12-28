@@ -5,8 +5,8 @@
   "results": [
     {
       "id": 710301,
-      "name": "Example navigation preview",
-      "key": "example-navigation",
+      "name": "New onboarding flow",
+      "key": "new-onboarding",
       "filters": {
         "groups": [
           {
@@ -31,11 +31,11 @@
         "uuid": "018f9000-0000-7000-8000-000000000378",
         "distinct_id": "synthetic-id-0022",
         "first_name": "Alex",
-        "last_name": "Example",
+        "last_name": "Rivera",
         "email": "alex+0022@example.com",
         "is_email_verified": true,
         "hedgehog_config": null,
-        "role_at_organization": "Example role at organization 0147"
+        "role_at_organization": "Engineering"
       },
       "created_at": "2026-01-21T18:27:42.000Z",
       "updated_at": "2026-01-23T20:18:28.000Z",
@@ -45,11 +45,11 @@
         "uuid": "018f9000-0000-7000-8000-000000000378",
         "distinct_id": "synthetic-id-0022",
         "first_name": "Alex",
-        "last_name": "Example",
+        "last_name": "Rivera",
         "email": "alex+0023@example.com",
         "is_email_verified": true,
         "hedgehog_config": null,
-        "role_at_organization": "Example role at organization 0147"
+        "role_at_organization": "Engineering"
       },
       "ensure_experience_continuity": false,
       "experiment_set": [],
@@ -64,22 +64,22 @@
       "is_remote_configuration": false,
       "has_encrypted_payloads": false,
       "status": "ACTIVE",
-      "evaluation_runtime": "Example evaluation runtime 0270",
-      "bucketing_identifier": "Example bucketing identifier 0375",
+      "evaluation_runtime": "all",
+      "bucketing_identifier": "distinct_id",
       "last_called_at": null,
       "is_used_in_replay_settings": false,
       "is_eligible_for_experiment": false,
       "evaluation_contexts": [],
       "tags": [
         "announcement",
-        "Example tags 0376",
-        "reauthored-flag-01"
+        "onboarding",
+        "activation"
       ]
     },
     {
       "id": 710302,
-      "name": "Example orbit log importer",
-      "key": "example-import-orbit-log",
+      "name": "CSV import",
+      "key": "csv-import",
       "filters": {
         "groups": [
           {
@@ -103,11 +103,11 @@
         "uuid": "018f9000-0000-7000-8000-000000000378",
         "distinct_id": "synthetic-id-0022",
         "first_name": "Alex",
-        "last_name": "Example",
+        "last_name": "Rivera",
         "email": "alex+0024@example.com",
         "is_email_verified": true,
         "hedgehog_config": null,
-        "role_at_organization": "Example role at organization 0147"
+        "role_at_organization": "Engineering"
       },
       "created_at": "2026-01-17T14:46:09.000Z",
       "updated_at": "2026-01-19T16:36:55.000Z",
@@ -117,11 +117,11 @@
         "uuid": "018f9000-0000-7000-8000-000000000378",
         "distinct_id": "synthetic-id-0022",
         "first_name": "Alex",
-        "last_name": "Example",
+        "last_name": "Rivera",
         "email": "alex+0025@example.com",
         "is_email_verified": true,
         "hedgehog_config": null,
-        "role_at_organization": "Example role at organization 0147"
+        "role_at_organization": "Engineering"
       },
       "ensure_experience_continuity": false,
       "experiment_set": [],
@@ -136,22 +136,22 @@
       "is_remote_configuration": false,
       "has_encrypted_payloads": false,
       "status": "ACTIVE",
-      "evaluation_runtime": "Example evaluation runtime 0270",
-      "bucketing_identifier": "Example bucketing identifier 0375",
+      "evaluation_runtime": "all",
+      "bucketing_identifier": "distinct_id",
       "last_called_at": null,
       "is_used_in_replay_settings": false,
       "is_eligible_for_experiment": false,
       "evaluation_contexts": [],
       "tags": [
         "integration-import",
-        "Example tags 0378",
-        "reauthored-flag-02"
+        "growth",
+        "data"
       ]
     },
     {
       "id": 710303,
-      "name": "Example constellation search",
-      "key": "example-search-constellations",
+      "name": "Global search",
+      "key": "global-search",
       "filters": {
         "groups": [
           {
@@ -175,11 +175,11 @@
         "uuid": "018f9000-0000-7000-8000-000000000378",
         "distinct_id": "synthetic-id-0022",
         "first_name": "Alex",
-        "last_name": "Example",
+        "last_name": "Rivera",
         "email": "alex+0026@example.com",
         "is_email_verified": true,
         "hedgehog_config": null,
-        "role_at_organization": "Example role at organization 0147"
+        "role_at_organization": "Engineering"
       },
       "created_at": "2026-01-15T12:55:23.000Z",
       "updated_at": "2026-01-15T12:55:23.000Z",
@@ -189,11 +189,11 @@
         "uuid": "018f9000-0000-7000-8000-000000000378",
         "distinct_id": "synthetic-id-0022",
         "first_name": "Alex",
-        "last_name": "Example",
+        "last_name": "Rivera",
         "email": "alex+0027@example.com",
         "is_email_verified": true,
         "hedgehog_config": null,
-        "role_at_organization": "Example role at organization 0147"
+        "role_at_organization": "Engineering"
       },
       "ensure_experience_continuity": false,
       "experiment_set": [],
@@ -208,22 +208,22 @@
       "is_remote_configuration": false,
       "has_encrypted_payloads": false,
       "status": "ACTIVE",
-      "evaluation_runtime": "Example evaluation runtime 0270",
-      "bucketing_identifier": "Example bucketing identifier 0375",
+      "evaluation_runtime": "all",
+      "bucketing_identifier": "distinct_id",
       "last_called_at": "2026-01-28T00:00:00.000Z",
       "is_used_in_replay_settings": false,
       "is_eligible_for_experiment": false,
       "evaluation_contexts": [],
       "tags": [
-        "Example tags 0380",
-        "Example tags 0381",
-        "reauthored-flag-03"
+        "web",
+        "beta",
+        "search"
       ]
     },
     {
       "id": 710304,
-      "name": "Example dense star charts",
-      "key": "example-chart-density",
+      "name": "Checkout redesign",
+      "key": "checkout-redesign",
       "filters": {
         "groups": [
           {
@@ -247,11 +247,11 @@
         "uuid": "018f9000-0000-7000-8000-000000000378",
         "distinct_id": "synthetic-id-0022",
         "first_name": "Alex",
-        "last_name": "Example",
+        "last_name": "Rivera",
         "email": "alex+0028@example.com",
         "is_email_verified": true,
         "hedgehog_config": null,
-        "role_at_organization": "Example role at organization 0147"
+        "role_at_organization": "Engineering"
       },
       "created_at": "2026-01-13T11:04:37.000Z",
       "updated_at": "2026-01-13T11:04:37.000Z",
@@ -261,11 +261,11 @@
         "uuid": "018f9000-0000-7000-8000-000000000378",
         "distinct_id": "synthetic-id-0022",
         "first_name": "Alex",
-        "last_name": "Example",
+        "last_name": "Rivera",
         "email": "alex+0029@example.com",
         "is_email_verified": true,
         "hedgehog_config": null,
-        "role_at_organization": "Example role at organization 0147"
+        "role_at_organization": "Engineering"
       },
       "ensure_experience_continuity": false,
       "experiment_set": [],
@@ -280,22 +280,22 @@
       "is_remote_configuration": false,
       "has_encrypted_payloads": false,
       "status": "STALE",
-      "evaluation_runtime": "Example evaluation runtime 0270",
-      "bucketing_identifier": "Example bucketing identifier 0375",
+      "evaluation_runtime": "all",
+      "bucketing_identifier": "distinct_id",
       "last_called_at": "2026-01-25T22:09:14.000Z",
       "is_used_in_replay_settings": false,
       "is_eligible_for_experiment": false,
       "evaluation_contexts": [],
       "tags": [
-        "Example tags 0378",
-        "Example tags 0383",
-        "reauthored-flag-04"
+        "growth",
+        "checkout",
+        "payments"
       ]
     },
     {
       "id": 710305,
-      "name": "Example observatory tour",
-      "key": "example-guided-observatory",
+      "name": "Product tour",
+      "key": "product-tour",
       "filters": {
         "groups": [
           {
@@ -319,11 +319,11 @@
         "uuid": "018f9000-0000-7000-8000-000000000378",
         "distinct_id": "synthetic-id-0022",
         "first_name": "Alex",
-        "last_name": "Example",
+        "last_name": "Rivera",
         "email": "alex+0030@example.com",
         "is_email_verified": true,
         "hedgehog_config": null,
-        "role_at_organization": "Example role at organization 0147"
+        "role_at_organization": "Engineering"
       },
       "created_at": "2026-01-11T09:13:51.000Z",
       "updated_at": "2026-01-11T09:13:51.000Z",
@@ -333,11 +333,11 @@
         "uuid": "018f9000-0000-7000-8000-000000000378",
         "distinct_id": "synthetic-id-0022",
         "first_name": "Alex",
-        "last_name": "Example",
+        "last_name": "Rivera",
         "email": "alex+0031@example.com",
         "is_email_verified": true,
         "hedgehog_config": null,
-        "role_at_organization": "Example role at organization 0147"
+        "role_at_organization": "Engineering"
       },
       "ensure_experience_continuity": false,
       "experiment_set": [],
@@ -352,22 +352,22 @@
       "is_remote_configuration": false,
       "has_encrypted_payloads": false,
       "status": "ACTIVE",
-      "evaluation_runtime": "Example evaluation runtime 0270",
-      "bucketing_identifier": "Example bucketing identifier 0375",
+      "evaluation_runtime": "all",
+      "bucketing_identifier": "distinct_id",
       "last_called_at": "2026-01-28T00:00:00.000Z",
       "is_used_in_replay_settings": false,
       "is_eligible_for_experiment": false,
       "evaluation_contexts": [],
       "tags": [
-        "Example tags 0378",
-        "Example tags 0380",
-        "reauthored-flag-05"
+        "growth",
+        "web",
+        "education"
       ]
     },
     {
       "id": 710306,
-      "name": "Example orbit lab journey",
-      "key": "example-orbit-lab",
+      "name": "Beta labs",
+      "key": "beta-labs",
       "filters": {
         "groups": [
           {
@@ -391,11 +391,11 @@
         "uuid": "018f9000-0000-7000-8000-000000000440",
         "distinct_id": "synthetic-id-0023",
         "first_name": "Alex",
-        "last_name": "Example",
+        "last_name": "Rivera",
         "email": "alex+0032@example.com",
         "is_email_verified": true,
         "hedgehog_config": null,
-        "role_at_organization": "Example role at organization 0155"
+        "role_at_organization": "Product"
       },
       "created_at": "2026-01-09T07:23:05.000Z",
       "updated_at": "2026-01-09T07:23:05.000Z",
@@ -405,11 +405,11 @@
         "uuid": "018f9000-0000-7000-8000-000000000440",
         "distinct_id": "synthetic-id-0023",
         "first_name": "Alex",
-        "last_name": "Example",
+        "last_name": "Rivera",
         "email": "alex+0033@example.com",
         "is_email_verified": true,
         "hedgehog_config": null,
-        "role_at_organization": "Example role at organization 0155"
+        "role_at_organization": "Product"
       },
       "ensure_experience_continuity": false,
       "experiment_set": [],
@@ -424,22 +424,22 @@
       "is_remote_configuration": false,
       "has_encrypted_payloads": false,
       "status": "ACTIVE",
-      "evaluation_runtime": "Example evaluation runtime 0270",
-      "bucketing_identifier": "Example bucketing identifier 0375",
+      "evaluation_runtime": "all",
+      "bucketing_identifier": "distinct_id",
       "last_called_at": "2026-01-28T00:00:00.000Z",
       "is_used_in_replay_settings": false,
       "is_eligible_for_experiment": false,
       "evaluation_contexts": [],
       "tags": [
-        "Example tags 0381",
-        "Example tags 0380",
-        "reauthored-flag-06"
+        "beta",
+        "web",
+        "labs"
       ]
     },
     {
       "id": 710307,
-      "name": "Example telescope tooltips",
-      "key": "example-telescope-tooltips",
+      "name": "Feature tooltips",
+      "key": "feature-tooltips",
       "filters": {
         "groups": [
           {
@@ -463,11 +463,11 @@
         "uuid": "018f9000-0000-7000-8000-000000000440",
         "distinct_id": "synthetic-id-0023",
         "first_name": "Alex",
-        "last_name": "Example",
+        "last_name": "Rivera",
         "email": "alex+0034@example.com",
         "is_email_verified": true,
         "hedgehog_config": null,
-        "role_at_organization": "Example role at organization 0155"
+        "role_at_organization": "Product"
       },
       "created_at": "2026-01-05T03:41:32.000Z",
       "updated_at": "2026-01-05T03:41:32.000Z",
@@ -477,11 +477,11 @@
         "uuid": "018f9000-0000-7000-8000-000000000440",
         "distinct_id": "synthetic-id-0023",
         "first_name": "Alex",
-        "last_name": "Example",
+        "last_name": "Rivera",
         "email": "alex+0035@example.com",
         "is_email_verified": true,
         "hedgehog_config": null,
-        "role_at_organization": "Example role at organization 0155"
+        "role_at_organization": "Product"
       },
       "ensure_experience_continuity": false,
       "experiment_set": [],
@@ -496,42 +496,42 @@
       "is_remote_configuration": false,
       "has_encrypted_payloads": false,
       "status": "STALE",
-      "evaluation_runtime": "Example evaluation runtime 0270",
-      "bucketing_identifier": "Example bucketing identifier 0375",
+      "evaluation_runtime": "all",
+      "bucketing_identifier": "distinct_id",
       "last_called_at": "2026-01-07T05:32:18.000Z",
       "is_used_in_replay_settings": false,
       "is_eligible_for_experiment": false,
       "evaluation_contexts": [],
       "tags": [
-        "Example tags 0387",
-        "Example tags 0378",
-        "reauthored-flag-07"
+        "help",
+        "growth",
+        "docs"
       ]
     },
     {
       "id": 710308,
-      "name": "Example observatory panel layout",
-      "key": "example-observatory-panels",
+      "name": "Pricing page layout",
+      "key": "pricing-page-layout",
       "filters": {
         "groups": [
           {
             "properties": [
               {
-                "key": "example-chart-density",
+                "key": "checkout-redesign",
                 "type": "person",
                 "value": [
-                  "Example value 0389",
-                  "Example value 0390",
-                  "Example reauthored compact value 1"
+                  "scale",
+                  "enterprise",
+                  "business"
                 ],
                 "operator": "exact"
               },
               {
-                "key": "example-plan-tier",
+                "key": "plan_tier",
                 "type": "person",
                 "value": [
-                  "Example tier 1",
-                  "Example tier 3"
+                  "tier-1",
+                  "tier-3"
                 ],
                 "operator": "exact"
               }
@@ -542,20 +542,20 @@
           {
             "properties": [
               {
-                "key": "example-chart-density",
+                "key": "checkout-redesign",
                 "type": "person",
                 "value": [
-                  "Example value 0391",
-                  "Example reauthored compact value 2"
+                  "startup",
+                  "team"
                 ],
                 "operator": "exact"
               },
               {
-                "key": "example-plan-tier",
+                "key": "plan_tier",
                 "type": "person",
                 "value": [
-                  "Example tier 2",
-                  "Example tier 4"
+                  "tier-2",
+                  "tier-4"
                 ],
                 "operator": "exact"
               }
@@ -579,11 +579,11 @@
         "uuid": "018f9000-0000-7000-8000-000000000440",
         "distinct_id": "synthetic-id-0023",
         "first_name": "Alex",
-        "last_name": "Example",
+        "last_name": "Rivera",
         "email": "alex+0036@example.com",
         "is_email_verified": true,
         "hedgehog_config": null,
-        "role_at_organization": "Example role at organization 0155"
+        "role_at_organization": "Product"
       },
       "created_at": "2026-01-01T00:00:00.000Z",
       "updated_at": "2026-01-01T00:00:00.000Z",
@@ -593,11 +593,11 @@
         "uuid": "018f9000-0000-7000-8000-000000000440",
         "distinct_id": "synthetic-id-0023",
         "first_name": "Alex",
-        "last_name": "Example",
+        "last_name": "Rivera",
         "email": "alex+0037@example.com",
         "is_email_verified": true,
         "hedgehog_config": null,
-        "role_at_organization": "Example role at organization 0155"
+        "role_at_organization": "Product"
       },
       "ensure_experience_continuity": false,
       "experiment_set": [],
@@ -612,22 +612,22 @@
       "is_remote_configuration": false,
       "has_encrypted_payloads": false,
       "status": "STALE",
-      "evaluation_runtime": "Example evaluation runtime 0270",
-      "bucketing_identifier": "Example bucketing identifier 0375",
+      "evaluation_runtime": "all",
+      "bucketing_identifier": "distinct_id",
       "last_called_at": "2026-01-03T01:50:46.000Z",
       "is_used_in_replay_settings": false,
       "is_eligible_for_experiment": false,
       "evaluation_contexts": [],
       "tags": [
-        "Example tags 0392",
-        "Example tags 0380",
-        "reauthored-flag-08"
+        "pricing",
+        "web",
+        "marketing"
       ]
     },
     {
       "id": 710399,
-      "name": "Example midnight observatory theme",
-      "key": "example-observatory-theme",
+      "name": "Dark mode",
+      "key": "dark-mode",
       "filters": {
         "groups": [
           {
@@ -647,11 +647,11 @@
         "uuid": "018f9000-0000-7000-8000-000000000378",
         "distinct_id": "synthetic-id-0022",
         "first_name": "Alex",
-        "last_name": "Example",
+        "last_name": "Rivera",
         "email": "alex+0022@example.com",
         "is_email_verified": true,
         "hedgehog_config": null,
-        "role_at_organization": "Example role at organization 0147"
+        "role_at_organization": "Engineering"
       },
       "created_at": "2026-01-21T18:27:42.000Z",
       "updated_at": "2026-01-23T20:18:28.000Z",
@@ -661,11 +661,11 @@
         "uuid": "018f9000-0000-7000-8000-000000000378",
         "distinct_id": "synthetic-id-0022",
         "first_name": "Alex",
-        "last_name": "Example",
+        "last_name": "Rivera",
         "email": "alex+0023@example.com",
         "is_email_verified": true,
         "hedgehog_config": null,
-        "role_at_organization": "Example role at organization 0147"
+        "role_at_organization": "Engineering"
       },
       "ensure_experience_continuity": false,
       "experiment_set": [],
@@ -680,15 +680,15 @@
       "is_remote_configuration": false,
       "has_encrypted_payloads": false,
       "status": "ACTIVE",
-      "evaluation_runtime": "Example evaluation runtime 0270",
-      "bucketing_identifier": "Example bucketing identifier 0375",
+      "evaluation_runtime": "all",
+      "bucketing_identifier": "distinct_id",
       "last_called_at": null,
       "is_used_in_replay_settings": false,
       "is_eligible_for_experiment": false,
       "evaluation_contexts": [],
       "tags": [
-        "example-layout",
-        "reauthored-flag-09"
+        "appearance",
+        "design"
       ]
     }
   ]

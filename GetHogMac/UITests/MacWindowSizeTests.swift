@@ -237,7 +237,7 @@ final class MacWindowSizeTests: XCTestCase {
         let report = app.scrollViews["gethog.clickmap-report"].firstMatch
         XCTAssertTrue(DemoLaunch.wait(for: report), "The Clickmap did not expose its report scroll view.")
         let savedRender = app.buttons.matching(
-            NSPredicate(format: "label CONTAINS %@", "Example App metric 1831")
+            NSPredicate(format: "label CONTAINS %@", "Pricing page")
         ).firstMatch
 
         var scrollCount = 0
@@ -407,9 +407,9 @@ final class MacWindowSizeTests: XCTestCase {
             XCTAssertEqual(reached.height, size.height, "The window missed the requested height.")
 
             let destinations: [(title: String, row: String, otherRow: String, detail: String)] = [
-                ("Events", "meteor_report_opened", "meteor_filter_applied", "Copy as JSON"),
+                ("Events", "report_opened", "filter_applied", "Copy as JSON"),
                 ("People", "Sable Okafor", "visitor:amber-comet-73", "Distinct IDs ("),
-                ("Sessions", "Alex Example", "Casey Example", "gethog.session-detail-primary"),
+                ("Sessions", "Alex Rivera", "Casey Lin", "gethog.session-detail-primary"),
             ]
             for destination in destinations {
                 assertCompactDrillIn(destination, at: size, in: app)

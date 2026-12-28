@@ -1,13 +1,13 @@
 {
   "id": 725102,
-  "name": "Synthetic HogQL gallery",
-  "description": "Deterministic fictional coverage for every supported HogQL display.",
+  "name": "SQL chart gallery",
+  "description": "One tile for every kind of SQL chart.",
   "pinned": false,
   "tiles": [
     {
       "id": 726001,
       "order": 0,
-      "text": {"body": "All values on this dashboard are fictional and deterministic."},
+      "text": {"body": "All values on this dashboard are made up."},
       "insight": null
     },
     {
@@ -16,7 +16,7 @@
       "last_refresh": "2026-01-15T12:00:00.000Z",
       "insight": {
         "id": 727002,
-        "name": "Synthetic result table",
+        "name": "Accounts by segment",
         "query": {"kind": "DataVisualizationNode", "display": "ActionsTable", "source": {"kind": "HogQLQuery", "query": "SELECT segment, owner, channel, region, status, tier, cohort, source, campaign, device, version, value FROM synthetic_metrics"}},
         "columns": ["segment", "owner", "channel", "region", "status", "tier", "cohort", "source", "campaign", "device", "version", "value"],
         "types": [["segment", "String"], ["owner", "String"], ["channel", "String"], ["region", "String"], ["status", "String"], ["tier", "String"], ["cohort", "String"], ["source", "String"], ["campaign", "String"], ["device", "String"], ["version", "String"], ["value", "UInt64"]],
@@ -39,7 +39,7 @@
       "last_refresh": "2026-01-15T12:00:00.000Z",
       "insight": {
         "id": 727003,
-        "name": "Synthetic values over time",
+        "name": "Requests over time",
         "query": {"kind": "DataVisualizationNode", "display": "ActionsLineGraph", "source": {"kind": "HogQLQuery", "query": "SELECT day, value FROM synthetic_daily_metrics"}},
         "columns": ["day", "value"],
         "types": [["day", "Date"], ["value", "UInt64"]],
@@ -53,7 +53,7 @@
       "last_refresh": "2026-01-15T12:00:00.000Z",
       "insight": {
         "id": 727004,
-        "name": "Synthetic area trend",
+        "name": "Active accounts",
         "query": {"kind": "DataVisualizationNode", "display": "ActionsAreaGraph", "source": {"kind": "HogQLQuery", "query": "SELECT day, value FROM synthetic_area_metrics"}},
         "columns": ["day", "value"],
         "types": [["day", "Date"], ["value", "Float64"]],
@@ -67,7 +67,7 @@
       "last_refresh": "2026-01-15T12:00:00.000Z",
       "insight": {
         "id": 727005,
-        "name": "Synthetic grouped bars",
+        "name": "Emails by segment",
         "query": {"kind": "DataVisualizationNode", "display": "ActionsBar", "source": {"kind": "HogQLQuery", "query": "SELECT segment, opened, clicked FROM synthetic_bar_metrics"}},
         "columns": ["segment", "opened", "clicked"],
         "types": [["segment", "String"], ["opened", "UInt64"], ["clicked", "UInt64"]],
@@ -81,7 +81,7 @@
       "last_refresh": "2026-01-15T12:00:00.000Z",
       "insight": {
         "id": 727006,
-        "name": "Synthetic stacked bars",
+        "name": "Email engagement",
         "query": {"kind": "DataVisualizationNode", "display": "ActionsStackedBar", "source": {"kind": "HogQLQuery", "query": "SELECT segment, opened, clicked FROM synthetic_stack_metrics"}},
         "columns": ["segment", "opened", "clicked"],
         "types": [["segment", "String"], ["opened", "UInt64"], ["clicked", "UInt64"]],
@@ -95,7 +95,7 @@
       "last_refresh": "2026-01-15T12:00:00.000Z",
       "insight": {
         "id": 727007,
-        "name": "Synthetic share pie",
+        "name": "Plan share",
         "query": {"kind": "DataVisualizationNode", "display": "ActionsPie", "source": {"kind": "HogQLQuery", "query": "SELECT segment, value FROM synthetic_share_metrics"}},
         "columns": ["segment", "value"],
         "types": [["segment", "String"], ["value", "UInt64"]],
@@ -109,7 +109,7 @@
       "last_refresh": "2026-01-15T12:00:00.000Z",
       "insight": {
         "id": 727008,
-        "name": "Synthetic channel heatmap",
+        "name": "Visits by region and channel",
         "query": {"kind": "DataVisualizationNode", "display": "TwoDimensionalHeatmap", "source": {"kind": "HogQLQuery", "query": "SELECT region, channel, value FROM synthetic_heatmap_metrics"}},
         "columns": ["region", "channel", "value"],
         "types": [["region", "String"], ["channel", "String"], ["value", "UInt64"]],
@@ -140,7 +140,7 @@
       "last_refresh": "2026-01-15T12:00:00.000Z",
       "insight": {
         "id": 727009,
-        "name": "Synthetic headline value",
+        "name": "Total requests",
         "query": {"kind": "DataVisualizationNode", "display": "BoldNumber", "source": {"kind": "HogQLQuery", "query": "SELECT value FROM synthetic_headline_metrics"}},
         "columns": ["value"],
         "types": [["value", "UInt64"]],
@@ -154,7 +154,7 @@
       "last_refresh": "2026-01-15T12:00:00.000Z",
       "insight": {
         "id": 727010,
-        "name": "Synthetic empty result",
+        "name": "Refunds this week",
         "query": {"kind": "DataVisualizationNode", "display": "ActionsTable", "source": {"kind": "HogQLQuery", "query": "SELECT value FROM synthetic_empty_metrics"}},
         "columns": ["value"],
         "types": [["value", "UInt64"]],
@@ -167,7 +167,7 @@
       "order": 10,
       "insight": {
         "id": 727011,
-        "name": "Synthetic pending result",
+        "name": "Forecast",
         "query": {"kind": "DataVisualizationNode", "display": "ActionsTable", "source": {"kind": "HogQLQuery", "query": "SELECT value FROM synthetic_pending_metrics"}},
         "columns": ["value"],
         "types": [["value", "UInt64"]],

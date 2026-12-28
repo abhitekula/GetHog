@@ -7,7 +7,7 @@ import XCTest
 final class TVAmbientTests: XCTestCase {
     private func launchAndEnterAmbient() -> XCUIApplication {
         let app = DemoLaunch.launch()
-        XCTAssertTrue(DemoLaunch.wait(for: app.staticTexts["Example App metric 33"], timeout: 60))
+        XCTAssertTrue(DemoLaunch.wait(for: app.staticTexts["Product overview"], timeout: 60))
         TVSidebar.select("Ambient", in: app)
         return app
     }
@@ -32,7 +32,7 @@ final class TVAmbientTests: XCTestCase {
         )
 
         TVRemote.press(.menu)
-        XCTAssertTrue(DemoLaunch.wait(for: app.staticTexts["Example App metric 33"], timeout: 30))
+        XCTAssertTrue(DemoLaunch.wait(for: app.staticTexts["Product overview"], timeout: 30))
     }
 
     func testAmbientReturnsOnSelect() {
@@ -45,7 +45,7 @@ final class TVAmbientTests: XCTestCase {
         // is not a real user path.
         TVRemote.press(.select)
         XCTAssertTrue(
-            DemoLaunch.wait(for: app.staticTexts["Example App metric 33"], timeout: 30),
+            DemoLaunch.wait(for: app.staticTexts["Product overview"], timeout: 30),
             "Select should release Ambient and return to Dashboards."
         )
     }

@@ -16,7 +16,7 @@
       "scope": "FeatureFlag",
       "item_id": "710301",
       "detail": {
-        "name": "example-navigation",
+        "name": "new-onboarding",
         "changes": [
           {
             "type": "FeatureFlag",
@@ -42,14 +42,14 @@
       "scope": "Dashboard",
       "item_id": "725101",
       "detail": {
-        "name": "Example App metric 33",
+        "name": "Product overview",
         "changes": [
           {
             "type": "Dashboard",
             "action": "changed",
             "field": "name",
-            "before": "Example App metrics",
-            "after": "Example App metric 33"
+            "before": "Product metrics",
+            "after": "Product overview"
           }
         ]
       },
@@ -68,7 +68,7 @@
       "scope": "Insight",
       "item_id": "710103",
       "detail": {
-        "name": "Example orbit checkout",
+        "name": "Checkout conversion",
         "changes": [],
         "short_id": "example-orbit-checkout"
       },
@@ -88,7 +88,7 @@
       "scope": "FeatureFlag",
       "item_id": "710304",
       "detail": {
-        "name": "example-chart-density",
+        "name": "checkout-redesign",
         "changes": [
           {
             "type": "FeatureFlag",
@@ -114,7 +114,7 @@
       "scope": "FeatureFlag",
       "item_id": "710301",
       "detail": {
-        "name": "example-navigation",
+        "name": "new-onboarding",
         "changes": [
           {
             "type": "FeatureFlag",
@@ -156,7 +156,7 @@
       "scope": "Experiment",
       "item_id": "0",
       "detail": {
-        "name": "Example checkout copy",
+        "name": "Checkout copy test",
         "changes": [
           {
             "type": "Experiment",
@@ -177,7 +177,7 @@
       "scope": "FeatureFlag",
       "item_id": "710302",
       "detail": {
-        "name": "example-import-orbit-log",
+        "name": "csv-import",
         "changes": [
           {
             "type": "FeatureFlag",
@@ -203,7 +203,7 @@
       "scope": "FeatureFlag",
       "item_id": "710399",
       "detail": {
-        "name": "example-retired-banner",
+        "name": "holiday-banner",
         "changes": []
       },
       "minutes_ago": 4500,
@@ -222,7 +222,7 @@
       "scope": "Survey",
       "item_id": "0",
       "detail": {
-        "name": "Example onboarding pulse",
+        "name": "Onboarding pulse",
         "changes": []
       },
       "minutes_ago": 6000,

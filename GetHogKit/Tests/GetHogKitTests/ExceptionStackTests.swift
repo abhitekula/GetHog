@@ -22,8 +22,8 @@ struct ExceptionStackTests {
         #expect(occurrence.chain.exceptions.count == 1)
 
         let thrown = try #require(occurrence.chain.thrown)
-        #expect(thrown.type == "LedgerFetchFault")
-        #expect(thrown.value == "Ledger response could not be decoded.")
+        #expect(thrown.type == "InvoiceFetchError")
+        #expect(thrown.value == "Invoice response could not be decoded.")
         #expect(thrown.mechanism?.handled == true)
         #expect(thrown.mechanism?.type == "generic")
         #expect(thrown.stack?.kind == .resolved)
@@ -32,9 +32,9 @@ struct ExceptionStackTests {
         #expect(frame.isResolved)
         #expect(!frame.isMinified)
         // The demangled name wins over the fixture's single-letter mangled name.
-        #expect(frame.functionName == "fetchHarborLedger")
+        #expect(frame.functionName == "fetchInvoices")
         #expect(frame.mangledName == "h")
-        #expect(frame.fileName == "ledger-gateway.ts")
+        #expect(frame.fileName == "invoices.ts")
         #expect(frame.isInApp)
     }
 
@@ -59,7 +59,7 @@ struct ExceptionStackTests {
         #expect(raw.chunkID?.isEmpty == false)
 
         // Resolved, so the source file and the source position travel together.
-        #expect(frame.locationDescription == "ledger-gateway.ts:47:18")
+        #expect(frame.locationDescription == "invoices.ts:47:18")
     }
 
     // MARK: - The unresolved case
@@ -87,7 +87,7 @@ struct ExceptionStackTests {
         #expect(frame.isMinified)
         #expect(frame.resolvedName == nil)
         // Keep the reason so a missing map and an unavailable map remain distinct.
-        #expect(frame.resolveFailure == "Synthetic source map was unavailable at the reserved demo host")
+        #expect(frame.resolveFailure == "No source map was uploaded for this file")
 
         let location = try #require(frame.location)
         let raw = try #require(frame.raw)

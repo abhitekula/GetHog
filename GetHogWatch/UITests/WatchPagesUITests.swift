@@ -52,7 +52,7 @@ final class WatchPagesUITests: XCTestCase {
     func testRightEdgeSwipesTraverseEveryVerticalPage() {
         let app = DemoLaunch.launch()
 
-        XCTAssertTrue(DemoLaunch.wait(for: app.staticTexts["Example daily engagement"], timeout: 60))
+        XCTAssertTrue(DemoLaunch.wait(for: app.staticTexts["Daily signups"], timeout: 60))
 
         guard swipePager(in: app, until: app.staticTexts["Metric watches"], page: "Health") else {
             return XCTFail("Upward pager swipes did not move Metrics to Health.")
@@ -62,7 +62,7 @@ final class WatchPagesUITests: XCTestCase {
             return XCTFail("Upward pager swipes did not move Health to Flags.")
         }
 
-        guard swipePager(in: app, until: app.staticTexts["meteor_report_opened"], page: "Activity") else {
+        guard swipePager(in: app, until: app.staticTexts["report_opened"], page: "Activity") else {
             return XCTFail("Upward pager swipes did not move Flags to Activity.")
         }
     }
@@ -99,7 +99,7 @@ final class WatchPagesUITests: XCTestCase {
 
         XCTAssertTrue(DemoLaunch.wait(for: app.navigationBars["Metrics"], timeout: 60))
         XCTAssertTrue(DemoLaunch.wait(for: app.staticTexts["Starling Metrics Lab"], timeout: 30))
-        XCTAssertTrue(DemoLaunch.wait(for: app.staticTexts["Example daily engagement"], timeout: 30))
+        XCTAssertTrue(DemoLaunch.wait(for: app.staticTexts["Daily signups"], timeout: 30))
         XCTAssertTrue(DemoLaunch.wait(for: app.descendants(matching: .any).matching(
             NSPredicate(format: "label CONTAINS %@ OR value CONTAINS %@", "55", "55")
         ).firstMatch, timeout: 30))
@@ -114,7 +114,7 @@ final class WatchPagesUITests: XCTestCase {
     func testMetricsHeadlinePublishesItsTitleOnce() {
         let app = DemoLaunch.launch(environment: ["GETHOG_WATCH_PAGE": "metrics"])
 
-        let title = "Example daily engagement"
+        let title = "Daily signups"
         XCTAssertTrue(
             DemoLaunch.wait(for: app.staticTexts[title], timeout: 60),
             "The headline metric did not expose its visual caption."
@@ -138,7 +138,7 @@ final class WatchPagesUITests: XCTestCase {
             "GETHOG_WATCH_PAGE": "metrics",
             "GETHOG_WATCH_SCENARIO": "long-identities",
         ])
-        let headline = app.staticTexts["Example daily engagement"]
+        let headline = app.staticTexts["Daily signups"]
         XCTAssertTrue(
             DemoLaunch.wait(for: headline, timeout: 60),
             "The long-identities Metrics scenario did not finish loading."
@@ -195,7 +195,7 @@ final class WatchPagesUITests: XCTestCase {
         let app = DemoLaunch.launch(environment: ["GETHOG_WATCH_PAGE": "flags"])
 
         XCTAssertTrue(DemoLaunch.wait(for: app.buttons.matching(
-            NSPredicate(format: "label BEGINSWITH %@", "example-navigation,")
+            NSPredicate(format: "label BEGINSWITH %@", "new-onboarding,")
         ).firstMatch, timeout: 60))
     }
 
@@ -239,7 +239,7 @@ final class WatchPagesUITests: XCTestCase {
         )
         XCTAssertFalse(empty.exists)
         let deterministicRow = app.buttons.matching(
-            NSPredicate(format: "label BEGINSWITH %@", "example-navigation,")
+            NSPredicate(format: "label BEGINSWITH %@", "new-onboarding,")
         ).firstMatch
         XCTAssertTrue(
             DemoLaunch.wait(for: deterministicRow, timeout: 30),
@@ -322,7 +322,7 @@ final class WatchPagesUITests: XCTestCase {
         XCTAssertFalse(retry.exists, "An enabled Retry remained beside held progress.")
 
         let terminalRow = app.buttons.matching(
-            NSPredicate(format: "label BEGINSWITH %@", "example-navigation,")
+            NSPredicate(format: "label BEGINSWITH %@", "new-onboarding,")
         ).firstMatch
         XCTAssertTrue(
             DemoLaunch.wait(for: terminalRow, timeout: 30),
@@ -428,7 +428,7 @@ final class WatchPagesUITests: XCTestCase {
     func testActivityPageShowsRecentEvents() {
         let app = DemoLaunch.launch(environment: ["GETHOG_WATCH_PAGE": "activity"])
 
-        XCTAssertTrue(DemoLaunch.wait(for: app.staticTexts["meteor_report_opened"], timeout: 60))
+        XCTAssertTrue(DemoLaunch.wait(for: app.staticTexts["report_opened"], timeout: 60))
         let returnedFooter = app.staticTexts.matching(
             NSPredicate(format: "label BEGINSWITH %@", "4 newest · last 24 h")
         ).firstMatch

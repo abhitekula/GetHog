@@ -24,7 +24,7 @@ struct InsightLibraryTests {
         {
           "id": 710101,
           "short_id": "example-meteor-report",
-          "name": "Example meteor report",
+          "name": "Trial starts",
           "derived_name": null,
           "filters": {},
           "query": {
@@ -86,7 +86,7 @@ struct InsightLibraryTests {
 
         #expect(insight.id == 710101)
         #expect(insight.shortID == "example-meteor-report")
-        #expect(insight.title == "Example meteor report")
+        #expect(insight.title == "Trial starts")
         #expect(insight.sourceKind == "TrendsQuery")
         #expect(insight.kind == .trends)
         #expect(insight.favorited == false)

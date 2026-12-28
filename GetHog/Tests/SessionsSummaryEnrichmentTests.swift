@@ -267,7 +267,7 @@ struct SessionsSummaryEnrichmentTests {
         )
         #expect(
             digest.cardSummary
-                == "The user opened the orbital dashboard, compared telemetry, and refreshed a slow status widget before finishing the review."
+                == "They opened the product dashboard, compared this week with last week, and refreshed a slow widget."
         )
         #expect(digest.hasFriction)
 
@@ -278,7 +278,7 @@ struct SessionsSummaryEnrichmentTests {
 
         #expect(
             store.summary(for: "018f1000-0000-7000-8000-000000000001")?.cardSummary
-                == "The user opened the orbital dashboard, compared telemetry, and refreshed a slow status widget before finishing the review."
+                == "They opened the product dashboard, compared this week with last week, and refreshed a slow widget."
         )
     }
 

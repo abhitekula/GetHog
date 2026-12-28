@@ -55,7 +55,7 @@ final class LifecycleWriteControlTests: XCTestCase {
     /// A survey's stop control, and the dialog that has to promise the responses
     /// survive.
     ///
-    /// "Example App metric 829" is the one survey in `surveys.json` carrying a
+    /// "Onboarding feedback" is the one survey in `surveys.json` carrying a
     /// `start_date`, so it is the only row for which stopping is offered at all —
     /// the same literal `StateScreenshotTests.testSurveyDetailSheet` uses, shared
     /// deliberately so a fixture rename fails both together.
@@ -64,7 +64,7 @@ final class LifecycleWriteControlTests: XCTestCase {
         guard DemoLaunch.wait(for: app.navigationBars["Surveys"]) else {
             return XCTFail("Surveys never came up.")
         }
-        guard tapFirst(startingWith: "Example App metric 829", in: app) else {
+        guard tapFirst(startingWith: "Onboarding feedback", in: app) else {
             return XCTFail("The launched survey's row was not tappable.")
         }
         guard DemoLaunch.wait(for: app.buttons["Done"]) else {
@@ -85,7 +85,7 @@ final class LifecycleWriteControlTests: XCTestCase {
 
         stop.tap()
         XCTAssertTrue(
-            DemoLaunch.wait(for: app.staticTexts["Stop \("Example App metric 829")?"], timeout: 10),
+            DemoLaunch.wait(for: app.staticTexts["Stop \("Onboarding feedback")?"], timeout: 10),
             "Stopping a survey did not name the survey in its confirmation."
         )
         // The promise that makes this safe to tap from a phone.
@@ -113,7 +113,7 @@ final class LifecycleWriteControlTests: XCTestCase {
         }
         // The one running experiment in `experiments.json` — the only row for
         // which pausing is offered. Shared with `AccessibilityAuditTests`.
-        guard tapFirst(startingWith: "Example cache strategy trial", in: app) else {
+        guard tapFirst(startingWith: "Cache strategy test", in: app) else {
             return XCTFail("The running experiment's row was not tappable.")
         }
         guard DemoLaunch.wait(for: app.buttons["Done"]) else {
@@ -179,7 +179,7 @@ final class LifecycleWriteControlTests: XCTestCase {
         // changes. It also names which authored demo flag the rollout contract
         // exercises, matching the unit-test fixture.
         let app = DemoLaunch.launch(openURL: "gethog://feature_flags/710301")
-        guard DemoLaunch.wait(for: app.navigationBars["example-navigation"], timeout: 30) else {
+        guard DemoLaunch.wait(for: app.navigationBars["new-onboarding"], timeout: 30) else {
             return XCTFail("The flag detail never opened.")
         }
         DemoLaunch.settle(app)

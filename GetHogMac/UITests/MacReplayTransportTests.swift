@@ -118,7 +118,7 @@ final class MacReplayTransportTests: XCTestCase {
         )
 
         let expandedWindow = app.windows.matching(
-            NSPredicate(format: "label CONTAINS %@", "Alex Example")
+            NSPredicate(format: "label CONTAINS %@", "Alex Rivera")
         ).firstMatch
         XCTAssertTrue(expandedWindow.exists, "Expansion created no person-titled replay window.")
         XCTAssertGreaterThanOrEqual(expandedWindow.frame.width, 640)
@@ -173,16 +173,16 @@ final class MacReplayTransportTests: XCTestCase {
     /// The shell's own session detail, which is where a person meets the
     /// player.
     ///
-    /// `Alex Example`, and the choice is measured rather than incidental:
+    /// `Alex Rivera`, and the choice is measured rather than incidental:
     /// `DemoTransport` answers *every* recording id with the first row of
     /// `session_recordings.json`, so only that row's player reaches a ready
-    /// state. Opening `Morgan Example` — chosen originally because its 34:35
+    /// state. Opening `Morgan Reyes` — chosen originally because its 34:35
     /// makes ⇧→'s 30-second jump legible where Alex's 0:10 clamps it — leaves a
     /// player whose own play button does not toggle and whose slider sits at a
     /// constant. The step *ladder* is pinned as arithmetic by
     /// `MacReplayKeyboardTests`; what this suite can honestly show is that each
     /// key reaches the transport at all.
-    private func openSessionDetail(_ person: String = "Alex Example") -> XCUIApplication {
+    private func openSessionDetail(_ person: String = "Alex Rivera") -> XCUIApplication {
         let app = DemoLaunch.launch()
         app.typeKey("3", modifierFlags: .command)
         DemoLaunch.settle(app)
@@ -274,7 +274,7 @@ final class MacReplayTransportTests: XCTestCase {
         let app = DemoLaunch.launch()
         app.typeKey("3", modifierFlags: .command)
         DemoLaunch.settle(app)
-        guard let row = DemoLaunch.waitForContent(containing: "Alex Example", in: app) else {
+        guard let row = DemoLaunch.waitForContent(containing: "Alex Rivera", in: app) else {
             XCTFail("The sessions list never offered its first row.")
             return
         }
@@ -349,7 +349,7 @@ final class MacReplayTransportTests: XCTestCase {
         let app = DemoLaunch.launch()
         app.typeKey("3", modifierFlags: .command)
         DemoLaunch.settle(app)
-        guard let row = DemoLaunch.waitForContent(containing: "Alex Example", in: app) else {
+        guard let row = DemoLaunch.waitForContent(containing: "Alex Rivera", in: app) else {
             XCTFail("The sessions list never offered its first row.")
             return
         }
@@ -421,7 +421,7 @@ final class MacReplayTransportTests: XCTestCase {
         let app = DemoLaunch.launch()
         app.typeKey("3", modifierFlags: .command)
         DemoLaunch.settle(app)
-        guard let row = DemoLaunch.waitForContent(containing: "Alex Example", in: app) else {
+        guard let row = DemoLaunch.waitForContent(containing: "Alex Rivera", in: app) else {
             XCTFail("The sessions list never offered its first row.")
             return
         }

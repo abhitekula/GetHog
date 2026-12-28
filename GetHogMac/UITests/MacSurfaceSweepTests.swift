@@ -71,15 +71,15 @@ final class MacSurfaceSweepTests: XCTestCase {
             "Project signal",
             search: "Search dashboards"
         ),
-        .init(3, "events", "Events", "meteor_report_opened", search: "Filter events"),
-        .init(4, "sessions", "Sessions", "Alex Example", search: "Search person email"),
-        .init(5, "insights", "Insights", "Example meteor report", search: "Search insight names"),
+        .init(3, "events", "Events", "report_opened", search: "Filter events"),
+        .init(4, "sessions", "Sessions", "Alex Rivera", search: "Search person email"),
+        .init(5, "insights", "Insights", "Trial starts", search: "Search insight names"),
         .init(6, "webAnalytics", "Web", "sample visitors", search: "Filter pages"),
         .init(7, "clickmap", "Heatmaps", "Pages with a render"),
         .init(8, "people", "People", "Sable Okafor", search: "Search persons"),
         .init(9, "groups", "Groups", "example-team"),
         .init(10, "sql", "SQL", "Browse tables and columns"),
-        .init(11, "errorTracking", "Errors", "HarborRenderFault"),
+        .init(11, "errorTracking", "Errors", "CheckoutRenderError"),
         .init(
             12,
             "sessionSummaries",
@@ -128,11 +128,11 @@ final class MacSurfaceSweepTests: XCTestCase {
             27,
             "flags",
             "Flags",
-            "example-navigation",
+            "new-onboarding",
             search: "Search flag key or name"
         ),
-        .init(28, "experiments", "Experiments", "Example cache strategy trial"),
-        .init(29, "surveys", "Surveys", "Example App metric 829"),
+        .init(28, "experiments", "Experiments", "Cache strategy test"),
+        .init(29, "surveys", "Surveys", "Onboarding feedback"),
         .init(
             30,
             "earlyAccess",
@@ -140,7 +140,7 @@ final class MacSurfaceSweepTests: XCTestCase {
             "No early access features",
             search: "Search features"
         ),
-        .init(31, "notebooks", "Notebooks", "Orbit field log", search: "Search notebooks"),
+        .init(31, "notebooks", "Notebooks", "Weekly product notes", search: "Search notebooks"),
         .init(32, "max", "Max", "No Max conversations", search: "Search conversations"),
         .init(
             33,
@@ -318,7 +318,7 @@ final class MacSurfaceSweepTests: XCTestCase {
             "The shape-correct query no-match response did not reach Events' terminal state."
         )
         XCTAssertNil(
-            DemoLaunch.waitForContent(containing: "meteor_report_opened", in: app, timeout: 1),
+            DemoLaunch.waitForContent(containing: "report_opened", in: app, timeout: 1),
             "The no-match response retained an ordinary event row."
         )
         XCTAssertEqual(app.state, .runningForeground)
@@ -540,22 +540,22 @@ final class MacSurfaceSweepTests: XCTestCase {
     /// LLM/Experiments/Surveys details.
     private static let detailFlows: [(String, String, String)] = [
         ("Search", "Orbital operations", "d01-search-detail"),
-        ("Events", "meteor_report_opened", "d02-event-detail"),
+        ("Events", "report_opened", "d02-event-detail"),
         ("People", "Sable Okafor", "d03-person-detail"),
         ("Groups", "example-team", "d04-group-type-detail"),
-        ("Errors", "HarborRenderFault", "d05-error-detail"),
+        ("Errors", "CheckoutRenderError", "d05-error-detail"),
         ("Summaries", "Succeeded", "d06-summary-detail"),
         ("LLM", "synthetic-id-0099", "d1-llm-detail"),
         ("Support", "Scheduled report attachments are unreadable", "d08-support-detail"),
         ("Warehouse", "example_meteor_delivery_failures", "d09-warehouse-detail"),
         ("Taxonomy", "feature_used", "d10-taxonomy-detail"),
-        ("Flags", "example-navigation", "d11-flag-detail"),
-        ("Experiments", "Example cache strategy trial", "d12-experiment-detail"),
-        ("Surveys", "Example App metric 829", "d13-survey-detail"),
-        ("Dashboards", "Example App metric 33", "d14-dashboard-detail"),
-        ("Sessions", "Alex Example", "d15-replay-detail"),
-        ("Insights", "Example meteor report", "d16-insight-detail"),
-        ("Notebooks", "Orbit field log", "d17-notebook-detail"),
+        ("Flags", "new-onboarding", "d11-flag-detail"),
+        ("Experiments", "Cache strategy test", "d12-experiment-detail"),
+        ("Surveys", "Onboarding feedback", "d13-survey-detail"),
+        ("Dashboards", "Product overview", "d14-dashboard-detail"),
+        ("Sessions", "Alex Rivera", "d15-replay-detail"),
+        ("Insights", "Trial starts", "d16-insight-detail"),
+        ("Notebooks", "Weekly product notes", "d17-notebook-detail"),
         ("Exports", "Example filename 0312", "d18-render-detail"),
         ("Templates", "Example App metric 125", "d19-template-detail"),
     ]
@@ -580,7 +580,7 @@ final class MacSurfaceSweepTests: XCTestCase {
         let app = DemoLaunch.launch()
 
         open("Dashboards", in: app)
-        guard let row = DemoLaunch.waitForContent(containing: "Example App metric 33", in: app) else {
+        guard let row = DemoLaunch.waitForContent(containing: "Product overview", in: app) else {
             XCTFail("The dashboard list never offered its first row.")
             return
         }

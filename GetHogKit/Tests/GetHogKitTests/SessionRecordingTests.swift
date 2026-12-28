@@ -41,7 +41,7 @@ struct SessionRecordingTests {
     func personName() throws {
         let page = try Page<SessionRecording>.decode(from: Fixture.data("session_recordings.json"))
         let first = try #require(page.results.first)
-        #expect(first.personDisplayName == "Alex Example")
+        #expect(first.personDisplayName == "Alex Rivera")
     }
 }
 
@@ -57,7 +57,7 @@ struct FeatureFlagTests {
         #expect(page.results.map(\.id) == [
             710301, 710302, 710303, 710304, 710305, 710306, 710307, 710308, 710399,
         ])
-        #expect(first.key == "example-navigation")
+        #expect(first.key == "new-onboarding")
         #expect(first.active)
         #expect(!first.archived)
     }

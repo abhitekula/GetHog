@@ -8,11 +8,11 @@
       "deleted": false,
       "name": "example_meteor_delivery_failures",
       "created_by": {
-        "first_name": "Alex Example",
+        "first_name": "Alex Rivera",
         "email": "alex+0152@example.com"
       },
       "created_at": "2026-01-18T02:17:23.456Z",
-      "description": "Tracks fictional Example App behavior for deterministic client coverage.",
+      "description": "Reviewed weekly by the product team.",
       "sync_frequency": "6hour",
       "sync_frequency_managed_by_dag": false,
       "columns": [
@@ -40,7 +40,7 @@
       "managed_viewset_kind": null,
       "folder_id": null,
       "folder_name": "Example folder name 1429",
-      "latest_error": "The synthetic request was rejected for deterministic error coverage.",
+      "latest_error": "The request was rejected by the server.",
       "is_materialized": true,
       "origin": "Example origin 1431",
       "is_test": false,
@@ -52,11 +52,11 @@
       "deleted": false,
       "name": "example_orbital_signup_rollup",
       "created_by": {
-        "first_name": "Alex Example",
+        "first_name": "Alex Rivera",
         "email": "alex+0153@example.com"
       },
       "created_at": "2026-01-19T02:17:23.456Z",
-      "description": "Tracks fictional Example App behavior for deterministic client coverage.",
+      "description": "Reviewed weekly by the product team.",
       "sync_frequency": "24hour",
       "sync_frequency_managed_by_dag": false,
       "columns": [
@@ -96,11 +96,11 @@
       "deleted": false,
       "name": "example_comet_plan_summary",
       "created_by": {
-        "first_name": "Alex Example",
+        "first_name": "Alex Rivera",
         "email": "alex+0154@example.com"
       },
       "created_at": "2026-01-21T02:17:23.456Z",
-      "description": "Tracks fictional Example App behavior for deterministic client coverage.",
+      "description": "Reviewed weekly by the product team.",
       "sync_frequency": "1hour",
       "sync_frequency_managed_by_dag": true,
       "columns": [
@@ -140,7 +140,7 @@
       "deleted": false,
       "name": "example_moonbase_first_touch",
       "created_by": {
-        "first_name": "Alex Example",
+        "first_name": "Alex Rivera",
         "email": "alex+0155@example.com"
       },
       "created_at": "2026-01-23T02:17:23.456Z",

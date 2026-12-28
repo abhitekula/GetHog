@@ -1475,7 +1475,7 @@ struct DashboardConsistencyTests {
         """
         {
           "id": 9002,
-          "name": "Synthetic empty dashboard",
+          "name": "New dashboard",
           "tiles": []
         }
         """.utf8

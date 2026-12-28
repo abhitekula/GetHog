@@ -54,7 +54,7 @@ final class MacChartHoverTests: XCTestCase {
         let app = DemoLaunch.launch()
         app.typeKey("4", modifierFlags: .command)
         DemoLaunch.settle(app)
-        guard let row = DemoLaunch.waitForContent(containing: "Example meteor report", in: app) else {
+        guard let row = DemoLaunch.waitForContent(containing: "Trial starts", in: app) else {
             XCTFail("The insights list never offered its first row.")
             return app
         }
@@ -316,7 +316,7 @@ final class MacChartHoverTests: XCTestCase {
         app.typeKey("4", modifierFlags: .command)
         DemoLaunch.settle(app)
         guard let row = DemoLaunch.waitForContent(
-            containing: "Example constellation journey", in: app
+            containing: "Activation funnel", in: app
         ) else {
             XCTFail("The insights list never offered its funnel.")
             return

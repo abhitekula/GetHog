@@ -72,12 +72,12 @@ struct ErrorTrackingCompositionTests {
             transport: DemoTransport(),
             openDetails: OpenDetails(),
             settlesWhen: {
-                contains("HarborRenderFault", in: $0)
+                contains("CheckoutRenderError", in: $0)
                     && contains("By status", in: $0)
             }
         )
 
-        #expect(contains("HarborRenderFault", in: surface.text))
+        #expect(contains("CheckoutRenderError", in: surface.text))
         #expect(contains("By status", in: surface.text))
         #expect(surface.splitViewCount > 0)
     }

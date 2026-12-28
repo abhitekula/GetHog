@@ -6,7 +6,7 @@
     {
       "id": 710101,
       "short_id": "example-meteor-report",
-      "name": "Example meteor report",
+      "name": "Trial starts",
       "derived_name": null,
       "filters": {},
       "query": {
@@ -80,11 +80,11 @@
         "uuid": "018f9000-0000-7000-8000-000000000378",
         "distinct_id": "synthetic-id-0022",
         "first_name": "Alex",
-        "last_name": "Example",
+        "last_name": "Rivera",
         "email": "alex+0045@example.com",
         "is_email_verified": true,
         "hedgehog_config": null,
-        "role_at_organization": "Example role at organization 0147"
+        "role_at_organization": "Engineering"
       },
       "description": null,
       "updated_at": "2026-01-28T00:00:00.000Z",
@@ -96,11 +96,11 @@
         "uuid": "018f9000-0000-7000-8000-000000000378",
         "distinct_id": "synthetic-id-0022",
         "first_name": "Alex",
-        "last_name": "Example",
+        "last_name": "Rivera",
         "email": "alex+0046@example.com",
         "is_email_verified": true,
         "hedgehog_config": null,
-        "role_at_organization": "Example role at organization 0147"
+        "role_at_organization": "Engineering"
       },
       "is_sample": false,
       "effective_restriction_level": 49,
@@ -121,7 +121,7 @@
     {
       "id": 710102,
       "short_id": "example-nebula-export",
-      "name": "Example nebula export",
+      "name": "New accounts",
       "derived_name": null,
       "filters": {},
       "query": {
@@ -190,11 +190,11 @@
         "uuid": "018f9000-0000-7000-8000-000000000378",
         "distinct_id": "synthetic-id-0022",
         "first_name": "Alex",
-        "last_name": "Example",
+        "last_name": "Rivera",
         "email": "alex+0047@example.com",
         "is_email_verified": true,
         "hedgehog_config": null,
-        "role_at_organization": "Example role at organization 0147"
+        "role_at_organization": "Engineering"
       },
       "description": null,
       "updated_at": "2026-01-28T00:00:00.000Z",
@@ -206,11 +206,11 @@
         "uuid": "018f9000-0000-7000-8000-000000000378",
         "distinct_id": "synthetic-id-0022",
         "first_name": "Alex",
-        "last_name": "Example",
+        "last_name": "Rivera",
         "email": "alex+0048@example.com",
         "is_email_verified": true,
         "hedgehog_config": null,
-        "role_at_organization": "Example role at organization 0147"
+        "role_at_organization": "Engineering"
       },
       "is_sample": false,
       "effective_restriction_level": 49,
@@ -231,7 +231,7 @@
     {
       "id": 710103,
       "short_id": "example-orbit-checkout",
-      "name": "Example orbit checkout",
+      "name": "Checkout conversion",
       "derived_name": null,
       "filters": {},
       "query": {
@@ -294,11 +294,11 @@
         "uuid": "018f9000-0000-7000-8000-000000000378",
         "distinct_id": "synthetic-id-0022",
         "first_name": "Alex",
-        "last_name": "Example",
+        "last_name": "Rivera",
         "email": "alex+0049@example.com",
         "is_email_verified": true,
         "hedgehog_config": null,
-        "role_at_organization": "Example role at organization 0147"
+        "role_at_organization": "Engineering"
       },
       "description": null,
       "updated_at": "2026-01-24T03:25:43.000Z",
@@ -310,11 +310,11 @@
         "uuid": "018f9000-0000-7000-8000-000000000378",
         "distinct_id": "synthetic-id-0022",
         "first_name": "Alex",
-        "last_name": "Example",
+        "last_name": "Rivera",
         "email": "alex+0050@example.com",
         "is_email_verified": true,
         "hedgehog_config": null,
-        "role_at_organization": "Example role at organization 0147"
+        "role_at_organization": "Engineering"
       },
       "is_sample": false,
       "effective_restriction_level": 49,
@@ -335,7 +335,7 @@
     {
       "id": 710104,
       "short_id": "example-constellation-journey",
-      "name": "Example constellation journey",
+      "name": "Activation funnel",
       "derived_name": null,
       "filters": {},
       "query": {
@@ -407,11 +407,11 @@
         "uuid": "018f9000-0000-7000-8000-000000000378",
         "distinct_id": "synthetic-id-0022",
         "first_name": "Alex",
-        "last_name": "Example",
+        "last_name": "Rivera",
         "email": "alex+0051@example.com",
         "is_email_verified": true,
         "hedgehog_config": null,
-        "role_at_organization": "Example role at organization 0147"
+        "role_at_organization": "Engineering"
       },
       "description": null,
       "updated_at": "2026-01-01T00:00:00.000Z",
@@ -423,11 +423,11 @@
         "uuid": "018f9000-0000-7000-8000-000000000378",
         "distinct_id": "synthetic-id-0022",
         "first_name": "Alex",
-        "last_name": "Example",
+        "last_name": "Rivera",
         "email": "alex+0052@example.com",
         "is_email_verified": true,
         "hedgehog_config": null,
-        "role_at_organization": "Example role at organization 0147"
+        "role_at_organization": "Engineering"
       },
       "is_sample": false,
       "effective_restriction_level": 49,

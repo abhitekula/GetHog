@@ -5,8 +5,8 @@
   "results": [
     {
       "id": "018f2000-0000-7000-8000-000000000601",
-      "title": "Reviewing fictional observatory navigation",
-      "topic": "Synthetic wayfinding review",
+      "title": "Where do people leave onboarding?",
+      "topic": "Onboarding drop-off",
       "status": "idle",
       "type": "assistant",
       "is_internal": false,
@@ -20,8 +20,8 @@
     },
     {
       "id": "018f2000-0000-7000-8000-000000000602",
-      "title": "Comparing synthetic meteor report paths",
-      "topic": "Fictional activation analysis",
+      "title": "Compare checkout paths by device",
+      "topic": "Checkout analysis",
       "status": "in_progress",
       "type": "deep_research",
       "is_internal": false,

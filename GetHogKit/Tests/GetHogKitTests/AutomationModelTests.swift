@@ -26,7 +26,7 @@ struct NotebookTests {
         #expect(first.id == "018f2000-0000-7000-8000-000000000001")
         #expect(first.shortID == "example-activation")
         #expect(first.title == "Example App activation notes")
-        #expect(first.authorName == "Alex Example")
+        #expect(first.authorName == "Alex Rivera")
         #expect(first.lastModifiedAt != nil)
     }
 
@@ -183,8 +183,8 @@ struct InsightAlertTests {
         let first = try #require(page.results.first)
 
         #expect(first.id == "018f3300-0000-7000-8000-000000000801")
-        #expect(first.name == "Harbor trials below floor")
-        #expect(first.insightName == "Example meteor report")
+        #expect(first.name == "Trial starts below target")
+        #expect(first.insightName == "Trial starts")
         #expect(first.insightID == 710101)
         #expect(first.enabled)
         #expect(first.lastValue == 18.75)
@@ -220,8 +220,8 @@ struct InsightAlertTests {
         let page = try Page<InsightAlert>.decode(from: Fixture.data("alerts.json"))
         let second = page.results[1]
         // The insight has no `name`, only a `derived_name`.
-        #expect(second.insightName == "Example constellation journey")
-        #expect(second.displayTitle == "Example constellation journey")
+        #expect(second.insightName == "Activation funnel")
+        #expect(second.displayTitle == "Activation funnel")
         #expect(second.lastValue == nil)
     }
 
@@ -297,7 +297,7 @@ struct SubscriptionTests {
         let first = try #require(page.results.first)
         #expect(first.title == "Weekly example trials")
         #expect(first.target == .email)
-        #expect(first.resourceName == "Example meteor report")
+        #expect(first.resourceName == "Trial starts")
         #expect(first.scheduleSummary == "Authored example 6c9b3336")
         #expect(first.enabled)
         #expect(first.nextDeliveryDate != nil)
@@ -399,11 +399,11 @@ struct EarlyAccessFeatureTests {
         #expect(page.results.count == 4)
 
         let first = try #require(page.results.first)
-        #expect(first.name == "Example navigation preview")
+        #expect(first.name == "New onboarding flow")
         #expect(first.stage == .beta)
-        #expect(first.flagKey == "example-navigation")
+        #expect(first.flagKey == "new-onboarding")
         #expect(first.flagID == 710301)
-        #expect(first.documentationURL?.absoluteString == "https://app.example.com/docs/example-navigation")
+        #expect(first.documentationURL?.absoluteString == "https://app.example.com/docs/new-onboarding")
     }
 
     @Test("covers every stage PostHog defines, including draft")

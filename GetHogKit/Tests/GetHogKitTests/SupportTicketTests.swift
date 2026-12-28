@@ -61,7 +61,7 @@ struct SupportTicketTests {
         #expect(ticket.unreadTeamCount == 4)
         #expect(ticket.emailSubject == "Scheduled report attachments are unreadable")
         #expect(ticket.tags == ["reporting", "attachment"])
-        #expect(ticket.person?.name == "Orbit Reader")
+        #expect(ticket.person?.name == "Jordan Blake")
         #expect(ticket.sessionID == "018f9000-0000-7000-8000-000000000417")
         #expect(
             ticket.escalationReason
@@ -278,7 +278,7 @@ struct SupportTicketTests {
     func displayTitle() throws {
         #expect(try ticket(7_407).displayTitle == "Scheduled report attachments are unreadable")
         // No email subject; the widget submitter gave a name.
-        #expect(try ticket(7_411).displayTitle == "Telescope Viewer")
+        #expect(try ticket(7_411).displayTitle == "Sam Keller")
         // Neither: a person row exists but its name is empty, which PostHog
         // serialises for an unidentified person.
         #expect(try ticket(7_401).displayTitle == "Ticket #7401")

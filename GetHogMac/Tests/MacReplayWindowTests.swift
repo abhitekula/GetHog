@@ -15,7 +15,7 @@ struct MacReplayWindowTests {
     @Test("all native close notifications finish one ownership lifecycle")
     func nativeCloseFinishesOnce() {
         let recorder = FinishRecorder()
-        let controller = MacReplayWindowController(title: "Replay — Alex Example") {
+        let controller = MacReplayWindowController(title: "Replay — Alex Rivera") {
             recorder.count += 1
         }
         defer { controller.window.close() }
@@ -47,7 +47,7 @@ struct MacReplayWindowTests {
 
     @Test("hosting content keeps one window at the exact default content size")
     func presentationKeepsOneDefaultSizedWindow() {
-        let controller = MacReplayWindowController(title: "Replay — Alex Example") {}
+        let controller = MacReplayWindowController(title: "Replay — Alex Rivera") {}
         let ownedWindow = controller.window
         defer { ownedWindow.close() }
 

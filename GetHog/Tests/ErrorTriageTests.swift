@@ -53,8 +53,8 @@ private func issue(
 ) -> ErrorIssue {
     ErrorIssue(
         id: id,
-        name: "HarborRenderFault",
-        issueDescription: "Harbor card state was unavailable.",
+        name: "CheckoutRenderError",
+        issueDescription: "Checkout summary rendered before the cart loaded.",
         status: status,
         firstSeen: Date(timeIntervalSince1970: 1_779_000_000),
         lastSeen: Date(timeIntervalSince1970: 1_784_000_000),

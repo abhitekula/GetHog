@@ -11,7 +11,7 @@ struct InsightDecodingTests {
         let dashboard = try Dashboard.decode(from: Fixture.data("dashboard_detail_raw.json"))
         #expect(dashboard.tiles.count == 7)
 
-        // Tile 0 in the synthetic dashboard fixture is "Daily active users (DAUs)",
+        // Tile 0 in the synthetic dashboard fixture is "Daily signups",
         // a TrendsQuery rendered as ActionsLineGraph.
         guard case .timeSeries(let series, let style) = dashboard.tiles[0].renderModel else {
             Issue.record("expected .timeSeries, got \(dashboard.tiles[0].renderModel)")
@@ -24,16 +24,33 @@ struct InsightDecodingTests {
         // labels; a categorical axis would render one label per day.
         #expect(series[0].datedPoints?.count == 31)
         #expect(series[0].label == "account_created")
-        #expect(series[0].total == 1_382.7)
+        #expect(series[0].total == 1_660)
         #expect(series[0].points.count == 31)
         #expect(series[0].points.first?.value == 27)
+    }
+
+    /// PostHog answers oldest day first. Fixture days that wrap back to the
+    /// start of the month draw a line across the whole chart and then cover
+    /// the last few days twice.
+    @Test("the sample dashboard's time series run forward in time")
+    func sampleSeriesAreChronological() throws {
+        let dashboard = try Dashboard.decode(from: Fixture.data("dashboard_detail_raw.json"))
+        let series = dashboard.tiles.flatMap { tile -> [Series] in
+            guard case .timeSeries(let series, _) = tile.renderModel else { return [] }
+            return series
+        }
+        #expect(series.count == 3)
+        for one in series {
+            let dates = try #require(one.datedPoints).map(\.date)
+            #expect(zip(dates, dates.dropFirst()).allSatisfy(<), "\(one.label) goes back in time")
+        }
     }
 
     @Test("decodes an ActionsBarValue tile into ranked bar values")
     func trendsBarValue() throws {
         let dashboard = try Dashboard.decode(from: Fixture.data("dashboard_detail_raw.json"))
 
-        // Tile 4 is "Referring domain (last 14 days)": a TrendsQuery displayed as
+        // Tile 4 is "Signups by channel": a TrendsQuery displayed as
         // ActionsBarValue, which carries `aggregated_value` and an EMPTY `data`
         // array — decoding it as a time series would yield an empty chart.
         guard case .barValue(let bars) = dashboard.tiles[4].renderModel else {
@@ -42,9 +59,9 @@ struct InsightDecodingTests {
         }
 
         #expect(bars.count == 12)
-        #expect(bars[0].label == "example.com synthetic fixture 6")
+        #expect(bars[0].label == "Organic search")
         #expect(bars[0].value == 393)
-        #expect(bars[1].label == "Synthetic series 332")
+        #expect(bars[1].label == "Direct")
         #expect(bars[1].value == 231)
     }
 
@@ -138,7 +155,7 @@ struct InsightDecodingTests {
     @Test("resolves a tile title, falling back to derived_name")
     func insightTitle() throws {
         let dashboard = try Dashboard.decode(from: Fixture.data("dashboard_detail_raw.json"))
-        #expect(dashboard.tiles[0].insight?.title == "Example daily engagement")
-        #expect(dashboard.tiles[5].insight?.title == "Example signup funnel by browser")
+        #expect(dashboard.tiles[0].insight?.title == "Daily signups")
+        #expect(dashboard.tiles[5].insight?.title == "Signup funnel by browser")
     }
 }

@@ -49,7 +49,7 @@ final class MacCommandContractTests: XCTestCase {
         app.typeKey("1", modifierFlags: .command)
         DemoLaunch.settle(app)
         XCTAssertNotNil(
-            DemoLaunch.waitForContent(containing: "Example App metric 33", in: app),
+            DemoLaunch.waitForContent(containing: "Product overview", in: app),
             "⌘1 did not land on Dashboards."
         )
         capture("c1-cmd1-dashboards")
@@ -57,7 +57,7 @@ final class MacCommandContractTests: XCTestCase {
         app.typeKey("4", modifierFlags: .command)
         DemoLaunch.settle(app)
         XCTAssertNotNil(
-            DemoLaunch.waitForContent(containing: "Example meteor report", in: app),
+            DemoLaunch.waitForContent(containing: "Trial starts", in: app),
             "⌘4 did not land on Insights."
         )
         capture("c2-cmd4-insights")
@@ -74,7 +74,7 @@ final class MacCommandContractTests: XCTestCase {
         flags.click()
         DemoLaunch.settle(app)
         XCTAssertNotNil(
-            DemoLaunch.waitForContent(containing: "example-navigation", in: app),
+            DemoLaunch.waitForContent(containing: "new-onboarding", in: app),
             "Go ▸ Flags did not land on Flags."
         )
         capture("c3-go-menu-flags")
@@ -84,7 +84,7 @@ final class MacCommandContractTests: XCTestCase {
     /// modifier or text alive in the shared window toolbar.
     func testSwitchingDestinationsRemovesThePreviousSearchField() {
         let app = DemoLaunch.launch(tab: "events")
-        guard DemoLaunch.waitForContent(containing: "meteor_report_opened", in: app) != nil else {
+        guard DemoLaunch.waitForContent(containing: "report_opened", in: app) != nil else {
             return XCTFail("Events never rendered before the search ownership check.")
         }
 
@@ -102,7 +102,7 @@ final class MacCommandContractTests: XCTestCase {
         app.typeKey("3", modifierFlags: .command)
         DemoLaunch.settle(app)
         XCTAssertNotNil(
-            DemoLaunch.waitForContent(containing: "Alex Example", in: app),
+            DemoLaunch.waitForContent(containing: "Alex Rivera", in: app),
             "⌘3 did not switch to Sessions."
         )
 
@@ -127,7 +127,7 @@ final class MacCommandContractTests: XCTestCase {
         app.typeKey("2", modifierFlags: .command)
         DemoLaunch.settle(app)
         XCTAssertNotNil(
-            DemoLaunch.waitForContent(containing: "meteor_report_opened", in: app),
+            DemoLaunch.waitForContent(containing: "report_opened", in: app),
             "Events never rendered before the refresh."
         )
 
@@ -140,7 +140,7 @@ final class MacCommandContractTests: XCTestCase {
         app.typeKey("r", modifierFlags: .command)
         DemoLaunch.settle(app)
         XCTAssertNotNil(
-            DemoLaunch.waitForContent(containing: "meteor_report_opened", in: app),
+            DemoLaunch.waitForContent(containing: "report_opened", in: app),
             "The screen never came back after ⌘R."
         )
         XCTAssertEqual(app.state, .runningForeground, "⌘R took the app down.")
@@ -155,7 +155,7 @@ final class MacCommandContractTests: XCTestCase {
         let app = DemoLaunch.launch()
         app.typeKey("4", modifierFlags: .command)
         DemoLaunch.settle(app)
-        guard let row = DemoLaunch.waitForContent(containing: "Example meteor report", in: app) else {
+        guard let row = DemoLaunch.waitForContent(containing: "Trial starts", in: app) else {
             XCTFail("The insights list never offered its first row.")
             return
         }
@@ -310,8 +310,8 @@ final class MacCommandContractTests: XCTestCase {
     func testCustomizeToolbarOnDashboardsAndSessions() {
         let app = DemoLaunch.launch()
 
-        for (key, anchor, name) in [("1", "Example App metric 33", "c8-customize-dashboards"),
-                                    ("3", "Alex Example", "c9-customize-sessions")] {
+        for (key, anchor, name) in [("1", "Product overview", "c8-customize-dashboards"),
+                                    ("3", "Alex Rivera", "c9-customize-sessions")] {
             app.typeKey(key, modifierFlags: .command)
             DemoLaunch.settle(app)
             XCTAssertNotNil(

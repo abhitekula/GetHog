@@ -56,7 +56,7 @@
       "validation_failures": []
     },
     {
-      "key": "synthetic-observer-71101",
+      "key": "holdout-71101",
       "method": "bayesian",
       "number_of_samples": 1,
       "sum": 0,

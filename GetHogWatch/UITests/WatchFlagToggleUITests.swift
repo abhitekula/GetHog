@@ -23,7 +23,7 @@ final class WatchFlagToggleUITests: XCTestCase {
         let app = DemoLaunch.launch(environment: ["GETHOG_WATCH_PAGE": "flags"])
 
         let row = app.buttons.matching(
-            NSPredicate(format: "label BEGINSWITH %@", "example-navigation,")
+            NSPredicate(format: "label BEGINSWITH %@", "new-onboarding,")
         ).firstMatch
         XCTAssertTrue(DemoLaunch.wait(for: row, timeout: 60), "the flags page never drew its shortlist")
         let before = row.label
@@ -51,7 +51,7 @@ final class WatchFlagToggleUITests: XCTestCase {
         confirm.tap()
 
         let after = app.buttons.matching(
-            NSPredicate(format: "label BEGINSWITH %@ AND label != %@", "example-navigation,", before)
+            NSPredicate(format: "label BEGINSWITH %@ AND label != %@", "new-onboarding,", before)
         ).firstMatch
         XCTAssertTrue(
             DemoLaunch.wait(for: after, timeout: 30),
@@ -62,7 +62,7 @@ final class WatchFlagToggleUITests: XCTestCase {
     func testCancellingTheDialogWritesNothing() {
         let app = DemoLaunch.launch(environment: ["GETHOG_WATCH_PAGE": "flags"])
         let row = app.buttons.matching(
-            NSPredicate(format: "label BEGINSWITH %@", "example-navigation,")
+            NSPredicate(format: "label BEGINSWITH %@", "new-onboarding,")
         ).firstMatch
         XCTAssertTrue(DemoLaunch.wait(for: row, timeout: 60))
         let before = row.label
@@ -80,7 +80,7 @@ final class WatchFlagToggleUITests: XCTestCase {
         // Waiting positively for the old label would return immediately and
         // could miss a delayed write after the dialog dismissed.
         let changed = app.buttons.matching(
-            NSPredicate(format: "label BEGINSWITH %@ AND label != %@", "example-navigation,", before)
+            NSPredicate(format: "label BEGINSWITH %@ AND label != %@", "new-onboarding,", before)
         ).firstMatch
         XCTAssertFalse(
             DemoLaunch.wait(timeout: 3, until: { changed.exists }),

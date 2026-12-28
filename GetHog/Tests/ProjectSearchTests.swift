@@ -36,9 +36,9 @@ struct ProjectSearchTests {
     @Test("matches an object by its own name")
     func matchesName() async throws {
         let index = try await demoIndex()
-        let groups = ProjectSearchIndex.results(in: index, query: "meteor report")
+        let groups = ProjectSearchIndex.results(in: index, query: "trial starts")
         let names = groups.flatMap(\.entries).map(\.name)
-        #expect(names == ["Meteor report opens"])
+        #expect(names == ["Trial starts"])
     }
 
     /// The second half of the brief for this field: a user who remembers where

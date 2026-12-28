@@ -13,13 +13,13 @@
   "total_exposures": {
     "reference-cache-71101": 12431,
     "guided-cache-71101": 12587,
-    "synthetic-observer-71101": 1
+    "holdout-71101": 1
   },
   "sample_ratio_mismatch": {
     "expected": {
       "reference-cache-71101": 0.47,
       "guided-cache-71101": 0.53,
-      "synthetic-observer-71101": 0
+      "holdout-71101": 0
     },
     "p_value": 0.7123
   },
@@ -58,7 +58,7 @@
       ]
     },
     {
-      "variant": "synthetic-observer-71101",
+      "variant": "holdout-71101",
       "days": [
         "2026-01-28",
         "2026-01-29",

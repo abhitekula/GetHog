@@ -183,7 +183,7 @@ final class MacWidgetContractTests: XCTestCase {
         let runID = UUID().uuidString.lowercased()
         let expectedMetric = "Signed widget acceptance \(runID.prefix(8))"
         let expectedFreshness = "Updated just now"
-        let expectedDashboard = "Example App metric 33"
+        let expectedDashboard = "Product overview"
 
         let writer = XCUIApplication(bundleIdentifier: "app.gethog.GetHog")
         writer.launchArguments = ["-GetHogSignedWidgetAcceptance"]

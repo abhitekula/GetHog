@@ -201,7 +201,7 @@ final class VisionSurfaceSweepTests: XCTestCase {
         // `file_system.json` now names the authored recent dashboard
         // "Orbital operations". Keep this witness aligned with the object
         // index the Search screen actually renders, not the dashboard-list
-        // fixture's unrelated "Example App metric 33" title.
+        // fixture's unrelated "Product overview" title.
         Screen("search", "Search", witness: .text("Orbital operations")),
         Screen(
             "dashboards",
@@ -211,9 +211,9 @@ final class VisionSurfaceSweepTests: XCTestCase {
                 .text("Project signal"),
             ])
         ),
-        Screen("events", "Events", witness: .text("meteor_report_opened")),
-        Screen("sessions", "Sessions", witness: .text("Alex Example")),
-        Screen("insights", "Insights", witness: .text("Example meteor report")),
+        Screen("events", "Events", witness: .text("report_opened")),
+        Screen("sessions", "Sessions", witness: .text("Alex Rivera")),
+        Screen("insights", "Insights", witness: .text("Trial starts")),
         Screen(
             "webAnalytics",
             "Web",
@@ -239,7 +239,7 @@ final class VisionSurfaceSweepTests: XCTestCase {
         Screen(
             "errorTracking",
             "Errors",
-            witness: .anyOf([.text("HarborRenderFault"), .text("No errors in this period")])
+            witness: .anyOf([.text("CheckoutRenderError"), .text("No errors in this period")])
         ),
         Screen(
             "sessionSummaries",
@@ -346,13 +346,13 @@ final class VisionSurfaceSweepTests: XCTestCase {
     ]
 
     private static let experiment = [
-        Screen("flags", "Flags", witness: .text("Example navigation preview")),
+        Screen("flags", "Flags", witness: .text("New onboarding flow")),
         Screen(
             "experiments",
             "Experiments",
-            witness: .text("Example cache strategy trial")
+            witness: .text("Cache strategy test")
         ),
-        Screen("surveys", "Surveys", witness: .text("Example App metric 829")),
+        Screen("surveys", "Surveys", witness: .text("Onboarding feedback")),
         Screen(
             "earlyAccess",
             "Early access",
@@ -361,7 +361,7 @@ final class VisionSurfaceSweepTests: XCTestCase {
     ]
 
     private static let workspaceAndUtility = [
-        Screen("notebooks", "Notebooks", witness: .text("Orbit field log")),
+        Screen("notebooks", "Notebooks", witness: .text("Weekly product notes")),
         Screen(
             "max",
             "Max",
@@ -371,7 +371,7 @@ final class VisionSurfaceSweepTests: XCTestCase {
         Screen(
             "templates",
             "Templates",
-            // `Example App metric 35` names a nested tile that the gallery card
+            // `Active users` names a nested tile that the gallery card
             // does not render. This is the first featured template card title.
             witness: .text("Example App metric 125")
         ),

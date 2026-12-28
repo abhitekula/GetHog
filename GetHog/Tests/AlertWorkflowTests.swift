@@ -45,7 +45,7 @@ private let firingAlert = """
     {"id": "harbor-alert-a", "name": "Harbor trials fell", "state": "Firing", "enabled": true,
      "calculation_interval": "daily", "last_value": 12,
      "snoozed_until": null,
-     "insight": {"id": 710101, "short_id": "example-meteor-report", "name": "Example meteor report"},
+     "insight": {"id": 710101, "short_id": "example-meteor-report", "name": "Trial starts"},
      "subscribed_users": [{"first_name": "Ada", "last_name": "Lovelace", "email": "alert.subscriber@example.org"}],
      "threshold": {"configuration": {"type": "absolute", "bounds": {"lower": 100}}}}
     """
@@ -181,7 +181,7 @@ struct AlertWriteControllerTests {
         )
 
         let saved = await controller.create(
-            draft, insightTitle: "Example meteor report", client: client, projectID: 1_001
+            draft, insightTitle: "Trial starts", client: client, projectID: 1_001
         )
         #expect(saved)
         #expect(controller.created.count == 1)
@@ -211,7 +211,7 @@ struct AlertWriteControllerTests {
         )
 
         let saved = await controller.create(
-            draft, insightTitle: "Example meteor report", client: client, projectID: 1
+            draft, insightTitle: "Trial starts", client: client, projectID: 1
         )
         #expect(!saved)
         #expect(controller.created.isEmpty)
@@ -236,7 +236,7 @@ struct AlertWriteControllerTests {
         )
 
         let saved = await controller.create(
-            draft, insightTitle: "Example meteor report", client: client, projectID: 1
+            draft, insightTitle: "Trial starts", client: client, projectID: 1
         )
         #expect(!saved)
         #expect(await transport.requests.isEmpty, "no request may be spent on a certain refusal")
@@ -295,7 +295,7 @@ struct InsightNarrowingScreenTests {
 
     private func trendsInsight() throws -> Insight {
         let json = """
-            {"id": 710101, "short_id": "example-meteor-report", "name": "Example meteor report",
+            {"id": 710101, "short_id": "example-meteor-report", "name": "Trial starts",
              "query": {"kind": "InsightVizNode",
                        "source": {"kind": "TrendsQuery",
                                   "series": [{"kind": "EventsNode", "event": "trial_started"}],

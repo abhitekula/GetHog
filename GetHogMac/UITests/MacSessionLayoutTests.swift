@@ -13,12 +13,12 @@ final class MacSessionLayoutTests: XCTestCase {
 
         let first = sessionCard(
             id: "018f1000-0000-7000-8000-000000000001",
-            person: "Alex Example",
+            person: "Alex Rivera",
             in: app
         )
         let second = sessionCard(
             id: "018f1000-0000-7000-8000-000000000002",
-            person: "Morgan Example",
+            person: "Morgan Reyes",
             in: app
         )
         XCTAssertTrue(DemoLaunch.wait(for: first))
@@ -37,7 +37,7 @@ final class MacSessionLayoutTests: XCTestCase {
         let app = DemoLaunch.launch(tab: "sessions")
         let row = sessionCard(
             id: "018f1000-0000-7000-8000-000000000001",
-            person: "Alex Example",
+            person: "Alex Rivera",
             in: app
         )
         XCTAssertTrue(DemoLaunch.wait(for: row))
@@ -57,8 +57,8 @@ final class MacSessionLayoutTests: XCTestCase {
             let candidates = app.windows.descendants(matching: .any)
                 .matching(NSPredicate(
                     format: "label CONTAINS %@ OR value CONTAINS %@",
-                    "Alex Example",
-                    "Alex Example"
+                    "Alex Rivera",
+                    "Alex Rivera"
                 ))
                 .allElementsBoundByIndex
                 .filter { $0.frame.minX >= contentBoundary && $0.frame.width > 100 }

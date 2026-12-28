@@ -34,7 +34,7 @@ enum DemoLaunch {
     static let dashboardID = 725_101
 
     /// The first tile in that fixture, by `order`.
-    static let firstTileTitle = "Example weekly engagement pulse"
+    static let firstTileTitle = "Weekly active users"
 
     /// Launches, and waits until a real screen is on screen.
     ///
@@ -193,7 +193,7 @@ enum DemoLaunch {
     /// row. These three cover what the screens actually produce:
     ///
     ///   - `.button` — a row that combined its children, carrying them as one
-    ///     **`label`** ("Alex Example, duration 0:10, 1 clicks");
+    ///     **`label`** ("Alex Rivera, duration 0:10, 1 clicks");
     ///   - `.cell` — the outline row either of the others may sit in;
     ///   - `.staticText` — a plain `Text`, carrying its words as **`value`**.
     ///

@@ -292,7 +292,7 @@ final class AccessibilityAuditTests: XCTestCase {
             "notebooks",
             titled: "Notebooks",
             rows: [(
-                "Orbit field log",
+                "Weekly product notes",
                 "The notebooks list drew no row for the rich demo notebook. Check that "
                     + "DemoTransport still routes /notebooks/ to notebooks_list."
             )]
@@ -434,7 +434,7 @@ final class AccessibilityAuditTests: XCTestCase {
         // Matched on the row's own accessibility label, which leads with the
         // experiment's name and then states its status and flag.
         let row = app.buttons.matching(
-            NSPredicate(format: "label BEGINSWITH %@", "Example cache strategy trial")
+            NSPredicate(format: "label BEGINSWITH %@", "Cache strategy test")
         ).firstMatch
         XCTAssertTrue(
             DemoLaunch.wait(for: row),
@@ -496,7 +496,7 @@ final class AccessibilityAuditTests: XCTestCase {
     func testNotebookDocument() {
         let app = DemoLaunch.launch(tab: "notebooks")
         let row = app.buttons.matching(
-            NSPredicate(format: "label BEGINSWITH %@", "Orbit field log")
+            NSPredicate(format: "label BEGINSWITH %@", "Weekly product notes")
         ).firstMatch
         XCTAssertTrue(DemoLaunch.wait(for: row), "The notebooks list drew no row to open.")
         row.tap()

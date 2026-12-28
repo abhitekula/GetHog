@@ -288,7 +288,7 @@ final class ReplayInteractionTests: XCTestCase {
         XCTAssertTrue(generate.exists && generate.isHittable)
         generate.tap()
 
-        let generatedTitle = app.staticTexts["Reviewed the orbital dashboard"]
+        let generatedTitle = app.staticTexts["Reviewed the product dashboard"]
         XCTAssertTrue(DemoLaunch.wait(for: generatedTitle, timeout: 120))
 
         bringOnscreen(compact, in: app, direction: .down)

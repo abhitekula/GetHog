@@ -58,7 +58,7 @@ final class DashboardTileAccessibilityTests: XCTestCase {
             "The app window is compact; this contract measures regular-width navigation."
         )
 
-        let dashboardTitle = "Example App metric 33"
+        let dashboardTitle = "Product overview"
         let hub = app.scrollViews["gethog.dashboard-hub"].firstMatch
         guard DemoLaunch.wait(for: hub) else {
             return XCTFail("The regular dashboard landing did not expose its hub.")

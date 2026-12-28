@@ -3,11 +3,11 @@
   "deleted": false,
   "name": "example_orbital_signup_rollup",
   "created_by": {
-    "first_name": "Alex Example",
+    "first_name": "Alex Rivera",
     "email": "alex+0158@example.com"
   },
   "created_at": "2026-01-01T00:00:00.000Z",
-  "description": "Tracks fictional Example App behavior for deterministic client coverage.",
+  "description": "Reviewed weekly by the product team.",
   "sync_frequency": "24hour",
   "sync_frequency_managed_by_dag": false,
   "columns": [

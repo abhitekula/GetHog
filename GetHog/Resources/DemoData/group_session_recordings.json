@@ -18,7 +18,7 @@
       "viewed": true,
       "person": {
         "uuid": "018f0000-0000-7000-8000-000000000102",
-        "name": "Casey Example",
+        "name": "Casey Lin",
         "distinct_ids": ["person-example-002"],
         "properties": {
           "email": "orbit.viewer@example.net",
@@ -44,7 +44,7 @@
       "viewed": true,
       "person": {
         "uuid": "018f0000-0000-7000-8000-000000000104",
-        "name": "Riley Example",
+        "name": "Riley Novak",
         "distinct_ids": ["person-example-004"],
         "properties": {
           "email": "telescope.reader@example.com",

@@ -33,7 +33,7 @@ final class TVSessionDetailTests: XCTestCase {
 
         TVRemote.press(.select)
 
-        let title = app.sheets["Generate and save a summary for Alex Example?"]
+        let title = app.sheets["Generate and save a summary for Alex Rivera?"]
         XCTAssertTrue(DemoLaunch.wait(for: title, timeout: 10))
         let consequences = app.staticTexts.matching(NSPredicate(
             format: "label CONTAINS %@ OR value CONTAINS %@",
@@ -94,7 +94,7 @@ final class TVSessionDetailTests: XCTestCase {
     ) -> XCUIApplication {
         let app = DemoLaunch.launch(tab: "sessions", environment: environment)
         let session = app.descendants(matching: .any).matching(
-            NSPredicate(format: "label BEGINSWITH %@", "Alex Example,")
+            NSPredicate(format: "label BEGINSWITH %@", "Alex Rivera,")
         ).firstMatch
 
         XCTAssertTrue(DemoLaunch.wait(for: session, timeout: 60))

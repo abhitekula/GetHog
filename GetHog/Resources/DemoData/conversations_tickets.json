@@ -101,7 +101,7 @@
       "organization_id_source": "workspace_property",
       "person": {
         "id": "018f9000-0000-7000-8000-000000000405",
-        "name": "Orbit Reader",
+        "name": "Jordan Blake",
         "distinct_ids": [
           "visitor-cobalt-7407",
           "account-cobalt-labs"
@@ -160,7 +160,7 @@
       "person": null,
       "tags": [
         "maintenance",
-        "maintenance-synthetic-added"
+        "planned"
       ],
       "user_access_level": "viewer"
     },
@@ -190,7 +190,7 @@
       "updated_at": "2026-01-18T12:46:00.000Z",
       "message_count": 12,
       "last_message_at": "2026-01-18T12:46:00.000Z",
-      "last_message_text": "The SDK example reports a stale symbol after the package upgrade.",
+      "last_message_text": "The SDK reports a stale symbol after the package upgrade.",
       "unread_team_count": 6,
       "unread_customer_count": 6,
       "session_id": null,
@@ -233,7 +233,7 @@
       "priority": "critical",
       "assignee": null,
       "anonymous_traits": {
-        "name": "Telescope Viewer",
+        "name": "Sam Keller",
         "email": "telescope.viewer@example.net",
         "preferred_language": "en-GB"
       },
@@ -270,7 +270,7 @@
       "person": null,
       "tags": [
         "workspace-access",
-        "workspace-access-synthetic-added"
+        "invites"
       ],
       "user_access_level": "editor"
     },
@@ -281,7 +281,7 @@
       "channel_detail": null,
       "distinct_id": "person-example-support-006",
       "status": "resolved",
-      "priority": "high-synthetic-added",
+      "priority": "high",
       "assignee": null,
       "anonymous_traits": null,
       "identity_verified": true,

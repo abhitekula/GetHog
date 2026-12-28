@@ -458,7 +458,7 @@ struct SavedRecordingFilterTests {
             from: Fixture.data("session_recording_playlists.json")
         )
         let watchHistory = try #require(page.results.first {
-            $0.name == "Example reviewed orbit sessions"
+            $0.name == "Reviewed sessions"
         })
         #expect(watchHistory.kind == .collection)
         #expect(watchHistory.recordingFilter == nil)

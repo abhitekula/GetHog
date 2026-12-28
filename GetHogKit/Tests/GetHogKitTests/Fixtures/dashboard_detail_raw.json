@@ -1,13 +1,13 @@
 {
   "id": 725101,
-  "name": "Example App metric 33",
+  "name": "Product overview",
   "description": "",
   "pinned": true,
   "created_at": "2026-01-02T00:17:23.456Z",
   "created_by": null,
-  "last_accessed_at": "2026-01-03T00:17:23.456Z",
-  "last_viewed_at": "2026-01-04T00:17:23.456Z",
-  "folder": "Example folder 0034",
+  "last_accessed_at": "2026-01-31T09:20:00.000Z",
+  "last_viewed_at": "2026-01-31T09:20:00.000Z",
+  "folder": "Product",
   "is_shared": false,
   "deleted": false,
   "creation_mode": "default",
@@ -23,7 +23,7 @@
   "effective_privilege_level": 81,
   "user_access_level": "manager",
   "access_control_version": "v2",
-  "last_refresh": "2026-01-05T00:17:23.456Z",
+  "last_refresh": "2026-01-31T09:12:00.000Z",
   "persisted_filters": null,
   "persisted_variables": null,
   "team_id": 1001,
@@ -34,7 +34,7 @@
       "insight": {
         "id": 700010,
         "short_id": "synthetic-id-0007",
-        "name": "Example daily engagement",
+        "name": "Daily signups",
         "derived_name": null,
         "filters": {},
         "query": {
@@ -52,7 +52,7 @@
             "version": 4,
             "interval": "day",
             "dateRange": {
-              "date_from": "-20d",
+              "date_from": "-30d",
               "explicitDate": false
             },
             "properties": [],
@@ -90,118 +90,118 @@
             "deleted": null
           }
         ],
-        "last_refresh": "2026-01-07T00:17:23.456Z",
+        "last_refresh": "2026-01-31T09:12:00.000Z",
         "cache_target_age": "2026-01-08T00:17:23.456Z",
         "next_allowed_client_refresh": "2026-01-09T00:17:23.456Z",
         "result": [
           {
             "data": [
               27,
-              45,
+              46,
+              41,
+              22,
+              24,
+              48,
+              55,
               57,
-              43,
-              51,
-              109,
+              52,
+              49,
+              28,
+              31,
+              58,
               63,
-              43,
-              65,
+              66,
+              61,
+              54,
+              33,
+              36,
+              64,
               71,
+              69,
+              73,
+              62,
+              38,
               41,
-              39,
-              45,
-              37,
-              25,
-              43,
-              37,
-              33,
-              45,
-              43,
-              37,
-              67,
-              101,
-              101,
-              81,
-              37,
-              41,
-              39,
-              33,
-              45,
-              55
+              72,
+              79,
+              83,
+              76,
+              81
             ],
             "labels": [
-              "2026-01-10T00:17:23.456Z",
-              "2026-01-11T00:17:23.456Z",
-              "2026-01-12T00:17:23.456Z",
-              "2026-01-13T00:17:23.456Z",
-              "2026-01-14T00:17:23.456Z",
-              "2026-01-15T00:17:23.456Z",
-              "2026-01-16T00:17:23.456Z",
-              "2026-01-17T00:17:23.456Z",
-              "2026-01-18T00:17:23.456Z",
-              "2026-01-19T00:17:23.456Z",
-              "2026-01-20T00:17:23.456Z",
-              "2026-01-21T00:17:23.456Z",
-              "2026-01-22T00:17:23.456Z",
-              "2026-01-23T00:17:23.456Z",
-              "2026-01-24T00:17:23.456Z",
-              "2026-01-25T00:17:23.456Z",
-              "2026-01-26T00:17:23.456Z",
-              "2026-01-27T00:17:23.456Z",
-              "2026-01-28T00:17:23.456Z",
-              "2026-01-01T01:17:23.456Z",
-              "2026-01-02T01:17:23.456Z",
-              "2026-01-03T01:17:23.456Z",
-              "2026-01-04T01:17:23.456Z",
-              "2026-01-05T01:17:23.456Z",
-              "2026-01-06T01:17:23.456Z",
-              "2026-01-07T01:17:23.456Z",
-              "2026-01-08T01:17:23.456Z",
-              "2026-01-09T01:17:23.456Z",
-              "2026-01-10T01:17:23.456Z",
-              "2026-01-11T01:17:23.456Z",
-              "2026-01-12T01:17:23.456Z"
+              "2026-01-01T00:00:00.000Z",
+              "2026-01-02T00:00:00.000Z",
+              "2026-01-03T00:00:00.000Z",
+              "2026-01-04T00:00:00.000Z",
+              "2026-01-05T00:00:00.000Z",
+              "2026-01-06T00:00:00.000Z",
+              "2026-01-07T00:00:00.000Z",
+              "2026-01-08T00:00:00.000Z",
+              "2026-01-09T00:00:00.000Z",
+              "2026-01-10T00:00:00.000Z",
+              "2026-01-11T00:00:00.000Z",
+              "2026-01-12T00:00:00.000Z",
+              "2026-01-13T00:00:00.000Z",
+              "2026-01-14T00:00:00.000Z",
+              "2026-01-15T00:00:00.000Z",
+              "2026-01-16T00:00:00.000Z",
+              "2026-01-17T00:00:00.000Z",
+              "2026-01-18T00:00:00.000Z",
+              "2026-01-19T00:00:00.000Z",
+              "2026-01-20T00:00:00.000Z",
+              "2026-01-21T00:00:00.000Z",
+              "2026-01-22T00:00:00.000Z",
+              "2026-01-23T00:00:00.000Z",
+              "2026-01-24T00:00:00.000Z",
+              "2026-01-25T00:00:00.000Z",
+              "2026-01-26T00:00:00.000Z",
+              "2026-01-27T00:00:00.000Z",
+              "2026-01-28T00:00:00.000Z",
+              "2026-01-29T00:00:00.000Z",
+              "2026-01-30T00:00:00.000Z",
+              "2026-01-31T00:00:00.000Z"
             ],
             "days": [
-              "2026-01-13T01:17:23.456Z",
-              "2026-01-14T01:17:23.456Z",
-              "2026-01-15T01:17:23.456Z",
-              "2026-01-16T01:17:23.456Z",
-              "2026-01-17T01:17:23.456Z",
-              "2026-01-18T01:17:23.456Z",
-              "2026-01-19T01:17:23.456Z",
-              "2026-01-20T01:17:23.456Z",
-              "2026-01-21T01:17:23.456Z",
-              "2026-01-22T01:17:23.456Z",
-              "2026-01-23T01:17:23.456Z",
-              "2026-01-24T01:17:23.456Z",
-              "2026-01-25T01:17:23.456Z",
-              "2026-01-26T01:17:23.456Z",
-              "2026-01-27T01:17:23.456Z",
-              "2026-01-28T01:17:23.456Z",
-              "2026-01-01T02:17:23.456Z",
-              "2026-01-02T02:17:23.456Z",
-              "2026-01-03T02:17:23.456Z",
-              "2026-01-04T02:17:23.456Z",
-              "2026-01-05T02:17:23.456Z",
-              "2026-01-06T02:17:23.456Z",
-              "2026-01-07T02:17:23.456Z",
-              "2026-01-08T02:17:23.456Z",
-              "2026-01-09T02:17:23.456Z",
-              "2026-01-10T02:17:23.456Z",
-              "2026-01-11T02:17:23.456Z",
-              "2026-01-12T02:17:23.456Z",
-              "2026-01-13T02:17:23.456Z",
-              "2026-01-14T02:17:23.456Z",
-              "2026-01-15T02:17:23.456Z"
+              "2026-01-01T00:00:00.000Z",
+              "2026-01-02T00:00:00.000Z",
+              "2026-01-03T00:00:00.000Z",
+              "2026-01-04T00:00:00.000Z",
+              "2026-01-05T00:00:00.000Z",
+              "2026-01-06T00:00:00.000Z",
+              "2026-01-07T00:00:00.000Z",
+              "2026-01-08T00:00:00.000Z",
+              "2026-01-09T00:00:00.000Z",
+              "2026-01-10T00:00:00.000Z",
+              "2026-01-11T00:00:00.000Z",
+              "2026-01-12T00:00:00.000Z",
+              "2026-01-13T00:00:00.000Z",
+              "2026-01-14T00:00:00.000Z",
+              "2026-01-15T00:00:00.000Z",
+              "2026-01-16T00:00:00.000Z",
+              "2026-01-17T00:00:00.000Z",
+              "2026-01-18T00:00:00.000Z",
+              "2026-01-19T00:00:00.000Z",
+              "2026-01-20T00:00:00.000Z",
+              "2026-01-21T00:00:00.000Z",
+              "2026-01-22T00:00:00.000Z",
+              "2026-01-23T00:00:00.000Z",
+              "2026-01-24T00:00:00.000Z",
+              "2026-01-25T00:00:00.000Z",
+              "2026-01-26T00:00:00.000Z",
+              "2026-01-27T00:00:00.000Z",
+              "2026-01-28T00:00:00.000Z",
+              "2026-01-29T00:00:00.000Z",
+              "2026-01-30T00:00:00.000Z",
+              "2026-01-31T00:00:00.000Z"
             ],
-            "count": 1382.7,
+            "count": 1660,
             "label": "account_created",
             "filter": {
               "insight": "TRENDS",
               "properties": [],
               "filter_test_accounts": false,
-              "date_to": "2026-01-16T02:17:23.456Z",
-              "date_from": "2026-01-17T02:17:23.456Z",
+              "date_to": "2026-01-31T00:00:00.000Z",
+              "date_from": "2026-01-01T00:00:00.000Z",
               "entity_type": "events",
               "interval": "day",
               "aggregationAxisFormat": "numeric",
@@ -226,37 +226,37 @@
             },
             "action": {
               "days": [
-                "2026-01-18T02:17:23.456Z",
-                "2026-01-19T02:17:23.456Z",
-                "2026-01-20T02:17:23.456Z",
-                "2026-01-21T02:17:23.456Z",
-                "2026-01-22T02:17:23.456Z",
-                "2026-01-23T02:17:23.456Z",
-                "2026-01-24T02:17:23.456Z",
-                "2026-01-25T02:17:23.456Z",
-                "2026-01-26T02:17:23.456Z",
-                "2026-01-27T02:17:23.456Z",
-                "2026-01-28T02:17:23.456Z",
-                "2026-01-01T03:17:23.456Z",
-                "2026-01-02T03:17:23.456Z",
-                "2026-01-03T03:17:23.456Z",
-                "2026-01-04T03:17:23.456Z",
-                "2026-01-05T03:17:23.456Z",
-                "2026-01-06T03:17:23.456Z",
-                "2026-01-07T03:17:23.456Z",
-                "2026-01-08T03:17:23.456Z",
-                "2026-01-09T03:17:23.456Z",
-                "2026-01-10T03:17:23.456Z",
-                "2026-01-11T03:17:23.456Z",
-                "2026-01-12T03:17:23.456Z",
-                "2026-01-13T03:17:23.456Z",
-                "2026-01-14T03:17:23.456Z",
-                "2026-01-15T03:17:23.456Z",
-                "2026-01-16T03:17:23.456Z",
-                "2026-01-17T03:17:23.456Z",
-                "2026-01-18T03:17:23.456Z",
-                "2026-01-19T03:17:23.456Z",
-                "2026-01-20T03:17:23.456Z"
+                "2026-01-01T00:00:00.000Z",
+                "2026-01-02T00:00:00.000Z",
+                "2026-01-03T00:00:00.000Z",
+                "2026-01-04T00:00:00.000Z",
+                "2026-01-05T00:00:00.000Z",
+                "2026-01-06T00:00:00.000Z",
+                "2026-01-07T00:00:00.000Z",
+                "2026-01-08T00:00:00.000Z",
+                "2026-01-09T00:00:00.000Z",
+                "2026-01-10T00:00:00.000Z",
+                "2026-01-11T00:00:00.000Z",
+                "2026-01-12T00:00:00.000Z",
+                "2026-01-13T00:00:00.000Z",
+                "2026-01-14T00:00:00.000Z",
+                "2026-01-15T00:00:00.000Z",
+                "2026-01-16T00:00:00.000Z",
+                "2026-01-17T00:00:00.000Z",
+                "2026-01-18T00:00:00.000Z",
+                "2026-01-19T00:00:00.000Z",
+                "2026-01-20T00:00:00.000Z",
+                "2026-01-21T00:00:00.000Z",
+                "2026-01-22T00:00:00.000Z",
+                "2026-01-23T00:00:00.000Z",
+                "2026-01-24T00:00:00.000Z",
+                "2026-01-25T00:00:00.000Z",
+                "2026-01-26T00:00:00.000Z",
+                "2026-01-27T00:00:00.000Z",
+                "2026-01-28T00:00:00.000Z",
+                "2026-01-29T00:00:00.000Z",
+                "2026-01-30T00:00:00.000Z",
+                "2026-01-31T00:00:00.000Z"
               ],
               "id": "synthetic-id-0008",
               "type": "events",
@@ -279,7 +279,7 @@
         "columns": null,
         "created_at": "2026-01-21T03:17:23.456Z",
         "created_by": null,
-        "description": "Tracks fictional Example App behavior for deterministic client coverage.",
+        "description": "Reviewed weekly by the product team.",
         "updated_at": "2026-01-22T03:17:23.456Z",
         "favorited": false,
         "saved": true,
@@ -338,7 +338,7 @@
       "insight": {
         "id": 700012,
         "short_id": "synthetic-id-0010",
-        "name": "Example App metric 42",
+        "name": "Completed checkouts",
         "derived_name": null,
         "filters": {},
         "query": {
@@ -354,9 +354,9 @@
               }
             ],
             "version": 4,
-            "interval": "week",
+            "interval": "day",
             "dateRange": {
-              "date_from": "-21d",
+              "date_from": "-13d",
               "explicitDate": false
             },
             "properties": [],
@@ -394,67 +394,67 @@
             "deleted": null
           }
         ],
-        "last_refresh": "2026-01-28T03:17:23.456Z",
+        "last_refresh": "2026-01-31T09:12:00.000Z",
         "cache_target_age": "2026-01-01T04:17:23.456Z",
         "next_allowed_client_refresh": "2026-01-02T04:17:23.456Z",
         "result": [
           {
             "data": [
-              19,
-              45,
-              157,
-              469,
-              339,
-              329,
-              203,
-              165,
-              503,
-              317,
-              251,
-              193,
-              407,
-              97
+              118,
+              126,
+              97,
+              92,
+              131,
+              139,
+              144,
+              138,
+              151,
+              112,
+              108,
+              149,
+              163,
+              171
             ],
             "labels": [
-              "Example labels 0043",
-              "Example labels 0044",
-              "Example labels 0045",
-              "Example labels 0046",
-              "Example labels 0047",
-              "Example labels 0048",
-              "Example labels 0049",
-              "Example labels 0050",
-              "Example labels 0051",
-              "Example labels 0052",
-              "Example labels 0053",
-              "Example labels 0054",
-              "Example labels 0055",
-              "Example labels 0056"
+              "2026-01-18T00:00:00.000Z",
+              "2026-01-19T00:00:00.000Z",
+              "2026-01-20T00:00:00.000Z",
+              "2026-01-21T00:00:00.000Z",
+              "2026-01-22T00:00:00.000Z",
+              "2026-01-23T00:00:00.000Z",
+              "2026-01-24T00:00:00.000Z",
+              "2026-01-25T00:00:00.000Z",
+              "2026-01-26T00:00:00.000Z",
+              "2026-01-27T00:00:00.000Z",
+              "2026-01-28T00:00:00.000Z",
+              "2026-01-29T00:00:00.000Z",
+              "2026-01-30T00:00:00.000Z",
+              "2026-01-31T00:00:00.000Z"
             ],
             "days": [
-              "2026-01-03T04:17:23.456Z",
-              "2026-01-04T04:17:23.456Z",
-              "2026-01-05T04:17:23.456Z",
-              "2026-01-06T04:17:23.456Z",
-              "2026-01-07T04:17:23.456Z",
-              "2026-01-08T04:17:23.456Z",
-              "2026-01-09T04:17:23.456Z",
-              "2026-01-10T04:17:23.456Z",
-              "2026-01-11T04:17:23.456Z",
-              "2026-01-12T04:17:23.456Z",
-              "2026-01-13T04:17:23.456Z",
-              "2026-01-14T04:17:23.456Z",
-              "2026-01-15T04:17:23.456Z",
-              "2026-01-16T04:17:23.456Z"
+              "2026-01-18T00:00:00.000Z",
+              "2026-01-19T00:00:00.000Z",
+              "2026-01-20T00:00:00.000Z",
+              "2026-01-21T00:00:00.000Z",
+              "2026-01-22T00:00:00.000Z",
+              "2026-01-23T00:00:00.000Z",
+              "2026-01-24T00:00:00.000Z",
+              "2026-01-25T00:00:00.000Z",
+              "2026-01-26T00:00:00.000Z",
+              "2026-01-27T00:00:00.000Z",
+              "2026-01-28T00:00:00.000Z",
+              "2026-01-29T00:00:00.000Z",
+              "2026-01-30T00:00:00.000Z",
+              "2026-01-31T00:00:00.000Z"
             ],
-            "count": 3396.7,
-            "label": "account_created",
+            "count": 1839,
+            "label": "checkout_completed",
             "filter": {
               "insight": "TRENDS",
               "properties": [],
               "filter_test_accounts": false,
-              "date_to": "2026-01-17T04:17:23.456Z",
-              "date_from": "2026-01-18T04:17:23.456Z",
+              "date_to": "2026-01-31T00:00:00.000Z",
+              "date_from": "2026-01-18T00:00:00.000Z",
               "entity_type": "events",
               "interval": "week",
               "aggregationAxisFormat": "numeric",
@@ -479,20 +479,20 @@
             },
             "action": {
               "days": [
-                "2026-01-19T04:17:23.456Z",
-                "2026-01-20T04:17:23.456Z",
-                "2026-01-21T04:17:23.456Z",
-                "2026-01-22T04:17:23.456Z",
-                "2026-01-23T04:17:23.456Z",
-                "2026-01-24T04:17:23.456Z",
-                "2026-01-25T04:17:23.456Z",
-                "2026-01-26T04:17:23.456Z",
-                "2026-01-27T04:17:23.456Z",
-                "2026-01-28T04:17:23.456Z",
-                "2026-01-01T05:17:23.456Z",
-                "2026-01-02T05:17:23.456Z",
-                "2026-01-03T05:17:23.456Z",
-                "2026-01-04T05:17:23.456Z"
+                "2026-01-18T00:00:00.000Z",
+                "2026-01-19T00:00:00.000Z",
+                "2026-01-20T00:00:00.000Z",
+                "2026-01-21T00:00:00.000Z",
+                "2026-01-22T00:00:00.000Z",
+                "2026-01-23T00:00:00.000Z",
+                "2026-01-24T00:00:00.000Z",
+                "2026-01-25T00:00:00.000Z",
+                "2026-01-26T00:00:00.000Z",
+                "2026-01-27T00:00:00.000Z",
+                "2026-01-28T00:00:00.000Z",
+                "2026-01-29T00:00:00.000Z",
+                "2026-01-30T00:00:00.000Z",
+                "2026-01-31T00:00:00.000Z"
               ],
               "id": "synthetic-id-0008",
               "type": "events",
@@ -515,7 +515,7 @@
         "columns": null,
         "created_at": "2026-01-05T05:17:23.456Z",
         "created_by": null,
-        "description": "Tracks fictional Example App behavior for deterministic client coverage.",
+        "description": "Reviewed weekly by the product team.",
         "updated_at": "2026-01-06T05:17:23.456Z",
         "favorited": false,
         "saved": true,
@@ -574,7 +574,7 @@
       "insight": {
         "id": 700014,
         "short_id": "synthetic-id-0012",
-        "name": "Example App metric 58",
+        "name": "User lifecycle",
         "derived_name": null,
         "filters": {},
         "query": {
@@ -589,9 +589,9 @@
               }
             ],
             "version": 2,
-            "interval": "week",
+            "interval": "day",
             "dateRange": {
-              "date_from": "-22d",
+              "date_from": "-4d",
               "explicitDate": false
             },
             "properties": [],
@@ -619,7 +619,7 @@
             "deleted": null
           }
         ],
-        "last_refresh": "2026-01-12T05:17:23.456Z",
+        "last_refresh": "2026-01-31T09:12:00.000Z",
         "cache_target_age": "2026-01-13T05:17:23.456Z",
         "next_allowed_client_refresh": "2026-01-14T05:17:23.456Z",
         "result": [
@@ -632,28 +632,28 @@
               "math": "total"
             },
             "data": [
-              6.7,
-              10.7,
-              6.7,
-              6.7,
-              8.7
+              42,
+              51,
+              47,
+              58,
+              63
             ],
-            "count": 36.7,
+            "count": 261,
             "labels": [
-              "Example labels 0052",
-              "Example labels 0053",
-              "Example labels 0054",
-              "Example labels 0055",
-              "Example labels 0056"
+              "2026-01-27T00:00:00.000Z",
+              "2026-01-28T00:00:00.000Z",
+              "2026-01-29T00:00:00.000Z",
+              "2026-01-30T00:00:00.000Z",
+              "2026-01-31T00:00:00.000Z"
             ],
             "days": [
-              "2026-01-15T05:17:23.456Z",
-              "2026-01-16T05:17:23.456Z",
-              "2026-01-17T05:17:23.456Z",
-              "2026-01-18T05:17:23.456Z",
-              "2026-01-19T05:17:23.456Z"
+              "2026-01-27T00:00:00.000Z",
+              "2026-01-28T00:00:00.000Z",
+              "2026-01-29T00:00:00.000Z",
+              "2026-01-30T00:00:00.000Z",
+              "2026-01-31T00:00:00.000Z"
             ],
-            "label": "Example App segment 59",
+            "label": "New",
             "status": "new"
           },
           {
@@ -665,28 +665,28 @@
               "math": "total"
             },
             "data": [
-              12.7,
-              14.7,
-              12.7,
-              6.7,
-              8.7
+              310,
+              322,
+              318,
+              335,
+              348
             ],
-            "count": 52.7,
+            "count": 1633,
             "labels": [
-              "Example labels 0052",
-              "Example labels 0053",
-              "Example labels 0054",
-              "Example labels 0055",
-              "Example labels 0056"
+              "2026-01-27T00:00:00.000Z",
+              "2026-01-28T00:00:00.000Z",
+              "2026-01-29T00:00:00.000Z",
+              "2026-01-30T00:00:00.000Z",
+              "2026-01-31T00:00:00.000Z"
             ],
             "days": [
-              "2026-01-20T05:17:23.456Z",
-              "2026-01-21T05:17:23.456Z",
-              "2026-01-22T05:17:23.456Z",
-              "2026-01-23T05:17:23.456Z",
-              "2026-01-24T05:17:23.456Z"
+              "2026-01-27T00:00:00.000Z",
+              "2026-01-28T00:00:00.000Z",
+              "2026-01-29T00:00:00.000Z",
+              "2026-01-30T00:00:00.000Z",
+              "2026-01-31T00:00:00.000Z"
             ],
-            "label": "Example App segment 60",
+            "label": "Returning",
             "status": "returning"
           },
           {
@@ -698,28 +698,28 @@
               "math": "total"
             },
             "data": [
-              0.811,
-              4.7,
-              4.7,
-              0.811,
-              4.7
+              28,
+              31,
+              26,
+              34,
+              37
             ],
-            "count": 16.7,
+            "count": 156,
             "labels": [
-              "Example labels 0052",
-              "Example labels 0053",
-              "Example labels 0054",
-              "Example labels 0055",
-              "Example labels 0056"
+              "2026-01-27T00:00:00.000Z",
+              "2026-01-28T00:00:00.000Z",
+              "2026-01-29T00:00:00.000Z",
+              "2026-01-30T00:00:00.000Z",
+              "2026-01-31T00:00:00.000Z"
             ],
             "days": [
-              "2026-01-25T05:17:23.456Z",
-              "2026-01-26T05:17:23.456Z",
-              "2026-01-27T05:17:23.456Z",
-              "2026-01-28T05:17:23.456Z",
-              "2026-01-01T06:17:23.456Z"
+              "2026-01-27T00:00:00.000Z",
+              "2026-01-28T00:00:00.000Z",
+              "2026-01-29T00:00:00.000Z",
+              "2026-01-30T00:00:00.000Z",
+              "2026-01-31T00:00:00.000Z"
             ],
-            "label": "Example App segment 61",
+            "label": "Resurrecting",
             "status": "resurrecting"
           },
           {
@@ -731,28 +731,28 @@
               "math": "total"
             },
             "data": [
-              -8.7,
-              -6.7,
-              -16.7,
-              -16.7,
-              -6.7
+              -38,
+              -35,
+              -41,
+              -33,
+              -36
             ],
-            "count": -52.7,
+            "count": -183,
             "labels": [
-              "Example labels 0052",
-              "Example labels 0053",
-              "Example labels 0054",
-              "Example labels 0055",
-              "Example labels 0056"
+              "2026-01-27T00:00:00.000Z",
+              "2026-01-28T00:00:00.000Z",
+              "2026-01-29T00:00:00.000Z",
+              "2026-01-30T00:00:00.000Z",
+              "2026-01-31T00:00:00.000Z"
             ],
             "days": [
-              "2026-01-02T06:17:23.456Z",
-              "2026-01-03T06:17:23.456Z",
-              "2026-01-04T06:17:23.456Z",
-              "2026-01-05T06:17:23.456Z",
-              "2026-01-06T06:17:23.456Z"
+              "2026-01-27T00:00:00.000Z",
+              "2026-01-28T00:00:00.000Z",
+              "2026-01-29T00:00:00.000Z",
+              "2026-01-30T00:00:00.000Z",
+              "2026-01-31T00:00:00.000Z"
             ],
-            "label": "Example App segment 62",
+            "label": "Dormant",
             "status": "dormant"
           }
         ],
@@ -760,7 +760,7 @@
         "columns": null,
         "created_at": "2026-01-07T06:17:23.456Z",
         "created_by": null,
-        "description": "Tracks fictional Example App behavior for deterministic client coverage.",
+        "description": "Reviewed weekly by the product team.",
         "updated_at": "2026-01-08T06:17:23.456Z",
         "favorited": false,
         "saved": true,
@@ -819,7 +819,7 @@
       "insight": {
         "id": 700016,
         "short_id": "synthetic-id-0014",
-        "name": "Example App metric 64",
+        "name": "Daily retention",
         "derived_name": null,
         "filters": {},
         "query": {
@@ -828,18 +828,18 @@
             "kind": "RetentionQuery",
             "version": 2,
             "dateRange": {
-              "date_from": "-26d",
+              "date_from": "-10d",
               "explicitDate": false
             },
             "properties": [],
             "retentionFilter": {
-              "period": "Example period 0065",
+              "period": "Day",
               "targetEntity": {
                 "id": "synthetic-id-0008",
                 "type": "events"
               },
               "retentionType": "Example retentiontype 0066",
-              "totalIntervals": 29,
+              "totalIntervals": 11,
               "returningEntity": {
                 "id": "synthetic-id-0008",
                 "type": "events"
@@ -866,131 +866,414 @@
             "deleted": null
           }
         ],
-        "last_refresh": "2026-01-14T06:17:23.456Z",
+        "last_refresh": "2026-01-31T09:12:00.000Z",
         "cache_target_age": "2026-01-15T06:17:23.456Z",
         "next_allowed_client_refresh": "2026-01-16T06:17:23.456Z",
         "result": [
           {
             "breakdown_value": null,
-            "date": "2026-01-17T06:17:23.456Z",
-            "label": "Example App segment 67",
+            "date": "2026-01-21T00:00:00.000Z",
+            "label": "Day 0",
             "values": [
               {
                 "aggregation_value": null,
-                "count": 372.7,
-                "label": "Example App segment 67"
+                "count": 212,
+                "label": "Day 0"
               },
               {
                 "aggregation_value": null,
-                "count": 4.7,
-                "label": "Example App segment 68"
+                "count": 100,
+                "label": "Day 1"
               },
               {
                 "aggregation_value": null,
-                "count": 462,
-                "label": "Example App segment 69"
+                "count": 87,
+                "label": "Day 2"
               },
               {
                 "aggregation_value": null,
-                "count": 463,
-                "label": "Example App segment 70"
+                "count": 70,
+                "label": "Day 3"
               },
               {
                 "aggregation_value": null,
-                "count": 464,
-                "label": "Example App segment 71"
+                "count": 68,
+                "label": "Day 4"
               },
               {
                 "aggregation_value": null,
-                "count": 465,
-                "label": "Example App segment 72"
+                "count": 57,
+                "label": "Day 5"
               },
               {
                 "aggregation_value": null,
-                "count": 466,
-                "label": "Example App segment 73"
+                "count": 59,
+                "label": "Day 6"
               },
               {
                 "aggregation_value": null,
-                "count": 467,
-                "label": "Example App segment 74"
+                "count": 59,
+                "label": "Day 7"
               },
               {
                 "aggregation_value": null,
-                "count": 468,
-                "label": "Example App segment 75"
+                "count": 51,
+                "label": "Day 8"
               },
               {
                 "aggregation_value": null,
-                "count": 469,
-                "label": "Example App segment 76"
+                "count": 55,
+                "label": "Day 9"
               },
               {
                 "aggregation_value": null,
-                "count": 470,
-                "label": "Example App segment 77"
+                "count": 47,
+                "label": "Day 10"
               }
             ]
           },
           {
             "breakdown_value": null,
-            "date": "2026-01-18T06:17:23.456Z",
-            "label": "Example App segment 68",
+            "date": "2026-01-22T00:00:00.000Z",
+            "label": "Day 1",
             "values": [
               {
                 "aggregation_value": null,
-                "count": 72.7,
-                "label": "Example App segment 67"
+                "count": 198,
+                "label": "Day 0"
               },
               {
                 "aggregation_value": null,
-                "count": 472,
-                "label": "Example App segment 68"
+                "count": 89,
+                "label": "Day 1"
               },
               {
                 "aggregation_value": null,
-                "count": 473,
-                "label": "Example App segment 69"
+                "count": 77,
+                "label": "Day 2"
               },
               {
                 "aggregation_value": null,
-                "count": 474,
-                "label": "Example App segment 70"
+                "count": 71,
+                "label": "Day 3"
               },
               {
                 "aggregation_value": null,
-                "count": 475,
-                "label": "Example App segment 71"
+                "count": 59,
+                "label": "Day 4"
               },
               {
                 "aggregation_value": null,
-                "count": 476,
-                "label": "Example App segment 72"
+                "count": 59,
+                "label": "Day 5"
               },
               {
                 "aggregation_value": null,
-                "count": 477,
-                "label": "Example App segment 73"
+                "count": 51,
+                "label": "Day 6"
               },
               {
                 "aggregation_value": null,
-                "count": 478,
-                "label": "Example App segment 74"
+                "count": 51,
+                "label": "Day 7"
               },
               {
                 "aggregation_value": null,
-                "count": 479,
-                "label": "Example App segment 75"
+                "count": 53,
+                "label": "Day 8"
               },
               {
                 "aggregation_value": null,
-                "count": 480,
-                "label": "Example App segment 76"
+                "count": 48,
+                "label": "Day 9"
+              }
+            ]
+          },
+          {
+            "breakdown_value": null,
+            "date": "2026-01-23T00:00:00.000Z",
+            "label": "Day 2",
+            "values": [
+              {
+                "aggregation_value": null,
+                "count": 236,
+                "label": "Day 0"
               },
               {
                 "aggregation_value": null,
-                "count": 481,
-                "label": "Example App segment 77"
+                "count": 113,
+                "label": "Day 1"
+              },
+              {
+                "aggregation_value": null,
+                "count": 87,
+                "label": "Day 2"
+              },
+              {
+                "aggregation_value": null,
+                "count": 80,
+                "label": "Day 3"
+              },
+              {
+                "aggregation_value": null,
+                "count": 78,
+                "label": "Day 4"
+              },
+              {
+                "aggregation_value": null,
+                "count": 66,
+                "label": "Day 5"
+              },
+              {
+                "aggregation_value": null,
+                "count": 68,
+                "label": "Day 6"
+              },
+              {
+                "aggregation_value": null,
+                "count": 57,
+                "label": "Day 7"
+              },
+              {
+                "aggregation_value": null,
+                "count": 59,
+                "label": "Day 8"
+              }
+            ]
+          },
+          {
+            "breakdown_value": null,
+            "date": "2026-01-24T00:00:00.000Z",
+            "label": "Day 3",
+            "values": [
+              {
+                "aggregation_value": null,
+                "count": 224,
+                "label": "Day 0"
+              },
+              {
+                "aggregation_value": null,
+                "count": 103,
+                "label": "Day 1"
+              },
+              {
+                "aggregation_value": null,
+                "count": 90,
+                "label": "Day 2"
+              },
+              {
+                "aggregation_value": null,
+                "count": 72,
+                "label": "Day 3"
+              },
+              {
+                "aggregation_value": null,
+                "count": 69,
+                "label": "Day 4"
+              },
+              {
+                "aggregation_value": null,
+                "count": 69,
+                "label": "Day 5"
+              },
+              {
+                "aggregation_value": null,
+                "count": 60,
+                "label": "Day 6"
+              },
+              {
+                "aggregation_value": null,
+                "count": 60,
+                "label": "Day 7"
+              }
+            ]
+          },
+          {
+            "breakdown_value": null,
+            "date": "2026-01-25T00:00:00.000Z",
+            "label": "Day 4",
+            "values": [
+              {
+                "aggregation_value": null,
+                "count": 241,
+                "label": "Day 0"
+              },
+              {
+                "aggregation_value": null,
+                "count": 118,
+                "label": "Day 1"
+              },
+              {
+                "aggregation_value": null,
+                "count": 92,
+                "label": "Day 2"
+              },
+              {
+                "aggregation_value": null,
+                "count": 84,
+                "label": "Day 3"
+              },
+              {
+                "aggregation_value": null,
+                "count": 70,
+                "label": "Day 4"
+              },
+              {
+                "aggregation_value": null,
+                "count": 70,
+                "label": "Day 5"
+              },
+              {
+                "aggregation_value": null,
+                "count": 72,
+                "label": "Day 6"
+              }
+            ]
+          },
+          {
+            "breakdown_value": null,
+            "date": "2026-01-26T00:00:00.000Z",
+            "label": "Day 5",
+            "values": [
+              {
+                "aggregation_value": null,
+                "count": 229,
+                "label": "Day 0"
+              },
+              {
+                "aggregation_value": null,
+                "count": 108,
+                "label": "Day 1"
+              },
+              {
+                "aggregation_value": null,
+                "count": 94,
+                "label": "Day 2"
+              },
+              {
+                "aggregation_value": null,
+                "count": 76,
+                "label": "Day 3"
+              },
+              {
+                "aggregation_value": null,
+                "count": 73,
+                "label": "Day 4"
+              },
+              {
+                "aggregation_value": null,
+                "count": 62,
+                "label": "Day 5"
+              }
+            ]
+          },
+          {
+            "breakdown_value": null,
+            "date": "2026-01-27T00:00:00.000Z",
+            "label": "Day 6",
+            "values": [
+              {
+                "aggregation_value": null,
+                "count": 187,
+                "label": "Day 0"
+              },
+              {
+                "aggregation_value": null,
+                "count": 84,
+                "label": "Day 1"
+              },
+              {
+                "aggregation_value": null,
+                "count": 73,
+                "label": "Day 2"
+              },
+              {
+                "aggregation_value": null,
+                "count": 67,
+                "label": "Day 3"
+              },
+              {
+                "aggregation_value": null,
+                "count": 56,
+                "label": "Day 4"
+              }
+            ]
+          },
+          {
+            "breakdown_value": null,
+            "date": "2026-01-28T00:00:00.000Z",
+            "label": "Day 7",
+            "values": [
+              {
+                "aggregation_value": null,
+                "count": 193,
+                "label": "Day 0"
+              },
+              {
+                "aggregation_value": null,
+                "count": 93,
+                "label": "Day 1"
+              },
+              {
+                "aggregation_value": null,
+                "count": 71,
+                "label": "Day 2"
+              },
+              {
+                "aggregation_value": null,
+                "count": 66,
+                "label": "Day 3"
+              }
+            ]
+          },
+          {
+            "breakdown_value": null,
+            "date": "2026-01-29T00:00:00.000Z",
+            "label": "Day 8",
+            "values": [
+              {
+                "aggregation_value": null,
+                "count": 252,
+                "label": "Day 0"
+              },
+              {
+                "aggregation_value": null,
+                "count": 116,
+                "label": "Day 1"
+              },
+              {
+                "aggregation_value": null,
+                "count": 101,
+                "label": "Day 2"
+              }
+            ]
+          },
+          {
+            "breakdown_value": null,
+            "date": "2026-01-30T00:00:00.000Z",
+            "label": "Day 9",
+            "values": [
+              {
+                "aggregation_value": null,
+                "count": 247,
+                "label": "Day 0"
+              },
+              {
+                "aggregation_value": null,
+                "count": 121,
+                "label": "Day 1"
+              }
+            ]
+          },
+          {
+            "breakdown_value": null,
+            "date": "2026-01-31T00:00:00.000Z",
+            "label": "Day 10",
+            "values": [
+              {
+                "aggregation_value": null,
+                "count": 261,
+                "label": "Day 0"
               }
             ]
           }
@@ -999,7 +1282,7 @@
         "columns": null,
         "created_at": "2026-01-19T06:17:23.456Z",
         "created_by": null,
-        "description": "Tracks fictional Example App behavior for deterministic client coverage.",
+        "description": "Reviewed weekly by the product team.",
         "updated_at": "2026-01-20T06:17:23.456Z",
         "favorited": false,
         "saved": true,
@@ -1058,7 +1341,7 @@
       "insight": {
         "id": 700018,
         "short_id": "synthetic-id-0016",
-        "name": "Example App metric 79",
+        "name": "Signups by channel",
         "derived_name": null,
         "filters": {},
         "query": {
@@ -1115,16 +1398,16 @@
             "deleted": null
           }
         ],
-        "last_refresh": "2026-01-26T06:17:23.456Z",
+        "last_refresh": "2026-01-31T09:12:00.000Z",
         "cache_target_age": "2026-01-27T06:17:23.456Z",
         "next_allowed_client_refresh": "2026-01-28T06:17:23.456Z",
         "result": [
           {
             "data": [],
             "days": [],
-            "count": 386,
+            "count": 393,
             "aggregated_value": 393,
-            "label": "example.com synthetic fixture 6",
+            "label": "Organic search",
             "filter": {
               "insight": "TRENDS",
               "properties": [],
@@ -1186,15 +1469,15 @@
                 "synthetic_note_267": "Synthetic note 267"
               }
             },
-            "breakdown_value": "Example breakdown value 0081",
+            "breakdown_value": "Organic search",
             "order": 356
           },
           {
             "data": [],
             "days": [],
-            "count": 387,
+            "count": 231,
             "aggregated_value": 231,
-            "label": "Synthetic series 332",
+            "label": "Direct",
             "filter": {
               "insight": "TRENDS",
               "properties": [],
@@ -1256,15 +1539,15 @@
                 "synthetic_note_268": "Synthetic note 268"
               }
             },
-            "breakdown_value": "Example breakdown value 0083",
+            "breakdown_value": "Direct",
             "order": 357
           },
           {
             "data": [],
             "days": [],
-            "count": 388,
+            "count": 49,
             "aggregated_value": 49,
-            "label": "Example App segment 84",
+            "label": "Newsletter",
             "filter": {
               "insight": "TRENDS",
               "properties": [],
@@ -1326,15 +1609,15 @@
                 "synthetic_note_269": "Synthetic note 269"
               }
             },
-            "breakdown_value": "Example breakdown value 0085",
+            "breakdown_value": "Newsletter",
             "order": 358
           },
           {
             "data": [],
             "days": [],
-            "count": 389,
+            "count": 43,
             "aggregated_value": 43,
-            "label": "Example App segment 86",
+            "label": "Paid search",
             "filter": {
               "insight": "TRENDS",
               "properties": [],
@@ -1396,15 +1679,15 @@
                 "synthetic_note_270": "Synthetic note 270"
               }
             },
-            "breakdown_value": "Example breakdown value 0087",
+            "breakdown_value": "Paid search",
             "order": 359
           },
           {
             "data": [],
             "days": [],
-            "count": 390,
+            "count": 21,
             "aggregated_value": 21,
-            "label": "Example App segment 88",
+            "label": "Partner referrals",
             "filter": {
               "insight": "TRENDS",
               "properties": [],
@@ -1466,15 +1749,15 @@
                 "synthetic_note_271": "Synthetic note 271"
               }
             },
-            "breakdown_value": "Example breakdown value 0089",
+            "breakdown_value": "Partner referrals",
             "order": 360
           },
           {
             "data": [],
             "days": [],
-            "count": 391,
+            "count": 13,
             "aggregated_value": 13,
-            "label": "Example App segment 90",
+            "label": "Social",
             "filter": {
               "insight": "TRENDS",
               "properties": [],
@@ -1536,15 +1819,15 @@
                 "synthetic_note_272": "Synthetic note 272"
               }
             },
-            "breakdown_value": "Example breakdown value 0091",
+            "breakdown_value": "Social",
             "order": 361
           },
           {
             "data": [],
             "days": [],
-            "count": 392,
+            "count": 11,
             "aggregated_value": 11,
-            "label": "Example App segment 92",
+            "label": "Docs",
             "filter": {
               "insight": "TRENDS",
               "properties": [],
@@ -1606,15 +1889,15 @@
                 "synthetic_note_273": "Synthetic note 273"
               }
             },
-            "breakdown_value": "Example breakdown value 0093",
+            "breakdown_value": "Docs",
             "order": 362
           },
           {
             "data": [],
             "days": [],
-            "count": 393,
+            "count": 11,
             "aggregated_value": 11,
-            "label": "Example App segment 94",
+            "label": "Community",
             "filter": {
               "insight": "TRENDS",
               "properties": [],
@@ -1676,15 +1959,15 @@
                 "synthetic_note_274": "Synthetic note 274"
               }
             },
-            "breakdown_value": "Example breakdown value 0095",
+            "breakdown_value": "Community",
             "order": 363
           },
           {
             "data": [],
             "days": [],
-            "count": 394,
+            "count": 700001,
             "aggregated_value": 700001,
-            "label": "Example App segment 96",
+            "label": "Podcast",
             "filter": {
               "insight": "TRENDS",
               "properties": [],
@@ -1746,15 +2029,15 @@
                 "synthetic_note_275": "Synthetic note 275"
               }
             },
-            "breakdown_value": "Example breakdown value 0097",
+            "breakdown_value": "Podcast",
             "order": 364
           },
           {
             "data": [],
             "days": [],
-            "count": 395,
+            "count": 700001,
             "aggregated_value": 700001,
-            "label": "Example App segment 98",
+            "label": "Events",
             "filter": {
               "insight": "TRENDS",
               "properties": [],
@@ -1816,15 +2099,15 @@
                 "synthetic_note_276": "Synthetic note 276"
               }
             },
-            "breakdown_value": "Example breakdown value 0099",
+            "breakdown_value": "Events",
             "order": 365
           },
           {
             "data": [],
             "days": [],
-            "count": 396,
+            "count": 700001,
             "aggregated_value": 700001,
-            "label": "Example App segment 100",
+            "label": "App Store",
             "filter": {
               "insight": "TRENDS",
               "properties": [],
@@ -1886,15 +2169,15 @@
                 "synthetic_note_277": "Synthetic note 277"
               }
             },
-            "breakdown_value": "Example breakdown value 0101",
+            "breakdown_value": "App Store",
             "order": 366
           },
           {
             "data": [],
             "days": [],
-            "count": 397,
+            "count": 700001,
             "aggregated_value": 700001,
-            "label": "Example App segment 102",
+            "label": "Other",
             "filter": {
               "insight": "TRENDS",
               "properties": [],
@@ -1956,7 +2239,7 @@
                 "synthetic_note_278": "Synthetic note 278"
               }
             },
-            "breakdown_value": "Example breakdown value 0103",
+            "breakdown_value": "Other",
             "order": 367
           }
         ],
@@ -1964,7 +2247,7 @@
         "columns": null,
         "created_at": "2026-01-09T14:17:23.456Z",
         "created_by": null,
-        "description": "Tracks fictional Example App behavior for deterministic client coverage.",
+        "description": "Reviewed weekly by the product team.",
         "updated_at": "2026-01-10T14:17:23.456Z",
         "favorited": false,
         "saved": true,
@@ -2023,7 +2306,7 @@
       "insight": {
         "id": 700020,
         "short_id": "synthetic-id-0018",
-        "name": "Example signup funnel by browser",
+        "name": "Signup funnel by browser",
         "derived_name": null,
         "filters": {},
         "query": {
@@ -2035,19 +2318,19 @@
                 "kind": "EventsNode",
                 "name": "Synthetic name 48",
                 "event": "feature_used",
-                "custom_name": "Example custom name 0106"
+                "custom_name": "Visited pricing"
               },
               {
                 "kind": "EventsNode",
                 "name": "Synthetic name 49",
                 "event": "feature_used",
-                "custom_name": "Example custom name 0107"
+                "custom_name": "Started signup"
               },
               {
                 "kind": "EventsNode",
                 "name": "Synthetic name 50",
                 "event": "feature_used",
-                "custom_name": "Example custom name 0108"
+                "custom_name": "Created account"
               }
             ],
             "version": 2,
@@ -2092,7 +2375,7 @@
             "deleted": null
           }
         ],
-        "last_refresh": "2026-01-16T14:17:23.456Z",
+        "last_refresh": "2026-01-31T09:12:00.000Z",
         "cache_target_age": "2026-01-17T14:17:23.456Z",
         "next_allowed_client_refresh": "2026-01-18T14:17:23.456Z",
         "result": [
@@ -2100,7 +2383,7 @@
             {
               "action_id": "synthetic-id-0008",
               "name": "Synthetic name 157",
-              "custom_name": "Example custom name 0106",
+              "custom_name": "Visited pricing",
               "order": 192,
               "people": [],
               "count": 281,
@@ -2117,7 +2400,7 @@
             {
               "action_id": "synthetic-id-0008",
               "name": "Synthetic name 158",
-              "custom_name": "Example custom name 0107",
+              "custom_name": "Started signup",
               "order": 194,
               "people": [],
               "count": 97,
@@ -2134,7 +2417,7 @@
             {
               "action_id": "synthetic-id-0008",
               "name": "Synthetic name 159",
-              "custom_name": "Example custom name 0108",
+              "custom_name": "Created account",
               "order": 196,
               "people": [],
               "count": 53,
@@ -2153,7 +2436,7 @@
             {
               "action_id": "synthetic-id-0008",
               "name": "Synthetic name 160",
-              "custom_name": "Example custom name 0106",
+              "custom_name": "Visited pricing",
               "order": 195,
               "people": [],
               "count": 155,
@@ -2170,7 +2453,7 @@
             {
               "action_id": "synthetic-id-0008",
               "name": "Synthetic name 161",
-              "custom_name": "Example custom name 0107",
+              "custom_name": "Started signup",
               "order": 197,
               "people": [],
               "count": 68,
@@ -2187,7 +2470,7 @@
             {
               "action_id": "synthetic-id-0008",
               "name": "Synthetic name 162",
-              "custom_name": "Example custom name 0108",
+              "custom_name": "Created account",
               "order": 199,
               "people": [],
               "count": 41,
@@ -2206,7 +2489,7 @@
             {
               "action_id": "synthetic-id-0008",
               "name": "Synthetic name 163",
-              "custom_name": "Example custom name 0106",
+              "custom_name": "Visited pricing",
               "order": 198,
               "people": [],
               "count": 89,
@@ -2223,7 +2506,7 @@
             {
               "action_id": "synthetic-id-0008",
               "name": "Synthetic name 164",
-              "custom_name": "Example custom name 0107",
+              "custom_name": "Started signup",
               "order": 200,
               "people": [],
               "count": 34,
@@ -2240,7 +2523,7 @@
             {
               "action_id": "synthetic-id-0008",
               "name": "Synthetic name 165",
-              "custom_name": "Example custom name 0108",
+              "custom_name": "Created account",
               "order": 202,
               "people": [],
               "count": 18,
@@ -2259,7 +2542,7 @@
             {
               "action_id": "synthetic-id-0008",
               "name": "Synthetic name 166",
-              "custom_name": "Example custom name 0106",
+              "custom_name": "Visited pricing",
               "order": 201,
               "people": [],
               "count": 63,
@@ -2276,7 +2559,7 @@
             {
               "action_id": "synthetic-id-0008",
               "name": "Synthetic name 167",
-              "custom_name": "Example custom name 0107",
+              "custom_name": "Started signup",
               "order": 203,
               "people": [],
               "count": 26,
@@ -2293,7 +2576,7 @@
             {
               "action_id": "synthetic-id-0008",
               "name": "Synthetic name 168",
-              "custom_name": "Example custom name 0108",
+              "custom_name": "Created account",
               "order": 205,
               "people": [],
               "count": 14,
@@ -2312,7 +2595,7 @@
             {
               "action_id": "synthetic-id-0008",
               "name": "Synthetic name 169",
-              "custom_name": "Example custom name 0106",
+              "custom_name": "Visited pricing",
               "order": 204,
               "people": [],
               "count": 52,
@@ -2329,7 +2612,7 @@
             {
               "action_id": "synthetic-id-0008",
               "name": "Synthetic name 170",
-              "custom_name": "Example custom name 0107",
+              "custom_name": "Started signup",
               "order": 206,
               "people": [],
               "count": 19,
@@ -2346,7 +2629,7 @@
             {
               "action_id": "synthetic-id-0008",
               "name": "Synthetic name 171",
-              "custom_name": "Example custom name 0108",
+              "custom_name": "Created account",
               "order": 208,
               "people": [],
               "count": 11,
@@ -2365,7 +2648,7 @@
             {
               "action_id": "synthetic-id-0008",
               "name": "Synthetic name 172",
-              "custom_name": "Example custom name 0106",
+              "custom_name": "Visited pricing",
               "order": 207,
               "people": [],
               "count": 37,
@@ -2382,7 +2665,7 @@
             {
               "action_id": "synthetic-id-0008",
               "name": "Synthetic name 173",
-              "custom_name": "Example custom name 0107",
+              "custom_name": "Started signup",
               "order": 209,
               "people": [],
               "count": 14,
@@ -2399,7 +2682,7 @@
             {
               "action_id": "synthetic-id-0008",
               "name": "Synthetic name 174",
-              "custom_name": "Example custom name 0108",
+              "custom_name": "Created account",
               "order": 211,
               "people": [],
               "count": 8,
@@ -2418,7 +2701,7 @@
             {
               "action_id": "synthetic-id-0008",
               "name": "Synthetic name 175",
-              "custom_name": "Example custom name 0106",
+              "custom_name": "Visited pricing",
               "order": 210,
               "people": [],
               "count": 21,
@@ -2435,7 +2718,7 @@
             {
               "action_id": "synthetic-id-0008",
               "name": "Synthetic name 176",
-              "custom_name": "Example custom name 0107",
+              "custom_name": "Started signup",
               "order": 212,
               "people": [],
               "count": 7,
@@ -2452,7 +2735,7 @@
             {
               "action_id": "synthetic-id-0008",
               "name": "Synthetic name 177",
-              "custom_name": "Example custom name 0108",
+              "custom_name": "Created account",
               "order": 214,
               "people": [],
               "count": 3,
@@ -2471,7 +2754,7 @@
             {
               "action_id": "synthetic-id-0008",
               "name": "Synthetic name 178",
-              "custom_name": "Example custom name 0106",
+              "custom_name": "Visited pricing",
               "order": 213,
               "people": [],
               "count": 13,
@@ -2488,7 +2771,7 @@
             {
               "action_id": "synthetic-id-0008",
               "name": "Synthetic name 179",
-              "custom_name": "Example custom name 0107",
+              "custom_name": "Started signup",
               "order": 215,
               "people": [],
               "count": 5,
@@ -2505,7 +2788,7 @@
             {
               "action_id": "synthetic-id-0008",
               "name": "Synthetic name 180",
-              "custom_name": "Example custom name 0108",
+              "custom_name": "Created account",
               "order": 217,
               "people": [],
               "count": 2,
@@ -2525,7 +2808,7 @@
         "columns": null,
         "created_at": "2026-01-19T14:17:23.456Z",
         "created_by": null,
-        "description": "Tracks fictional Example App behavior for deterministic client coverage.",
+        "description": "Reviewed weekly by the product team.",
         "updated_at": "2026-01-20T14:17:23.456Z",
         "favorited": false,
         "saved": true,
@@ -2584,7 +2867,7 @@
       "insight": {
         "id": 77022,
         "short_id": "example-secondary-engagement-77022",
-        "name": "Example weekly engagement pulse",
+        "name": "Weekly active users",
         "derived_name": null,
         "filters": {},
         "query": {
@@ -2594,7 +2877,7 @@
             "series": [
               {
                 "kind": "EventsNode",
-                "math": "dau",
+                "math": "weekly_active",
                 "name": "Synthetic name 44",
                 "event": "feature_used"
               }
@@ -2602,7 +2885,7 @@
             "version": 4,
             "interval": "day",
             "dateRange": {
-              "date_from": "-20d",
+              "date_from": "-30d",
               "explicitDate": false
             },
             "properties": [],
@@ -2640,118 +2923,118 @@
             "deleted": null
           }
         ],
-        "last_refresh": "2026-01-07T00:17:23.456Z",
+        "last_refresh": "2026-01-31T09:12:00.000Z",
         "cache_target_age": "2026-01-08T00:17:23.456Z",
         "next_allowed_client_refresh": "2026-01-09T00:17:23.456Z",
         "result": [
           {
             "data": [
-              27,
-              45,
-              57,
-              43,
-              51,
-              109,
-              63,
-              43,
-              65,
-              71,
-              41,
-              39,
-              45,
-              37,
-              25,
-              43,
-              37,
-              33,
-              45,
-              43,
-              37,
-              67,
-              101,
-              101,
-              81,
-              37,
-              41,
-              39,
-              33,
-              45,
-              55
+              2140,
+              2162,
+              2171,
+              2158,
+              2196,
+              2234,
+              2251,
+              2263,
+              2280,
+              2274,
+              2308,
+              2352,
+              2367,
+              2391,
+              2388,
+              2410,
+              2459,
+              2471,
+              2502,
+              2496,
+              2521,
+              2574,
+              2602,
+              2611,
+              2598,
+              2647,
+              2699,
+              2712,
+              2748,
+              2761,
+              2804
             ],
             "labels": [
-              "2026-01-10T00:17:23.456Z",
-              "2026-01-11T00:17:23.456Z",
-              "2026-01-12T00:17:23.456Z",
-              "2026-01-13T00:17:23.456Z",
-              "2026-01-14T00:17:23.456Z",
-              "2026-01-15T00:17:23.456Z",
-              "2026-01-16T00:17:23.456Z",
-              "2026-01-17T00:17:23.456Z",
-              "2026-01-18T00:17:23.456Z",
-              "2026-01-19T00:17:23.456Z",
-              "2026-01-20T00:17:23.456Z",
-              "2026-01-21T00:17:23.456Z",
-              "2026-01-22T00:17:23.456Z",
-              "2026-01-23T00:17:23.456Z",
-              "2026-01-24T00:17:23.456Z",
-              "2026-01-25T00:17:23.456Z",
-              "2026-01-26T00:17:23.456Z",
-              "2026-01-27T00:17:23.456Z",
-              "2026-01-28T00:17:23.456Z",
-              "2026-01-01T01:17:23.456Z",
-              "2026-01-02T01:17:23.456Z",
-              "2026-01-03T01:17:23.456Z",
-              "2026-01-04T01:17:23.456Z",
-              "2026-01-05T01:17:23.456Z",
-              "2026-01-06T01:17:23.456Z",
-              "2026-01-07T01:17:23.456Z",
-              "2026-01-08T01:17:23.456Z",
-              "2026-01-09T01:17:23.456Z",
-              "2026-01-10T01:17:23.456Z",
-              "2026-01-11T01:17:23.456Z",
-              "2026-01-12T01:17:23.456Z"
+              "2026-01-01T00:00:00.000Z",
+              "2026-01-02T00:00:00.000Z",
+              "2026-01-03T00:00:00.000Z",
+              "2026-01-04T00:00:00.000Z",
+              "2026-01-05T00:00:00.000Z",
+              "2026-01-06T00:00:00.000Z",
+              "2026-01-07T00:00:00.000Z",
+              "2026-01-08T00:00:00.000Z",
+              "2026-01-09T00:00:00.000Z",
+              "2026-01-10T00:00:00.000Z",
+              "2026-01-11T00:00:00.000Z",
+              "2026-01-12T00:00:00.000Z",
+              "2026-01-13T00:00:00.000Z",
+              "2026-01-14T00:00:00.000Z",
+              "2026-01-15T00:00:00.000Z",
+              "2026-01-16T00:00:00.000Z",
+              "2026-01-17T00:00:00.000Z",
+              "2026-01-18T00:00:00.000Z",
+              "2026-01-19T00:00:00.000Z",
+              "2026-01-20T00:00:00.000Z",
+              "2026-01-21T00:00:00.000Z",
+              "2026-01-22T00:00:00.000Z",
+              "2026-01-23T00:00:00.000Z",
+              "2026-01-24T00:00:00.000Z",
+              "2026-01-25T00:00:00.000Z",
+              "2026-01-26T00:00:00.000Z",
+              "2026-01-27T00:00:00.000Z",
+              "2026-01-28T00:00:00.000Z",
+              "2026-01-29T00:00:00.000Z",
+              "2026-01-30T00:00:00.000Z",
+              "2026-01-31T00:00:00.000Z"
             ],
             "days": [
-              "2026-01-13T01:17:23.456Z",
-              "2026-01-14T01:17:23.456Z",
-              "2026-01-15T01:17:23.456Z",
-              "2026-01-16T01:17:23.456Z",
-              "2026-01-17T01:17:23.456Z",
-              "2026-01-18T01:17:23.456Z",
-              "2026-01-19T01:17:23.456Z",
-              "2026-01-20T01:17:23.456Z",
-              "2026-01-21T01:17:23.456Z",
-              "2026-01-22T01:17:23.456Z",
-              "2026-01-23T01:17:23.456Z",
-              "2026-01-24T01:17:23.456Z",
-              "2026-01-25T01:17:23.456Z",
-              "2026-01-26T01:17:23.456Z",
-              "2026-01-27T01:17:23.456Z",
-              "2026-01-28T01:17:23.456Z",
-              "2026-01-01T02:17:23.456Z",
-              "2026-01-02T02:17:23.456Z",
-              "2026-01-03T02:17:23.456Z",
-              "2026-01-04T02:17:23.456Z",
-              "2026-01-05T02:17:23.456Z",
-              "2026-01-06T02:17:23.456Z",
-              "2026-01-07T02:17:23.456Z",
-              "2026-01-08T02:17:23.456Z",
-              "2026-01-09T02:17:23.456Z",
-              "2026-01-10T02:17:23.456Z",
-              "2026-01-11T02:17:23.456Z",
-              "2026-01-12T02:17:23.456Z",
-              "2026-01-13T02:17:23.456Z",
-              "2026-01-14T02:17:23.456Z",
-              "2026-01-15T02:17:23.456Z"
+              "2026-01-01T00:00:00.000Z",
+              "2026-01-02T00:00:00.000Z",
+              "2026-01-03T00:00:00.000Z",
+              "2026-01-04T00:00:00.000Z",
+              "2026-01-05T00:00:00.000Z",
+              "2026-01-06T00:00:00.000Z",
+              "2026-01-07T00:00:00.000Z",
+              "2026-01-08T00:00:00.000Z",
+              "2026-01-09T00:00:00.000Z",
+              "2026-01-10T00:00:00.000Z",
+              "2026-01-11T00:00:00.000Z",
+              "2026-01-12T00:00:00.000Z",
+              "2026-01-13T00:00:00.000Z",
+              "2026-01-14T00:00:00.000Z",
+              "2026-01-15T00:00:00.000Z",
+              "2026-01-16T00:00:00.000Z",
+              "2026-01-17T00:00:00.000Z",
+              "2026-01-18T00:00:00.000Z",
+              "2026-01-19T00:00:00.000Z",
+              "2026-01-20T00:00:00.000Z",
+              "2026-01-21T00:00:00.000Z",
+              "2026-01-22T00:00:00.000Z",
+              "2026-01-23T00:00:00.000Z",
+              "2026-01-24T00:00:00.000Z",
+              "2026-01-25T00:00:00.000Z",
+              "2026-01-26T00:00:00.000Z",
+              "2026-01-27T00:00:00.000Z",
+              "2026-01-28T00:00:00.000Z",
+              "2026-01-29T00:00:00.000Z",
+              "2026-01-30T00:00:00.000Z",
+              "2026-01-31T00:00:00.000Z"
             ],
-            "count": 1382.7,
-            "label": "account_created",
+            "count": 75550,
+            "label": "Weekly active users",
             "filter": {
               "insight": "TRENDS",
               "properties": [],
               "filter_test_accounts": false,
-              "date_to": "2026-01-16T02:17:23.456Z",
-              "date_from": "2026-01-17T02:17:23.456Z",
+              "date_to": "2026-01-31T00:00:00.000Z",
+              "date_from": "2026-01-01T00:00:00.000Z",
               "entity_type": "events",
               "interval": "day",
               "aggregationAxisFormat": "numeric",
@@ -2776,37 +3059,37 @@
             },
             "action": {
               "days": [
-                "2026-01-18T02:17:23.456Z",
-                "2026-01-19T02:17:23.456Z",
-                "2026-01-20T02:17:23.456Z",
-                "2026-01-21T02:17:23.456Z",
-                "2026-01-22T02:17:23.456Z",
-                "2026-01-23T02:17:23.456Z",
-                "2026-01-24T02:17:23.456Z",
-                "2026-01-25T02:17:23.456Z",
-                "2026-01-26T02:17:23.456Z",
-                "2026-01-27T02:17:23.456Z",
-                "2026-01-28T02:17:23.456Z",
-                "2026-01-01T03:17:23.456Z",
-                "2026-01-02T03:17:23.456Z",
-                "2026-01-03T03:17:23.456Z",
-                "2026-01-04T03:17:23.456Z",
-                "2026-01-05T03:17:23.456Z",
-                "2026-01-06T03:17:23.456Z",
-                "2026-01-07T03:17:23.456Z",
-                "2026-01-08T03:17:23.456Z",
-                "2026-01-09T03:17:23.456Z",
-                "2026-01-10T03:17:23.456Z",
-                "2026-01-11T03:17:23.456Z",
-                "2026-01-12T03:17:23.456Z",
-                "2026-01-13T03:17:23.456Z",
-                "2026-01-14T03:17:23.456Z",
-                "2026-01-15T03:17:23.456Z",
-                "2026-01-16T03:17:23.456Z",
-                "2026-01-17T03:17:23.456Z",
-                "2026-01-18T03:17:23.456Z",
-                "2026-01-19T03:17:23.456Z",
-                "2026-01-20T03:17:23.456Z"
+                "2026-01-01T00:00:00.000Z",
+                "2026-01-02T00:00:00.000Z",
+                "2026-01-03T00:00:00.000Z",
+                "2026-01-04T00:00:00.000Z",
+                "2026-01-05T00:00:00.000Z",
+                "2026-01-06T00:00:00.000Z",
+                "2026-01-07T00:00:00.000Z",
+                "2026-01-08T00:00:00.000Z",
+                "2026-01-09T00:00:00.000Z",
+                "2026-01-10T00:00:00.000Z",
+                "2026-01-11T00:00:00.000Z",
+                "2026-01-12T00:00:00.000Z",
+                "2026-01-13T00:00:00.000Z",
+                "2026-01-14T00:00:00.000Z",
+                "2026-01-15T00:00:00.000Z",
+                "2026-01-16T00:00:00.000Z",
+                "2026-01-17T00:00:00.000Z",
+                "2026-01-18T00:00:00.000Z",
+                "2026-01-19T00:00:00.000Z",
+                "2026-01-20T00:00:00.000Z",
+                "2026-01-21T00:00:00.000Z",
+                "2026-01-22T00:00:00.000Z",
+                "2026-01-23T00:00:00.000Z",
+                "2026-01-24T00:00:00.000Z",
+                "2026-01-25T00:00:00.000Z",
+                "2026-01-26T00:00:00.000Z",
+                "2026-01-27T00:00:00.000Z",
+                "2026-01-28T00:00:00.000Z",
+                "2026-01-29T00:00:00.000Z",
+                "2026-01-30T00:00:00.000Z",
+                "2026-01-31T00:00:00.000Z"
               ],
               "id": "synthetic-id-0008",
               "type": "events",
@@ -2829,7 +3112,7 @@
         "columns": null,
         "created_at": "2026-01-21T03:17:23.456Z",
         "created_by": null,
-        "description": "Tracks fictional Example App behavior for deterministic client coverage.",
+        "description": "Reviewed weekly by the product team.",
         "updated_at": "2026-01-22T03:17:23.456Z",
         "favorited": false,
         "saved": true,

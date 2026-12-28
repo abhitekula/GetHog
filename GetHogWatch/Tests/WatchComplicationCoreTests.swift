@@ -18,11 +18,11 @@ struct WatchComplicationCoreTests {
             projectName: "Synthetic Analytics",
             metrics: metrics ?? [
                 .init(
-                    id: "700010", title: "Example daily engagement", value: 55, unit: nil,
+                    id: "700010", title: "Daily signups", value: 55, unit: nil,
                     previous: 40, sparkline: [40, 48, 55], dashboardID: 9001
                 ),
                 .init(
-                    id: "700018", title: "Example App metric 79", value: 393, unit: nil,
+                    id: "700018", title: "Signups by channel", value: 393, unit: nil,
                     previous: 390, sparkline: [380, 388, 393], dashboardID: 9001
                 ),
             ],
@@ -134,7 +134,7 @@ struct WatchComplicationCoreTests {
             snapshot: Self.snapshot(), activity: feed, date: WatchFixtures.now
         )
         #expect(entry.mode == .quiet(
-            metricTitle: "Example daily engagement",
+            metricTitle: "Daily signups",
             valueText: "55",
             latestEvent: "example_event_0",
             eventCapturedAt: WatchFixtures.now

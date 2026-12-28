@@ -20,14 +20,14 @@ final class QuickPreviewInteractionTests: XCTestCase {
         let preview = openPreview(
             row: row,
             identifierStartingWith: "gethog.quick-preview.dashboard.",
-            containing: "Example App metric 33",
+            containing: "Product overview",
             action: "Open Dashboard",
             destination: detail,
             in: app
         )
         assertFact("7 tiles", in: preview, surface: "Dashboard cached enrichment")
         assertFact(
-            "Example weekly engagement pulse",
+            "Weekly active users",
             in: preview,
             surface: "Dashboard cached enrichment"
         )
@@ -36,7 +36,7 @@ final class QuickPreviewInteractionTests: XCTestCase {
         _ = openPreview(
             row: row,
             identifierStartingWith: "gethog.quick-preview.dashboard.",
-            containing: "Example App metric 33",
+            containing: "Product overview",
             action: "Open Dashboard",
             destination: detail,
             in: app
@@ -71,7 +71,7 @@ final class QuickPreviewInteractionTests: XCTestCase {
         var preview = openPreview(
             row: row,
             identifierStartingWith: "gethog.quick-preview.insight.",
-            containing: "Example meteor report",
+            containing: "Trial starts",
             action: "Open Insight",
             destination: detail,
             in: app
@@ -84,7 +84,7 @@ final class QuickPreviewInteractionTests: XCTestCase {
             preview = openPreview(
                 row: row,
                 identifierStartingWith: "gethog.quick-preview.insight.",
-                containing: "Example meteor report",
+                containing: "Trial starts",
                 action: "Open Insight",
                 destination: detail,
                 in: app
@@ -100,7 +100,7 @@ final class QuickPreviewInteractionTests: XCTestCase {
         _ = openPreview(
             row: row,
             identifierStartingWith: "gethog.quick-preview.insight.",
-            containing: "Example meteor report",
+            containing: "Trial starts",
             action: "Open Insight",
             destination: detail,
             in: app
@@ -122,14 +122,14 @@ final class QuickPreviewInteractionTests: XCTestCase {
         let app = DemoLaunch.launch(tab: "events")
         XCTAssertTrue(DemoLaunch.wait(for: app.navigationBars["Events"]))
 
-        let row = DemoLaunch.element(in: app, labelContaining: "meteor_report_opened")
+        let row = DemoLaunch.element(in: app, labelContaining: "report_opened")
         XCTAssertTrue(DemoLaunch.wait(for: row), "The demo Events list offered no real row.")
-        let detail = app.navigationBars["meteor_report_opened"]
+        let detail = app.navigationBars["report_opened"]
 
         let preview = openPreview(
             row: row,
             identifierStartingWith: "gethog.quick-preview.event.",
-            containing: "meteor_report_opened",
+            containing: "report_opened",
             action: "Open Event",
             destination: detail,
             in: app
@@ -140,7 +140,7 @@ final class QuickPreviewInteractionTests: XCTestCase {
         _ = openPreview(
             row: row,
             identifierStartingWith: "gethog.quick-preview.event.",
-            containing: "meteor_report_opened",
+            containing: "report_opened",
             action: "Open Event",
             destination: detail,
             in: app
@@ -149,13 +149,13 @@ final class QuickPreviewInteractionTests: XCTestCase {
 
         DemoLaunch.relaunch(app)
         XCTAssertFalse(
-            app.navigationBars["meteor_report_opened"].exists,
+            app.navigationBars["report_opened"].exists,
             "Event detail was already selected before activation."
         )
         XCTAssertTrue(DemoLaunch.wait(for: row), "Event row did not reload for activation.")
         row.tap()
         XCTAssertTrue(
-            DemoLaunch.wait(for: app.navigationBars["meteor_report_opened"]),
+            DemoLaunch.wait(for: app.navigationBars["report_opened"]),
             "Ordinary event activation did not open its in-app detail."
         )
     }
@@ -169,18 +169,18 @@ final class QuickPreviewInteractionTests: XCTestCase {
             in: app,
             identifierStartingWith: "gethog.session-card.\(DemoLaunch.replaySessionID)"
         )
-        let loadedDigestDetail = app.navigationBars["Alex Example"]
-        reveal(loadedDigestRow, in: app, named: "Alex Example")
+        let loadedDigestDetail = app.navigationBars["Alex Rivera"]
+        reveal(loadedDigestRow, in: app, named: "Alex Rivera")
         let loadedDigestPreview = openPreview(
             row: loadedDigestRow,
             identifierStartingWith: "gethog.quick-preview.session.",
-            containing: "Alex Example",
+            containing: "Alex Rivera",
             action: "Open Session",
             destination: loadedDigestDetail,
             in: app
         )
         assertFact(
-            "Reviewed the orbital dashboard",
+            "Reviewed the product dashboard",
             in: loadedDigestPreview,
             surface: "loaded-digest Session"
         )
@@ -194,7 +194,7 @@ final class QuickPreviewInteractionTests: XCTestCase {
         _ = openPreview(
             row: loadedDigestRow,
             identifierStartingWith: "gethog.quick-preview.session.",
-            containing: "Alex Example",
+            containing: "Alex Rivera",
             action: "Open Session",
             destination: loadedDigestDetail,
             in: app
@@ -209,17 +209,17 @@ final class QuickPreviewInteractionTests: XCTestCase {
 
         DemoLaunch.relaunch(app)
         XCTAssertFalse(
-            app.navigationBars["Alex Example"].exists,
-            "Alex Example was already selected before ordinary activation."
+            app.navigationBars["Alex Rivera"].exists,
+            "Alex Rivera was already selected before ordinary activation."
         )
         XCTAssertTrue(
             DemoLaunch.wait(for: loadedDigestRow),
-            "Alex Example did not reload for ordinary activation."
+            "Alex Rivera did not reload for ordinary activation."
         )
         loadedDigestRow.tap()
         XCTAssertTrue(
             DemoLaunch.wait(until: {
-                app.navigationBars["Alex Example"].exists
+                app.navigationBars["Alex Rivera"].exists
                     && app.descendants(matching: .any)["gethog.session-detail-primary"].exists
             }),
             "Ordinary loaded-digest session activation did not open its in-app detail."
@@ -232,12 +232,12 @@ final class QuickPreviewInteractionTests: XCTestCase {
             in: app,
             identifierStartingWith: "gethog.session-card.\(unplayableID)"
         )
-        let unplayableDetail = app.navigationBars["Riley Example"]
-        reveal(unplayableRow, in: app, named: "Riley Example")
+        let unplayableDetail = app.navigationBars["Riley Novak"]
+        reveal(unplayableRow, in: app, named: "Riley Novak")
         let unplayablePreview = openPreview(
             row: unplayableRow,
             identifierStartingWith: "gethog.quick-preview.session.",
-            containing: "Riley Example",
+            containing: "Riley Novak",
             action: "Open Session",
             destination: unplayableDetail,
             in: app
@@ -252,15 +252,15 @@ final class QuickPreviewInteractionTests: XCTestCase {
         )
 
         DemoLaunch.relaunch(app)
-        reveal(unplayableRow, in: app, named: "Riley Example")
+        reveal(unplayableRow, in: app, named: "Riley Novak")
         XCTAssertFalse(
-            app.navigationBars["Riley Example"].exists,
-            "Riley Example was already selected before ordinary activation."
+            app.navigationBars["Riley Novak"].exists,
+            "Riley Novak was already selected before ordinary activation."
         )
         unplayableRow.tap()
         XCTAssertTrue(
             DemoLaunch.wait(until: {
-                app.navigationBars["Riley Example"].exists
+                app.navigationBars["Riley Novak"].exists
                     && app.descendants(matching: .any)["gethog.session-detail-primary"].exists
             }),
             "Ordinary unplayable session activation did not open its in-app detail."
@@ -275,15 +275,15 @@ final class QuickPreviewInteractionTests: XCTestCase {
         let row = DemoLaunch.element(
             in: app,
             identifierStartingWith: "gethog.flag-row.",
-            labelContaining: "example-navigation"
+            labelContaining: "new-onboarding"
         )
         XCTAssertTrue(DemoLaunch.wait(for: row), "The demo Flags list offered no real row.")
-        let detail = app.navigationBars["example-navigation"]
+        let detail = app.navigationBars["new-onboarding"]
 
         let preview = openPreview(
             row: row,
             identifierStartingWith: "gethog.quick-preview.flag.",
-            containing: "example-navigation",
+            containing: "new-onboarding",
             action: "Open Flag",
             destination: detail,
             in: app
@@ -294,7 +294,7 @@ final class QuickPreviewInteractionTests: XCTestCase {
         _ = openPreview(
             row: row,
             identifierStartingWith: "gethog.quick-preview.flag.",
-            containing: "example-navigation",
+            containing: "new-onboarding",
             action: "Open Flag",
             destination: detail,
             in: app
@@ -303,13 +303,13 @@ final class QuickPreviewInteractionTests: XCTestCase {
 
         DemoLaunch.relaunch(app)
         XCTAssertFalse(
-            app.navigationBars["example-navigation"].exists,
+            app.navigationBars["new-onboarding"].exists,
             "Flag detail was already selected before activation."
         )
         XCTAssertTrue(DemoLaunch.wait(for: row), "Flag row did not reload for activation.")
         row.tap()
         XCTAssertTrue(
-            DemoLaunch.wait(for: app.navigationBars["example-navigation"]),
+            DemoLaunch.wait(for: app.navigationBars["new-onboarding"]),
             "Ordinary flag activation did not open its in-app detail."
         )
     }
@@ -322,15 +322,15 @@ final class QuickPreviewInteractionTests: XCTestCase {
         let row = DemoLaunch.element(
             in: app,
             identifierStartingWith: "gethog.error-row.",
-            labelContaining: "HarborRenderFault"
+            labelContaining: "CheckoutRenderError"
         )
         XCTAssertTrue(DemoLaunch.wait(for: row), "The demo Errors list offered no real row.")
-        let detail = app.navigationBars["HarborRenderFault"]
+        let detail = app.navigationBars["CheckoutRenderError"]
 
         let preview = openPreview(
             row: row,
             identifierStartingWith: "gethog.quick-preview.error.",
-            containing: "HarborRenderFault",
+            containing: "CheckoutRenderError",
             action: "Open Issue",
             destination: detail,
             in: app
@@ -341,7 +341,7 @@ final class QuickPreviewInteractionTests: XCTestCase {
         _ = openPreview(
             row: row,
             identifierStartingWith: "gethog.quick-preview.error.",
-            containing: "HarborRenderFault",
+            containing: "CheckoutRenderError",
             action: "Open Issue",
             destination: detail,
             in: app
@@ -350,13 +350,13 @@ final class QuickPreviewInteractionTests: XCTestCase {
 
         DemoLaunch.relaunch(app)
         XCTAssertFalse(
-            app.navigationBars["HarborRenderFault"].exists,
+            app.navigationBars["CheckoutRenderError"].exists,
             "Error detail was already selected before activation."
         )
         XCTAssertTrue(DemoLaunch.wait(for: row), "Error row did not reload for activation.")
         row.tap()
         XCTAssertTrue(
-            DemoLaunch.wait(for: app.navigationBars["HarborRenderFault"]),
+            DemoLaunch.wait(for: app.navigationBars["CheckoutRenderError"]),
             "Ordinary error activation did not open its in-app detail."
         )
     }

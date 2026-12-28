@@ -5,8 +5,8 @@
   "results": [
     {
       "id": "018f9000-0000-7000-8000-000000000107",
-      "name": "Example App metric 829",
-      "description": "Tracks fictional Example App behavior for deterministic client coverage.",
+      "name": "Onboarding feedback",
+      "description": "Reviewed weekly by the product team.",
       "type": "popover",
       "schedule": "Example schedule 0831",
       "linked_flag": null,
@@ -16,7 +16,7 @@
       "internal_targeting_flag": {
         "id": 700073,
         "team_id": 1001,
-        "name": "Example App metric 832",
+        "name": "Onboarding feedback audience",
         "key": "Example key 0833",
         "filters": {
           "groups": [
@@ -102,8 +102,8 @@
         "active": false,
         "ensure_experience_continuity": false,
         "version": 31,
-        "evaluation_runtime": "Example evaluation runtime 0270",
-        "bucketing_identifier": "Example bucketing identifier 0375",
+        "evaluation_runtime": "all",
+        "bucketing_identifier": "distinct_id",
         "evaluation_contexts": []
       },
       "questions": [
@@ -112,26 +112,26 @@
           "type": "rating",
           "scale": 7,
           "display": "emoji",
-          "question": "Example question 0837",
+          "question": "How easy was it to get started?",
           "branching": {
             "type": "next_question"
           },
-          "lowerBoundLabel": "Example lowerboundlabel 0838",
-          "upperBoundLabel": "Example upperboundlabel 0839"
+          "lowerBoundLabel": "Very hard",
+          "upperBoundLabel": "Very easy"
         },
         {
           "id": "018f9000-0000-7000-8000-000000000372",
           "type": "open",
           "optional": true,
-          "question": "Example question 0840",
-          "buttonText": "Example buttontext 0803"
+          "question": "What was hard to find?",
+          "buttonText": "Next"
         },
         {
           "id": "018f9000-0000-7000-8000-000000000290",
           "type": "open",
           "optional": true,
-          "question": "Example reauthored follow-up 2-1",
-          "buttonText": "Continue example survey"
+          "question": "Anything else we should know?",
+          "buttonText": "Continue"
         }
       ],
       "conditions": {
@@ -139,12 +139,12 @@
         "events": {
           "values": [
             {
-              "name": "Example App metric 841"
+              "name": "Finished onboarding"
             }
           ],
           "repeatedActivation": false
         },
-        "urlMatchType": "Example urlmatchtype 0842",
+        "urlMatchType": "icontains",
         "seenSurveyWaitPeriodInDays": 21
       },
       "appearance": {
@@ -156,12 +156,12 @@
         "submitButtonColor": "#047857",
         "descriptionTextColor": "#7c3aed",
         "submitButtonTextColor": "#be123c",
-        "thankYouMessageHeader": "Example thankyoumessageheader 0843",
+        "thankYouMessageHeader": "Thank you!",
         "displayThankYouMessage": true,
         "ratingButtonHoverColor": "#a16207",
         "ratingButtonActiveColor": "#0e7490",
         "surveyPopupDelaySeconds": 17,
-        "thankYouMessageDescription": "Example thankyoumessagedescription 0844"
+        "thankYouMessageDescription": "Your answers shape what we fix next."
       },
       "created_at": "2026-01-22T14:24:00.000Z",
       "created_by": {
@@ -169,11 +169,11 @@
         "uuid": "018f9000-0000-7000-8000-000000000378",
         "distinct_id": "synthetic-id-0022",
         "first_name": "Alex",
-        "last_name": "Example",
+        "last_name": "Rivera",
         "email": "alex+0146@example.com",
         "is_email_verified": true,
         "hedgehog_config": null,
-        "role_at_organization": "Example role at organization 0147"
+        "role_at_organization": "Engineering"
       },
       "start_date": "2026-01-28T00:00:00.000Z",
       "end_date": null,
@@ -217,8 +217,8 @@
     },
     {
       "id": "018f9000-0000-7000-8000-000000000200",
-      "name": "Example App metric 852",
-      "description": "Tracks fictional Example App behavior for deterministic client coverage.",
+      "name": "Feature requests",
+      "description": "Reviewed weekly by the product team.",
       "type": "popover",
       "schedule": "Example schedule 0831",
       "linked_flag": null,
@@ -228,7 +228,7 @@
       "internal_targeting_flag": {
         "id": 700074,
         "team_id": 1001,
-        "name": "Example App metric 854",
+        "name": "Feature requests audience",
         "key": "Example key 0855",
         "filters": {
           "groups": [
@@ -314,8 +314,8 @@
         "active": false,
         "ensure_experience_continuity": false,
         "version": 32,
-        "evaluation_runtime": "Example evaluation runtime 0270",
-        "bucketing_identifier": "Example bucketing identifier 0375",
+        "evaluation_runtime": "all",
+        "bucketing_identifier": "distinct_id",
         "evaluation_contexts": []
       },
       "questions": [
@@ -324,39 +324,39 @@
           "type": "rating",
           "scale": 7,
           "display": "emoji",
-          "question": "Example question 0856",
+          "question": "How useful is the product today?",
           "branching": {
             "type": "next_question"
           },
-          "lowerBoundLabel": "Example lowerboundlabel 0857",
-          "upperBoundLabel": "Example upperboundlabel 0858"
+          "lowerBoundLabel": "Not useful",
+          "upperBoundLabel": "Very useful"
         },
         {
           "id": "018f9000-0000-7000-8000-000000000215",
           "type": "open",
           "optional": true,
-          "question": "Example question 0859",
-          "buttonText": "Example buttontext 0803"
+          "question": "What should we build next?",
+          "buttonText": "Next"
         },
         {
           "id": "018f9000-0000-7000-8000-000000000291",
           "type": "open",
           "optional": true,
-          "question": "Example reauthored follow-up 2-2",
-          "buttonText": "Continue example survey"
+          "question": "How do you solve this now?",
+          "buttonText": "Continue"
         }
       ],
       "conditions": {
-        "url": "Example url 0860",
+        "url": "/features",
         "events": {
           "values": [
             {
-              "name": "Example App metric 861"
+              "name": "Opened a feature request"
             }
           ],
           "repeatedActivation": false
         },
-        "urlMatchType": "Example urlmatchtype 0842",
+        "urlMatchType": "icontains",
         "seenSurveyWaitPeriodInDays": 21
       },
       "appearance": {
@@ -368,12 +368,12 @@
         "submitButtonColor": "#a16207",
         "descriptionTextColor": "#0e7490",
         "submitButtonTextColor": "#1d4ed8",
-        "thankYouMessageHeader": "Example thankyoumessageheader 0843",
+        "thankYouMessageHeader": "Thank you!",
         "displayThankYouMessage": true,
         "ratingButtonHoverColor": "#047857",
         "ratingButtonActiveColor": "#7c3aed",
         "surveyPopupDelaySeconds": 17,
-        "thankYouMessageDescription": "Example thankyoumessagedescription 0862"
+        "thankYouMessageDescription": "We read every request."
       },
       "created_at": "2026-01-17T04:48:00.000Z",
       "created_by": {
@@ -381,11 +381,11 @@
         "uuid": "018f9000-0000-7000-8000-000000000378",
         "distinct_id": "synthetic-id-0022",
         "first_name": "Alex",
-        "last_name": "Example",
+        "last_name": "Rivera",
         "email": "alex+0147@example.com",
         "is_email_verified": true,
         "hedgehog_config": null,
-        "role_at_organization": "Example role at organization 0147"
+        "role_at_organization": "Engineering"
       },
       "start_date": null,
       "end_date": null,
@@ -429,8 +429,8 @@
     },
     {
       "id": "018f9000-0000-7000-8000-000000000484",
-      "name": "Example App metric 864",
-      "description": "Tracks fictional Example App behavior for deterministic client coverage.",
+      "name": "Checkout satisfaction",
+      "description": "Reviewed weekly by the product team.",
       "type": "popover",
       "schedule": "Example schedule 0831",
       "linked_flag": null,
@@ -440,7 +440,7 @@
       "internal_targeting_flag": {
         "id": 700075,
         "team_id": 1001,
-        "name": "Example App metric 866",
+        "name": "Checkout satisfaction audience",
         "key": "Example key 0867",
         "filters": {
           "groups": [
@@ -526,8 +526,8 @@
         "active": false,
         "ensure_experience_continuity": false,
         "version": 33,
-        "evaluation_runtime": "Example evaluation runtime 0270",
-        "bucketing_identifier": "Example bucketing identifier 0375",
+        "evaluation_runtime": "all",
+        "bucketing_identifier": "distinct_id",
         "evaluation_contexts": []
       },
       "questions": [
@@ -536,39 +536,39 @@
           "type": "rating",
           "scale": 7,
           "display": "emoji",
-          "question": "Example question 0868",
+          "question": "How was checkout?",
           "branching": {
             "type": "next_question"
           },
-          "lowerBoundLabel": "Example lowerboundlabel 0869",
-          "upperBoundLabel": "Example upperboundlabel 0870"
+          "lowerBoundLabel": "Poor",
+          "upperBoundLabel": "Great"
         },
         {
           "id": "018f9000-0000-7000-8000-000000000024",
           "type": "open",
           "optional": true,
-          "question": "Example question 0871",
-          "buttonText": "Example buttontext 0803"
+          "question": "What slowed you down?",
+          "buttonText": "Next"
         },
         {
           "id": "018f9000-0000-7000-8000-000000000292",
           "type": "open",
           "optional": true,
-          "question": "Example reauthored follow-up 2-3",
-          "buttonText": "Continue example survey"
+          "question": "Which way to pay did you expect?",
+          "buttonText": "Continue"
         }
       ],
       "conditions": {
-        "url": "Example url 0872",
+        "url": "/checkout",
         "events": {
           "values": [
             {
-              "name": "Example App metric 873"
+              "name": "Completed checkout"
             }
           ],
           "repeatedActivation": false
         },
-        "urlMatchType": "Example urlmatchtype 0842",
+        "urlMatchType": "icontains",
         "seenSurveyWaitPeriodInDays": 21
       },
       "appearance": {
@@ -580,12 +580,12 @@
         "submitButtonColor": "#047857",
         "descriptionTextColor": "#7c3aed",
         "submitButtonTextColor": "#be123c",
-        "thankYouMessageHeader": "Example thankyoumessageheader 0843",
+        "thankYouMessageHeader": "Thank you!",
         "displayThankYouMessage": true,
         "ratingButtonHoverColor": "#a16207",
         "ratingButtonActiveColor": "#0e7490",
         "surveyPopupDelaySeconds": 17,
-        "thankYouMessageDescription": "Example thankyoumessagedescription 0874"
+        "thankYouMessageDescription": "We will use this to improve checkout."
       },
       "created_at": "2026-01-11T19:12:00.000Z",
       "created_by": {
@@ -593,11 +593,11 @@
         "uuid": "018f9000-0000-7000-8000-000000000378",
         "distinct_id": "synthetic-id-0022",
         "first_name": "Alex",
-        "last_name": "Example",
+        "last_name": "Rivera",
         "email": "alex+0148@example.com",
         "is_email_verified": true,
         "hedgehog_config": null,
-        "role_at_organization": "Example role at organization 0147"
+        "role_at_organization": "Engineering"
       },
       "start_date": null,
       "end_date": null,
@@ -641,8 +641,8 @@
     },
     {
       "id": "018f9000-0000-7000-8000-000000000261",
-      "name": "Example App metric 876",
-      "description": "Tracks fictional Example App behavior for deterministic client coverage.",
+      "name": "Docs helpfulness",
+      "description": "Reviewed weekly by the product team.",
       "type": "popover",
       "schedule": "Example schedule 0831",
       "linked_flag": null,
@@ -651,7 +651,7 @@
       "targeting_flag": {
         "id": 700076,
         "team_id": 1001,
-        "name": "Example App metric 878",
+        "name": "Docs helpfulness audience",
         "key": "Example key 0879",
         "filters": {
           "groups": [
@@ -693,14 +693,14 @@
         "active": false,
         "ensure_experience_continuity": false,
         "version": 44,
-        "evaluation_runtime": "Example evaluation runtime 0270",
-        "bucketing_identifier": "Example bucketing identifier 0375",
+        "evaluation_runtime": "all",
+        "bucketing_identifier": "distinct_id",
         "evaluation_contexts": []
       },
       "internal_targeting_flag": {
         "id": 700077,
         "team_id": 1001,
-        "name": "Example App metric 878",
+        "name": "Docs helpfulness audience",
         "key": "Example key 0882",
         "filters": {
           "groups": [
@@ -786,8 +786,8 @@
         "active": false,
         "ensure_experience_continuity": false,
         "version": 34,
-        "evaluation_runtime": "Example evaluation runtime 0270",
-        "bucketing_identifier": "Example bucketing identifier 0375",
+        "evaluation_runtime": "all",
+        "bucketing_identifier": "distinct_id",
         "evaluation_contexts": []
       },
       "questions": [
@@ -796,31 +796,31 @@
           "type": "rating",
           "scale": 7,
           "display": "number",
-          "question": "Example question 0883",
+          "question": "Did this page answer your question?",
           "branching": {
             "type": "next_question"
           },
-          "lowerBoundLabel": "Example lowerboundlabel 0814",
-          "upperBoundLabel": "Example upperboundlabel 0815"
+          "lowerBoundLabel": "Not at all",
+          "upperBoundLabel": "Completely"
         },
         {
           "id": "018f9000-0000-7000-8000-000000000454",
           "type": "open",
           "optional": true,
-          "question": "Example question 0884",
-          "buttonText": "Example buttontext 0803"
+          "question": "What is missing from the docs?",
+          "buttonText": "Next"
         },
         {
           "id": "018f9000-0000-7000-8000-000000000293",
           "type": "open",
           "optional": true,
-          "question": "Example reauthored follow-up 2-4",
-          "buttonText": "Continue example survey"
+          "question": "Where did you look first?",
+          "buttonText": "Continue"
         }
       ],
       "conditions": {
-        "url": "Example url 0885",
-        "urlMatchType": "Example urlmatchtype 0842",
+        "url": "/docs",
+        "urlMatchType": "icontains",
         "seenSurveyWaitPeriodInDays": 21
       },
       "appearance": {
@@ -832,12 +832,12 @@
         "submitButtonColor": "#a16207",
         "descriptionTextColor": "#0e7490",
         "submitButtonTextColor": "#1d4ed8",
-        "thankYouMessageHeader": "Example thankyoumessageheader 0886",
+        "thankYouMessageHeader": "Thanks for helping!",
         "displayThankYouMessage": true,
         "ratingButtonHoverColor": "#047857",
         "ratingButtonActiveColor": "#7c3aed",
         "surveyPopupDelaySeconds": 17,
-        "thankYouMessageDescription": "Example thankyoumessagedescription 0887"
+        "thankYouMessageDescription": "We will update the page."
       },
       "created_at": "2026-01-06T09:36:00.000Z",
       "created_by": {
@@ -845,11 +845,11 @@
         "uuid": "018f9000-0000-7000-8000-000000000378",
         "distinct_id": "synthetic-id-0022",
         "first_name": "Alex",
-        "last_name": "Example",
+        "last_name": "Rivera",
         "email": "alex+0149@example.com",
         "is_email_verified": true,
         "hedgehog_config": null,
-        "role_at_organization": "Example role at organization 0147"
+        "role_at_organization": "Engineering"
       },
       "start_date": null,
       "end_date": null,
@@ -893,8 +893,8 @@
     },
     {
       "id": "018f9000-0000-7000-8000-000000000199",
-      "name": "Example App metric 890",
-      "description": "Tracks fictional Example App behavior for deterministic client coverage.",
+      "name": "Plan upgrade survey",
+      "description": "Reviewed weekly by the product team.",
       "type": "popover",
       "schedule": "Example schedule 0831",
       "linked_flag": null,
@@ -904,7 +904,7 @@
       "internal_targeting_flag": {
         "id": 700078,
         "team_id": 1001,
-        "name": "Example App metric 892",
+        "name": "Plan upgrade audience",
         "key": "Example key 0893",
         "filters": {
           "groups": [
@@ -990,8 +990,8 @@
         "active": false,
         "ensure_experience_continuity": false,
         "version": 35,
-        "evaluation_runtime": "Example evaluation runtime 0270",
-        "bucketing_identifier": "Example bucketing identifier 0375",
+        "evaluation_runtime": "all",
+        "bucketing_identifier": "distinct_id",
         "evaluation_contexts": []
       },
       "questions": [
@@ -1000,39 +1000,39 @@
           "type": "rating",
           "scale": 7,
           "display": "number",
-          "question": "Example question 0894",
+          "question": "How clear are our plans?",
           "branching": {
             "type": "next_question"
           },
-          "lowerBoundLabel": "Example lowerboundlabel 0814",
-          "upperBoundLabel": "Example upperboundlabel 0815"
+          "lowerBoundLabel": "Not at all",
+          "upperBoundLabel": "Completely"
         },
         {
           "id": "018f9000-0000-7000-8000-000000000406",
           "type": "open",
           "optional": true,
-          "question": "Example question 0895",
-          "buttonText": "Example buttontext 0803"
+          "question": "What would make you upgrade?",
+          "buttonText": "Next"
         },
         {
           "id": "018f9000-0000-7000-8000-000000000294",
           "type": "open",
           "optional": true,
-          "question": "Example reauthored follow-up 2-5",
-          "buttonText": "Continue example survey"
+          "question": "What almost stopped you?",
+          "buttonText": "Continue"
         }
       ],
       "conditions": {
-        "url": "Example url 0885",
+        "url": "/docs",
         "events": {
           "values": [
             {
-              "name": "Example App metric 896"
+              "name": "Viewed plans"
             }
           ],
           "repeatedActivation": false
         },
-        "urlMatchType": "Example urlmatchtype 0842",
+        "urlMatchType": "icontains",
         "seenSurveyWaitPeriodInDays": 21
       },
       "appearance": {
@@ -1044,12 +1044,12 @@
         "submitButtonColor": "#047857",
         "descriptionTextColor": "#7c3aed",
         "submitButtonTextColor": "#be123c",
-        "thankYouMessageHeader": "Example thankyoumessageheader 0843",
+        "thankYouMessageHeader": "Thank you!",
         "displayThankYouMessage": true,
         "ratingButtonHoverColor": "#a16207",
         "ratingButtonActiveColor": "#0e7490",
         "surveyPopupDelaySeconds": 17,
-        "thankYouMessageDescription": "Example thankyoumessagedescription 0897"
+        "thankYouMessageDescription": "We will make the plans clearer."
       },
       "created_at": "2026-01-01T00:00:00.000Z",
       "created_by": {
@@ -1057,11 +1057,11 @@
         "uuid": "018f9000-0000-7000-8000-000000000378",
         "distinct_id": "synthetic-id-0022",
         "first_name": "Alex",
-        "last_name": "Example",
+        "last_name": "Rivera",
         "email": "alex+0150@example.com",
         "is_email_verified": true,
         "hedgehog_config": null,
-        "role_at_organization": "Example role at organization 0147"
+        "role_at_organization": "Engineering"
       },
       "start_date": null,
       "end_date": null,
@@ -1105,8 +1105,8 @@
     },
     {
       "id": "018f9000-0000-7000-8000-000000000298",
-      "name": "Example reauthored survey 2",
-      "description": "A fully fictional extra survey for deterministic collection coverage.",
+      "name": "Cancellation survey",
+      "description": "Asked once when someone cancels a plan.",
       "type": "popover",
       "schedule": "Example schedule 0831",
       "linked_flag": null,
@@ -1116,7 +1116,7 @@
       "internal_targeting_flag": {
         "id": 79002,
         "team_id": 1001,
-        "name": "Example reauthored survey flag 2",
+        "name": "Cancellation survey audience",
         "key": "example-reauthored-survey-flag-2",
         "filters": {
           "groups": [
@@ -1202,8 +1202,8 @@
         "active": false,
         "ensure_experience_continuity": false,
         "version": 35,
-        "evaluation_runtime": "Example evaluation runtime 0270",
-        "bucketing_identifier": "Example bucketing identifier 0375",
+        "evaluation_runtime": "all",
+        "bucketing_identifier": "distinct_id",
         "evaluation_contexts": []
       },
       "questions": [
@@ -1212,39 +1212,39 @@
           "type": "rating",
           "scale": 7,
           "display": "number",
-          "question": "Example question 0894",
+          "question": "How clear are our plans?",
           "branching": {
             "type": "next_question"
           },
-          "lowerBoundLabel": "Example lowerboundlabel 0814",
-          "upperBoundLabel": "Example upperboundlabel 0815"
+          "lowerBoundLabel": "Not at all",
+          "upperBoundLabel": "Completely"
         },
         {
           "id": "018f9000-0000-7000-8000-000000000296",
           "type": "open",
           "optional": true,
-          "question": "Example question 0895",
-          "buttonText": "Example buttontext 0803"
+          "question": "What would make you upgrade?",
+          "buttonText": "Next"
         },
         {
           "id": "018f9000-0000-7000-8000-000000000297",
           "type": "open",
           "optional": true,
-          "question": "Example reauthored follow-up 2-5",
-          "buttonText": "Continue example survey"
+          "question": "What almost stopped you?",
+          "buttonText": "Continue"
         }
       ],
       "conditions": {
-        "url": "Example url 0885",
+        "url": "/docs",
         "events": {
           "values": [
             {
-              "name": "Example App metric 896"
+              "name": "Viewed plans"
             }
           ],
           "repeatedActivation": false
         },
-        "urlMatchType": "Example urlmatchtype 0842",
+        "urlMatchType": "icontains",
         "seenSurveyWaitPeriodInDays": 21
       },
       "appearance": {
@@ -1256,12 +1256,12 @@
         "submitButtonColor": "#047857",
         "descriptionTextColor": "#7c3aed",
         "submitButtonTextColor": "#be123c",
-        "thankYouMessageHeader": "Example thankyoumessageheader 0843",
+        "thankYouMessageHeader": "Thank you!",
         "displayThankYouMessage": true,
         "ratingButtonHoverColor": "#a16207",
         "ratingButtonActiveColor": "#0e7490",
         "surveyPopupDelaySeconds": 17,
-        "thankYouMessageDescription": "Example thankyoumessagedescription 0897"
+        "thankYouMessageDescription": "We will make the plans clearer."
       },
       "created_at": "2026-01-01T00:00:00.000Z",
       "created_by": {
@@ -1269,11 +1269,11 @@
         "uuid": "018f9000-0000-7000-8000-000000000378",
         "distinct_id": "synthetic-id-0022",
         "first_name": "Alex",
-        "last_name": "Example",
+        "last_name": "Rivera",
         "email": "alex+0150@example.com",
         "is_email_verified": true,
         "hedgehog_config": null,
-        "role_at_organization": "Example role at organization 0147"
+        "role_at_organization": "Engineering"
       },
       "start_date": null,
       "end_date": null,

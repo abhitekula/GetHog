@@ -39,7 +39,7 @@
     },
     {
       "id": "fs-flag-01",
-      "path": "Sandbox/Flags/Observatory navigation",
+      "path": "Sandbox/Flags/New onboarding flow",
       "depth": 4,
       "type": "feature_flag",
       "ref": "710301",
@@ -56,7 +56,7 @@
     },
     {
       "id": "fs-dashboard-01",
-      "path": "Sandbox/Dashboards/Orbital operations",
+      "path": "Sandbox/Dashboards/Product overview",
       "depth": 4,
       "type": "dashboard",
       "ref": "725101",
@@ -107,7 +107,7 @@
     },
     {
       "id": "fs-survey-01",
-      "path": "Sandbox/Surveys/Telescope feedback",
+      "path": "Sandbox/Surveys/Onboarding feedback",
       "depth": 4,
       "type": "survey",
       "ref": "survey-demo-feedback-2026",

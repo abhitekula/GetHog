@@ -24,7 +24,7 @@
       "tags": [],
       "tiles": [
         {
-          "name": "Example App metric 35",
+          "name": "Active users",
           "type": "INSIGHT",
           "color": "#1d4ed8",
           "query": {
@@ -68,10 +68,10 @@
               "minW": 4
             }
           },
-          "description": "Tracks fictional Example App behavior for deterministic client coverage."
+          "description": "Reviewed weekly by the product team."
         },
         {
-          "name": "Example App metric 42",
+          "name": "Completed checkouts",
           "type": "INSIGHT",
           "color": "#047857",
           "query": {
@@ -115,10 +115,10 @@
               "minW": 4
             }
           },
-          "description": "Tracks fictional Example App behavior for deterministic client coverage."
+          "description": "Reviewed weekly by the product team."
         },
         {
-          "name": "Example App metric 64",
+          "name": "Daily retention",
           "type": "INSIGHT",
           "color": "#7c3aed",
           "query": {
@@ -158,10 +158,10 @@
               "minW": 4
             }
           },
-          "description": "Tracks fictional Example App behavior for deterministic client coverage."
+          "description": "Reviewed weekly by the product team."
         },
         {
-          "name": "Example App metric 58",
+          "name": "User lifecycle",
           "type": "INSIGHT",
           "color": "#be123c",
           "query": {
@@ -201,10 +201,10 @@
               "minW": 4
             }
           },
-          "description": "Tracks fictional Example App behavior for deterministic client coverage."
+          "description": "Reviewed weekly by the product team."
         },
         {
-          "name": "Example App metric 79",
+          "name": "Signups by channel",
           "type": "INSIGHT",
           "color": "#a16207",
           "query": {
@@ -254,10 +254,10 @@
               "minW": 4
             }
           },
-          "description": "Tracks fictional Example App behavior for deterministic client coverage."
+          "description": "Reviewed weekly by the product team."
         },
         {
-          "name": "Example App metric 105",
+          "name": "Signup funnel",
           "type": "INSIGHT",
           "color": "#0e7490",
           "query": {
@@ -269,19 +269,19 @@
                   "kind": "EventsNode",
                   "name": "Synthetic name 103",
                   "event": "feature_used",
-                  "custom_name": "Example custom name 0106"
+                  "custom_name": "Visited pricing"
                 },
                 {
                   "kind": "EventsNode",
                   "name": "Synthetic name 104",
                   "event": "feature_used",
-                  "custom_name": "Example custom name 0107"
+                  "custom_name": "Started signup"
                 },
                 {
                   "kind": "EventsNode",
                   "name": "Synthetic name 105",
                   "event": "feature_used",
-                  "custom_name": "Example custom name 0108"
+                  "custom_name": "Created account"
                 }
               ],
               "interval": "day",
@@ -320,7 +320,7 @@
               "minW": 4
             }
           },
-          "description": "Tracks fictional Example App behavior for deterministic client coverage."
+          "description": "Reviewed weekly by the product team."
         },
         {
           "name": "Sample catalog rows",
@@ -362,7 +362,7 @@
             "type": "events"
           },
           "required": false,
-          "description": "Tracks fictional Example App behavior for deterministic client coverage."
+          "description": "Reviewed weekly by the product team."
         },
         {
           "id": "synthetic-id-0021",
@@ -375,7 +375,7 @@
             "type": "events"
           },
           "required": false,
-          "description": "Tracks fictional Example App behavior for deterministic client coverage."
+          "description": "Reviewed weekly by the product team."
         },
         {
           "id": "synthetic-id-0022",

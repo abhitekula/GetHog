@@ -299,7 +299,7 @@ struct DemoTransportTests {
             projectID: Self.projectID,
             sessionID: "018f1000-0000-7000-8000-000000000001"
         )
-        #expect(store.summary?.title == "Reviewed the orbital dashboard")
+        #expect(store.summary?.title == "Reviewed the product dashboard")
         #expect(store.summary?.hasFriction == true)
     }
 
@@ -352,7 +352,7 @@ struct DemoTransportTests {
         let response = try QueryResponse.decode(from: data)
         let digest = try #require(ReplayVisionSummaryDigest.rows(from: response).first)
 
-        #expect(digest.title == "Reviewed the orbital dashboard")
+        #expect(digest.title == "Reviewed the product dashboard")
         #expect(digest.frictionPoints == ["The status widget refreshed slowly."])
     }
 
@@ -840,8 +840,8 @@ struct DemoTransportTests {
         #expect(response.statusCode == 200)
         #expect(page.results.count == 2)
         #expect(page.results.map { $0.title } == [
-            "Reviewing fictional observatory navigation",
-            "Comparing synthetic meteor report paths",
+            "Where do people leave onboarding?",
+            "Compare checkout paths by device",
         ])
         #expect(page.results.map(\.id) == [
             "018f2000-0000-7000-8000-000000000601",
@@ -963,9 +963,9 @@ struct DemoTransportTests {
         #expect(events.count == 4)
         #expect(events.map(\.event) == [
             "$pageview",
-            "harbor_filter_changed",
-            "harbor_dashboard_opened",
-            "harbor_report_downloaded",
+            "filter_changed",
+            "dashboard_opened",
+            "report_downloaded",
         ])
         #expect(events.compactMap(\.timestamp).map { $0.timeIntervalSince(start) } == [1, 3, 5, 7])
         #expect(events.allSatisfy { event in
@@ -1043,9 +1043,9 @@ extension DemoTransportTests {
             ErrorTrackingResponse.self,
             from: try await fixture(for: PostHogAPI.errorTrackingIssues(projectID: Self.projectID))
         ).issues
-        let unresolved = try #require(issues.first { $0.name == "HarborRenderFault" })
+        let unresolved = try #require(issues.first { $0.name == "CheckoutRenderError" })
         #expect(unresolved.id == "018f3300-0000-7000-8000-000000000901")
-        #expect(unresolved.issueDescription == "Harbor card state was unavailable.")
+        #expect(unresolved.issueDescription == "Checkout summary rendered before the cart loaded.")
 
         let response = try QueryResponse.decode(
             from: try await fixture(
@@ -1062,7 +1062,7 @@ extension DemoTransportTests {
         // "no stored exception event was found" over an issue that has one.
         let occurrence = try #require(ExceptionOccurrence.first(in: response))
         let entry = try #require(occurrence.chain.orderedForDisplay.first)
-        #expect(entry.type == "HarborRenderFault")
+        #expect(entry.type == "CheckoutRenderError")
         #expect(entry.frames.count == 23)
 
         // The shape that makes this screen worth having, and the reason this
@@ -1082,7 +1082,7 @@ extension DemoTransportTests {
         // The second issue is the counterpart: one frame, symbolication
         // succeeded. Serving one fixture to every id would make that half of the
         // fork unreachable.
-        let second = try #require(issues.first { $0.function == "fetchHarborLedger" })
+        let second = try #require(issues.first { $0.function == "fetchInvoices" })
         #expect(second.id == "018f3300-0000-7000-8000-000000000902")
         let resolved = try #require(
             ExceptionOccurrence.first(
@@ -1183,14 +1183,14 @@ extension DemoTransportTests {
         // states would leave the grouping untested; the extra completed row also
         // proves a page count is not copied from the three-row source snapshot.
         #expect(Set(page.results.map(\.statusText)) == ["Running", "Draft", "Complete"])
-        #expect(page.results.contains { $0.id == 71_104 && $0.name == "Example notification cadence trial" })
+        #expect(page.results.contains { $0.id == 71_104 && $0.name == "Notification cadence test" })
         // The list endpoint defers the metric columns, and that absence is why
         // `ExperimentResultsStore` re-fetches. A fixture that carried them would
         // let a regression dropping the re-fetch pass unnoticed.
         #expect(page.results.allSatisfy { $0.metrics.isEmpty && $0.secondaryMetrics.isEmpty })
 
         let running = try #require(page.results.first { $0.id == 71_101 })
-        #expect(running.name == "Example cache strategy trial")
+        #expect(running.name == "Cache strategy test")
         let detail: Experiment = try JSONDecoder().decode(
             Experiment.self,
             from: try await fixture(
@@ -1214,7 +1214,7 @@ extension DemoTransportTests {
             )
         )
         #expect(complete.id == 71_103)
-        #expect(complete.name == "Example export format trial")
+        #expect(complete.name == "Export format test")
         #expect(complete.configuredStatsMethod == .frequentist)
         #expect(complete.conclusion == .won)
         #expect(complete.metrics.count == 2)
@@ -1228,7 +1228,7 @@ extension DemoTransportTests {
             )
         )
         #expect(draft.id == 71_102)
-        #expect(draft.name == "Example onboarding hints trial")
+        #expect(draft.name == "Onboarding hints test")
         #expect(draft.hasLaunched == false)
     }
 
@@ -1242,22 +1242,22 @@ extension DemoTransportTests {
         #expect(page.count == 4)
         #expect(page.results.map(\.id) == [71_101, 71_102, 71_103, 71_104])
         #expect(page.results.map(\.name) == [
-            "Example cache strategy trial",
-            "Example onboarding hints trial",
-            "Example export format trial",
-            "Example notification cadence trial",
+            "Cache strategy test",
+            "Onboarding hints test",
+            "Export format test",
+            "Notification cadence test",
         ])
         #expect(page.results.map { $0.featureFlagKey ?? "<missing>" } == [
-            "example-cache-strategy",
-            "example-onboarding-hints",
-            "example-export-format",
-            "example-notification-cadence",
+            "cache-strategy",
+            "onboarding-hints",
+            "export-format",
+            "notification-cadence",
         ])
         #expect(page.results.map { $0.featureFlagRaw?["key"]?.stringValue ?? "<missing>" } == [
-            "example-cache-strategy",
-            "example-onboarding-hints",
-            "example-export-format",
-            "example-notification-cadence",
+            "cache-strategy",
+            "onboarding-hints",
+            "export-format",
+            "notification-cadence",
         ])
 
         let running = try JSONDecoder().decode(
@@ -1266,15 +1266,15 @@ extension DemoTransportTests {
                 for: PostHogAPI.experiment(projectID: Self.projectID, experimentID: 71_101)
             )
         )
-        #expect(running.name == "Example cache strategy trial")
-        #expect(running.featureFlagKey == "example-cache-strategy")
-        #expect(running.featureFlagRaw?["key"]?.stringValue == "example-cache-strategy")
+        #expect(running.name == "Cache strategy test")
+        #expect(running.featureFlagKey == "cache-strategy")
+        #expect(running.featureFlagRaw?["key"]?.stringValue == "cache-strategy")
         #expect(running.status == .running)
         #expect(running.startDate == PostHogDate.parse("2026-01-27T09:14:00.000Z"))
         #expect(running.endDate == nil)
         #expect(running.conclusion == nil)
         #expect(running.variants.map(\.key) == [
-            "reference-cache-71101", "guided-cache-71101", "synthetic-observer-71101",
+            "reference-cache-71101", "guided-cache-71101", "holdout-71101",
         ])
         #expect((running.metrics + running.secondaryMetrics).map { $0.uuid ?? "<missing>" } == [
             "018f9000-0000-7000-8000-000000000268",
@@ -1289,15 +1289,15 @@ extension DemoTransportTests {
                 for: PostHogAPI.experiment(projectID: Self.projectID, experimentID: 71_103)
             )
         )
-        #expect(complete.name == "Example export format trial")
-        #expect(complete.featureFlagKey == "example-export-format")
-        #expect(complete.featureFlagRaw?["key"]?.stringValue == "example-export-format")
+        #expect(complete.name == "Export format test")
+        #expect(complete.featureFlagKey == "export-format")
+        #expect(complete.featureFlagRaw?["key"]?.stringValue == "export-format")
         #expect(complete.status == .stopped)
         #expect(complete.startDate == PostHogDate.parse("2026-01-11T10:02:00.000Z"))
         #expect(complete.endDate == PostHogDate.parse("2026-01-24T18:41:00.000Z"))
         #expect(complete.conclusion == .won)
         #expect(complete.variants.map(\.key) == [
-            "reference-export-71103", "focused-export-71103", "synthetic-observer-71103",
+            "reference-export-71103", "focused-export-71103", "holdout-71103",
         ])
         #expect((complete.metrics + complete.secondaryMetrics).map { $0.uuid ?? "<missing>" } == [
             "018f9000-0000-7000-8000-000000000270",
@@ -1317,7 +1317,7 @@ extension DemoTransportTests {
             from: try await fixture(for: funnelEndpoint)
         )
         #expect([funnel.baseline?.key ?? "<missing>"] + funnel.variants.map(\.key) == [
-            "reference-cache-71101", "guided-cache-71101", "synthetic-observer-71101",
+            "reference-cache-71101", "guided-cache-71101", "holdout-71101",
         ])
 
         let runningSecondary = try #require(running.secondaryMetrics.first)
@@ -1332,7 +1332,7 @@ extension DemoTransportTests {
             from: try await fixture(for: meanEndpoint)
         )
         #expect([mean.baseline?.key ?? "<missing>"] + mean.variants.map(\.key) == [
-            "reference-cache-71101", "guided-cache-71101", "synthetic-observer-71101",
+            "reference-cache-71101", "guided-cache-71101", "holdout-71101",
         ])
 
         let completedPrimary = try #require(complete.metrics.first)
@@ -1347,7 +1347,7 @@ extension DemoTransportTests {
             from: try await fixture(for: shippedEndpoint)
         )
         #expect([shipped.baseline?.key ?? "<missing>"] + shipped.variants.map(\.key) == [
-            "reference-export-71103", "focused-export-71103", "synthetic-observer-71103",
+            "reference-export-71103", "focused-export-71103", "holdout-71103",
         ])
 
         let runningExposures = try ExperimentExposures.decode(
@@ -1480,10 +1480,10 @@ extension DemoTransportTests {
             )
         )
         #expect(Set(runningExposures.totals.keys) == [
-            "reference-cache-71101", "guided-cache-71101", "synthetic-observer-71101",
+            "reference-cache-71101", "guided-cache-71101", "holdout-71101",
         ])
         #expect(Set(completeExposures.totals.keys) == [
-            "reference-export-71103", "focused-export-71103", "synthetic-observer-71103",
+            "reference-export-71103", "focused-export-71103", "holdout-71103",
         ])
         // Every arm named in the exposures must be an arm the experiment
         // actually has — this is the assertion a shared fixture fails.
@@ -1937,7 +1937,7 @@ extension DemoTransportTests {
             )
         ).rows.compactMap(GroupEventBreakdownRow.init(row:))
         #expect(breakdown.count == 7)
-        #expect(breakdown.first?.event == "harbor_dashboard_opened")
+        #expect(breakdown.first?.event == "dashboard_opened")
         #expect(breakdown.first?.occurrences == 620)
         // The window totals are what let the screen say "top twelve of
         // seventeen" truthfully. A fixture without them would leave every share
@@ -2442,7 +2442,7 @@ extension DemoTransportTests {
         let insight = try #require(embedded.results.first)
         #expect(insight.id == 710101)
         #expect(insight.shortID == "example-meteor-report")
-        #expect(insight.title == "Example meteor report")
+        #expect(insight.title == "Trial starts")
         // It also has to carry a computed `result`, or the notebook block draws
         // its "not computed yet" card instead of a chart — which is a real state
         // and the wrong one to make the demo's only embedded chart.
@@ -2515,14 +2515,14 @@ extension DemoTransportTests {
         #expect(creatorIDs == Array(repeating: 721001, count: 4))
         #expect(modifierIDs == Array(repeating: 721002, count: 4))
         #expect((firstAction["id"] as? NSNumber)?.intValue == 721201)
-        #expect(firstAction["name"] as? String == "Harbor chart launch")
+        #expect(firstAction["name"] as? String == "Trial started")
         #expect((secondAction["id"] as? NSNumber)?.intValue == 721202)
-        #expect(secondAction["name"] as? String == "Harbor ledger refresh")
+        #expect(secondAction["name"] as? String == "Account created")
         #expect(journeySeries.compactMap { $0["name"] as? String } == [
-            "Harbor journey opened",
-            "Harbor journey completed",
-            "Harbor journey revisited",
-            "Harbor journey paused",
+            "Signed up",
+            "Created a project",
+            "Invited a teammate",
+            "Upgraded plan",
         ])
 
         let alertData = try await fixture(
@@ -2566,11 +2566,11 @@ extension DemoTransportTests {
         // fields the workflow actually reads.
         let firing = try #require(all.results.first { $0.state == .firing })
         #expect(firing.subscribedUsers.count == 3)
-        #expect(firing.deliverySummary.contains("Alex Example"))
+        #expect(firing.deliverySummary.contains("Alex Rivera"))
         let fixtureNow = try #require(Date("2026-01-15T12:00:00.000Z", strategy: .iso8601) as Date?)
         #expect(firing.isSnoozed(now: fixtureNow) == false)
         #expect(firing.id == "018f3300-0000-7000-8000-000000000801")
-        #expect(firing.name == "Harbor trials below floor")
+        #expect(firing.name == "Trial starts below target")
         #expect(firing.insightID == 710101)
 
         let snoozed = try #require(all.results.first { $0.state == .snoozed })
@@ -2584,7 +2584,7 @@ extension DemoTransportTests {
         )
         #expect(filtered.results.count == 2)
         #expect(filtered.results.first?.insightID == 710104)
-        #expect(filtered.results.first?.insightName == "Example constellation journey")
+        #expect(filtered.results.first?.insightName == "Activation funnel")
         // `count` has to move with `results`, or a caller learns to distrust both.
         #expect(filtered.count == 2)
 
@@ -2629,7 +2629,7 @@ extension DemoTransportTests {
         // exactly would decode as an alert watching nothing and telling nobody,
         // which is exactly the shape this asserts against.
         #expect(alert.insightID == 710101)
-        #expect(alert.insightName == "Example meteor report")
+        #expect(alert.insightName == "Trial starts")
         #expect(alert.subscribedUsers == ["Zadie Quell"])
         // Never evaluated, so nothing may claim it was.
         #expect(alert.lastValue == nil)

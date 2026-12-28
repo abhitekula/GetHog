@@ -8,7 +8,7 @@
       "uuid": "018f9000-0000-7000-8000-000000000144",
       "organization": "018f9000-0000-7000-8000-000000000356",
       "api_token": "example-token",
-      "name": "Example App metric 1033",
+      "name": "Storefront",
       "completed_snippet_onboarding": true,
       "has_completed_onboarding_for": {
         "product_analytics": true
@@ -23,7 +23,7 @@
       "uuid": "018f9a00-0000-7000-8000-000000000012",
       "organization": "018f9000-0000-7000-8000-000000000356",
       "api_token": "example-token",
-      "name": "Synthetic added Example App metric 1033",
+      "name": "Storefront staging",
       "completed_snippet_onboarding": true,
       "has_completed_onboarding_for": {
         "product_analytics": true

@@ -16,7 +16,7 @@ struct QueryResponseTests {
         // Results arrive as positional arrays, not objects, so values must be
         // resolved against the parallel `columns` array.
         let first = response.rows[0]
-        #expect(first.string("event") == "meteor_report_opened")
+        #expect(first.string("event") == "report_opened")
         #expect(first.string("distinct_id") == "person-example-meteor-201")
         #expect(first.string("$current_url") == "https://app.example.com/lab/meteor")
     }
@@ -33,7 +33,7 @@ struct QueryResponseTests {
         let events = response.rows.compactMap(EventRow.init(row:))
 
         #expect(events.count == 4)
-        #expect(events[0].event == "meteor_report_opened")
+        #expect(events[0].event == "report_opened")
         #expect(events[0].distinctID == "person-example-meteor-201")
         #expect(events[0].timestamp != nil)
     }

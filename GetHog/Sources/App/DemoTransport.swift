@@ -675,7 +675,7 @@ struct DemoTransport: HTTPTransport {
     // Deterministic fixture routing preserves the response shape and status for this case.
     private static let unresolvedFramesIssue = "018f3300-0000-7000-8000-000000000901"
 
-    /// The second row: `LedgerFetchFault`, `fetchHarborLedger` — matching
+    /// The second row: `InvoiceFetchError`, `fetchInvoices` — matching
     /// `exception_resolved_frame.json`'s description and function exactly. Body.
     private static let resolvedFrameIssue = "018f3300-0000-7000-8000-000000000902"
 
@@ -690,7 +690,7 @@ struct DemoTransport: HTTPTransport {
     /// `ExperimentExposureQuery` carries `experiment_name` as a string, while its
     /// `experiment_id` is a JSON number whose spelling on the wire is the
     /// encoder's business rather than something to key a route on.
-    private static let completedExperimentName = "Example export format trial"
+    private static let completedExperimentName = "Export format test"
 
     // Deterministic fixture routing preserves the response shape and status for this case.
     private static let secondDemoOrganization = "018f9000-0000-7000-8000-000000000443"

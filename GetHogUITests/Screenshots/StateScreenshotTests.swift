@@ -36,7 +36,7 @@ final class StateScreenshotTests: ScreenshotCase {
     /// reach. The fixture's array index is 5; the extra low-order weekly tile
     /// makes its displayed index 6, which is what `GETHOG_OPEN_TILE` accepts.
     private static let funnelTileIndex = "6"
-    /// `error_tracking.json`, first synthetic row: `HarborRenderFault`, status active — so
+    /// `error_tracking.json`, first synthetic row: `CheckoutRenderError`, status active — so
     /// the triage buttons drawn are "Resolve" and "Suppress".
     private static let errorIssue = "018f3300-0000-7000-8000-000000000901"
 
@@ -226,17 +226,17 @@ final class StateScreenshotTests: ScreenshotCase {
             },
             steps: [
                 ScreenshotStep("dashboard-hogql-gallery") { app in
-                    guard DemoLaunch.wait(for: app.navigationBars["Synthetic HogQL gallery"])
+                    guard DemoLaunch.wait(for: app.navigationBars["SQL chart gallery"])
                     else { return false }
                     return DemoLaunch.wait(
-                        for: self.elements(startingWith: "Synthetic result table", in: app)
+                        for: self.elements(startingWith: "Accounts by segment", in: app)
                         .firstMatch
                     )
                 },
                 ScreenshotStep("dashboard-hogql-gallery-charts") { app in
                     for _ in 0..<12 {
                         let chart = self.elements(
-                            startingWith: "Synthetic values over time",
+                            startingWith: "Requests over time",
                             in: app
                         ).firstMatch
                         if chart.exists, chart.isHittable {
@@ -252,7 +252,7 @@ final class StateScreenshotTests: ScreenshotCase {
                 ScreenshotStep("dashboard-hogql-gallery-states") { app in
                     for _ in 0..<20 {
                         let pending = self.elements(
-                            startingWith: "Synthetic pending result",
+                            startingWith: "Forecast",
                             in: app
                         ).firstMatch
                         if pending.exists, pending.isHittable {
@@ -328,8 +328,8 @@ final class StateScreenshotTests: ScreenshotCase {
             steps: [
                 ScreenshotStep("insight-funnel-detail") { app in
                     guard self.waitUntil({
-                        app.navigationBars["Example signup funnel by browser"].exists
-                            || app.staticTexts["Example signup funnel by browser"].exists
+                        app.navigationBars["Signup funnel by browser"].exists
+                            || app.staticTexts["Signup funnel by browser"].exists
                     }) else { return false }
                     return self.waitUntil {
                         app.buttons.matching(
@@ -361,10 +361,10 @@ final class StateScreenshotTests: ScreenshotCase {
                 ScreenshotStep("saved-insight-detail") { app in
                     guard DemoLaunch.wait(for: app.navigationBars["Insights"]) else { return false }
                     guard self.tapFirst(
-                        startingWith: "Example meteor report", in: app
+                        startingWith: "Trial starts", in: app
                     ) else { return false }
                     return self.waitUntil {
-                        app.navigationBars["Example meteor report"].exists
+                        app.navigationBars["Trial starts"].exists
                     }
                 }
             ]
@@ -457,9 +457,9 @@ final class StateScreenshotTests: ScreenshotCase {
     /// Opens the library's first insight, which both methods above start from.
     private func openDemoInsight(_ app: XCUIApplication) -> Bool {
         guard DemoLaunch.wait(for: app.navigationBars["Insights"]) else { return false }
-        guard tapFirst(startingWith: "Example meteor report", in: app)
+        guard tapFirst(startingWith: "Trial starts", in: app)
         else { return false }
-        return waitUntil { app.navigationBars["Example meteor report"].exists }
+        return waitUntil { app.navigationBars["Trial starts"].exists }
     }
 
     // MARK: - Sessions
@@ -501,9 +501,9 @@ final class StateScreenshotTests: ScreenshotCase {
                     self.openPlaylists(app)
                 },
                 ScreenshotStep("session-playlist-collection") { app in
-                    guard self.tapFirst(startingWith: "Example orbit overview", in: app)
+                    guard self.tapFirst(startingWith: "Onboarding sessions", in: app)
                     else { return false }
-                    return self.waitUntil { app.navigationBars["Example orbit overview"].exists }
+                    return self.waitUntil { app.navigationBars["Onboarding sessions"].exists }
                 },
             ]
         )
@@ -519,11 +519,11 @@ final class StateScreenshotTests: ScreenshotCase {
                 ScreenshotStep("session-playlist-saved-filter") { app in
                     guard self.openPlaylists(app) else { return false }
                     guard self.tapFirst(
-                        startingWith: "Example observatory console review", in: app
+                        startingWith: "Console errors", in: app
                     )
                     else { return false }
                     return self.waitUntil {
-                        app.navigationBars["Example observatory console review"].exists
+                        app.navigationBars["Console errors"].exists
                     }
                 },
             ]
@@ -582,7 +582,7 @@ final class StateScreenshotTests: ScreenshotCase {
             },
             steps: [
                 ScreenshotStep("error-issue-detail") { app in
-                    DemoLaunch.wait(for: app.navigationBars["HarborRenderFault"])
+                    DemoLaunch.wait(for: app.navigationBars["CheckoutRenderError"])
                 },
                 ScreenshotStep("error-stack-trace") { app in
                     self.scrollIntoView(app.staticTexts["Stack trace"], maximumSwipes: 14)
@@ -614,7 +614,7 @@ final class StateScreenshotTests: ScreenshotCase {
             steps: [
                 ScreenshotStep("survey-detail-sheet") { app in
                     guard DemoLaunch.wait(for: app.navigationBars["Surveys"]) else { return false }
-                    guard self.tapFirst(startingWith: "Example App metric 829", in: app)
+                    guard self.tapFirst(startingWith: "Onboarding feedback", in: app)
                     else { return false }
                     return self.waitUntil { app.buttons["Done"].exists }
                 }
@@ -655,7 +655,7 @@ final class StateScreenshotTests: ScreenshotCase {
                 ScreenshotStep("experiment-results-sheet") { app in
                     guard DemoLaunch.wait(for: app.navigationBars["Experiments"])
                     else { return false }
-                    guard self.tapFirst(startingWith: "Example cache strategy trial", in: app)
+                    guard self.tapFirst(startingWith: "Cache strategy test", in: app)
                     else { return false }
                     return self.waitUntil { app.buttons["Done"].exists }
                 },
@@ -772,7 +772,7 @@ final class StateScreenshotTests: ScreenshotCase {
             tab: "sessionSummaries",
             titled: "Summaries",
             named: "summary-detail",
-            row: "Reviewed the orbital dashboard, The user opened the orbital dashboard, compared telemetry, and refreshed a slow status widget before finishing the review., Friction reported",
+            row: "Reviewed the product dashboard, They opened the product dashboard, compared this week with last week, and refreshed a slow widget., Friction reported",
             scrolling: "gethog.session-summaries-list"
         )
     }
@@ -843,7 +843,7 @@ final class StateScreenshotTests: ScreenshotCase {
                     // scrolls, which is what reaches the named one.
                     for _ in 0..<12 {
                         let rows = app.buttons.matching(
-                            NSPredicate(format: "label BEGINSWITH %@", "Example comet explorers")
+                            NSPredicate(format: "label BEGINSWITH %@", "Power users")
                         )
                         for index in 0..<min(rows.count, 12) {
                             let row = rows.element(boundBy: index)
@@ -860,7 +860,7 @@ final class StateScreenshotTests: ScreenshotCase {
                 ScreenshotStep("cohort-definition") { app in
                     guard self.tapFirstRow(
                         in: app,
-                        startingWith: "Example comet explorers",
+                        startingWith: "Power users",
                         scrolling: "gethog.people-cohorts-list"
                     )
                     else { return false }
@@ -868,7 +868,7 @@ final class StateScreenshotTests: ScreenshotCase {
                     // the two devices do not produce the same one: on iPhone the
                     // detail is pushed and takes the bar, and on iPad it is the
                     // second column of a `NavigationSplitView`, where
-                    // `navigationBars["Example comet explorers"]` did not resolve —
+                    // `navigationBars["Power users"]` did not resolve —
                     // measured, the iPad sweep failed this step twice on a
                     // screen that had rendered. A rule card's accessibility
                     // label is the rule as one sentence (see
@@ -884,7 +884,7 @@ final class StateScreenshotTests: ScreenshotCase {
                     // screen that had rendered, and either one arriving is
                     // enough to say this is the cohort.
                     return self.waitUntil {
-                        app.navigationBars["Example comet explorers"].exists
+                        app.navigationBars["Power users"].exists
                             || app.descendants(matching: .any).matching(
                                 NSPredicate(
                                     format: "label CONTAINS %@", "Example key"
@@ -906,7 +906,7 @@ final class StateScreenshotTests: ScreenshotCase {
                     }
                     // Still the same screen: a swipe that popped it instead of
                     // scrolling it would photograph the list.
-                    return app.navigationBars["Example comet explorers"].exists
+                    return app.navigationBars["Power users"].exists
                         || app.descendants(matching: .any).matching(
                             NSPredicate(format: "label CONTAINS %@", "Person property plan")
                         ).firstMatch.exists
@@ -918,15 +918,15 @@ final class StateScreenshotTests: ScreenshotCase {
                     _ = self.popToRoot(app, titled: "People")
                     guard self.tapFirstRow(
                         in: app,
-                        startingWith: "Example launch-day visitors",
+                        startingWith: "Launch-day visitors",
                         scrolling: "gethog.people-cohorts-list"
                     ) else { return false }
                     // The unrenderable state's own sentence, for the same
                     // reason the step above waits on content: this screen is a
                     // push on one device and a column on the other.
                     return self.waitUntil {
-                        app.navigationBars["Example launch-day visitors"].exists
-                            || app.staticTexts["Example launch-day visitors"].exists
+                        app.navigationBars["Launch-day visitors"].exists
+                            || app.staticTexts["Launch-day visitors"].exists
                             || app.descendants(matching: .any).matching(
                                 NSPredicate(
                                     format: "label CONTAINS %@", "SQL query rather than by filters"
@@ -946,7 +946,7 @@ final class StateScreenshotTests: ScreenshotCase {
             tab: "flags",
             titled: "Flags",
             named: "flag-detail",
-            row: "example-navigation"
+            row: "new-onboarding"
         )
     }
 

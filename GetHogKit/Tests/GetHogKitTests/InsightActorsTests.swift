@@ -289,12 +289,12 @@ struct ActorsPageTests {
         #expect(actor.id == "018f9000-0000-7000-8000-000000000114")
         #expect(actor.isUnresolved == false)
         #expect(actor.isIdentified)
-        #expect(actor.name == "Example App metric 483")
+        #expect(actor.name == "Dana Whitfield")
         #expect(actor.email == "alex+0041@example.com")
         #expect(actor.distinctIDs.count == 5)
         #expect(actor.createdAt != nil)
-        #expect(actor.displayName == "Example App metric 483")
-        #expect(actor.initials == "EA")
+        #expect(actor.displayName == "Dana Whitfield")
+        #expect(actor.initials == "DW")
     }
 
     @Test("decodes the unresolved shape, which has no properties at all")

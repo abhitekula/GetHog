@@ -10,7 +10,7 @@ struct SignalGrammarDashboardTests {
     func dashboardSearchFiltersRecentCandidates() throws {
         let data = Data(#"""
         {"results":[
-          {"id":725101,"name":"Example App metric 33","pinned":true,"last_refresh":"2026-07-31T12:00:00Z"},
+          {"id":725101,"name":"Product overview","pinned":true,"last_refresh":"2026-07-31T12:00:00Z"},
           {"id":725102,"name":"Activation","pinned":false,"last_refresh":"2026-07-30T12:00:00Z"}
         ]}
         """#.utf8)

@@ -294,7 +294,7 @@ final class MacWindowRestorationTests: XCTestCase {
             "The dashboard tear-off never rendered the selected dashboard."
         )
         let dashboardWindow = app.windows.matching(
-            NSPredicate(format: "label CONTAINS %@", "Example App metric 33")
+            NSPredicate(format: "label CONTAINS %@", "Product overview")
         ).firstMatch
         XCTAssertTrue(DemoLaunch.wait(for: dashboardWindow, timeout: 5))
         XCTAssertEqual(dashboardWindow.frame.width, 1_000, accuracy: 3)
@@ -304,7 +304,7 @@ final class MacWindowRestorationTests: XCTestCase {
 
         app.typeKey("3", modifierFlags: .command)
         DemoLaunch.settle(app)
-        guard let recording = DemoLaunch.waitForContent(containing: "Alex Example", in: app) else {
+        guard let recording = DemoLaunch.waitForContent(containing: "Alex Rivera", in: app) else {
             return XCTFail("The demo recording row never appeared.")
         }
         recording.rightClick()
@@ -316,7 +316,7 @@ final class MacWindowRestorationTests: XCTestCase {
             "The recording tear-off created no second window."
         )
         let personWindow = app.windows.matching(
-            NSPredicate(format: "label CONTAINS %@", "Alex Example")
+            NSPredicate(format: "label CONTAINS %@", "Alex Rivera")
         ).firstMatch
         XCTAssertTrue(
             DemoLaunch.wait(for: personWindow, timeout: 30),

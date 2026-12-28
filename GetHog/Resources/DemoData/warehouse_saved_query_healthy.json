@@ -3,11 +3,11 @@
   "deleted": false,
   "name": "example_comet_plan_summary",
   "created_by": {
-    "first_name": "Alex Example",
+    "first_name": "Alex Rivera",
     "email": "alex+0157@example.com"
   },
   "created_at": "2026-01-24T02:17:23.456Z",
-  "description": "Tracks fictional Example App behavior for deterministic client coverage.",
+  "description": "Reviewed weekly by the product team.",
   "sync_frequency": "1hour",
   "sync_frequency_managed_by_dag": true,
   "columns": [

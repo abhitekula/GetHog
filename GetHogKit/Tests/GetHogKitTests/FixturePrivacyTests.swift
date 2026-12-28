@@ -185,10 +185,10 @@ enum FixturePrivacyScanner {
         "example_filter_applied", "example_nebula_exported", "example_observation_shared",
         "example_orbit_viewed", "example_session_replayed", "example_star_chart_saved",
         "example_telescope_focused",
-        "harbor_dashboard_opened", "harbor_filter_changed", "harbor_help_opened",
-        "harbor_note_saved", "harbor_report_downloaded",
-        "harbor_search_run", "harbor_widget_pinned", "meteor_export_requested",
-        "meteor_filter_applied", "meteor_report_opened", "survey abandoned",
+        "dashboard_opened", "filter_changed", "help_opened",
+        "note_saved", "report_downloaded",
+        "search_run", "widget_pinned", "export_requested",
+        "filter_applied", "report_opened", "survey abandoned",
         "survey dismissed", "survey sent",
     ]
     private static let positionalEventColumns: Set<String> = ["event", "events"]

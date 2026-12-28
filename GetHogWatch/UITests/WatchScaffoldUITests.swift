@@ -12,7 +12,7 @@ final class WatchScaffoldUITests: XCTestCase {
     func testDemoShellRendersTheHeadlineMetric() {
         let app = DemoLaunch.launch()
         XCTAssertTrue(
-            DemoLaunch.wait(for: app.staticTexts["Example daily engagement"], timeout: 30)
+            DemoLaunch.wait(for: app.staticTexts["Daily signups"], timeout: 30)
         )
     }
 

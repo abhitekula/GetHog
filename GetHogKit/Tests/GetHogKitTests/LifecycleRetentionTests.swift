@@ -26,12 +26,12 @@ struct LifecycleTests {
         guard case .lifecycle(let series) = dashboard.tiles[2].renderModel else { return }
 
         let dormant = try #require(series.first { $0.status == .dormant })
-        #expect(dormant.total == -52.7)
+        #expect(dormant.total == -183)
         #expect(dormant.points.allSatisfy { $0.value <= 0 })
 
         // Churn is a loss, so it must not be summed with growth as though positive.
         let returning = try #require(series.first { $0.status == .returning })
-        #expect(returning.total == 52.7)
+        #expect(returning.total == 1_633)
     }
 
     @Test("maps an unrecognised status without dropping the series")
@@ -56,11 +56,11 @@ struct RetentionTests {
             return
         }
 
-        #expect(grid.cohorts.count == 2)
-        #expect(grid.cohorts[0].label == "Example App segment 67")
+        #expect(grid.cohorts.count == 11)
+        #expect(grid.cohorts[0].label == "Day 0")
         #expect(grid.cohorts[0].counts.count == 11)
-        #expect(grid.cohorts[0].counts[0] == 372.7)
-        #expect(grid.cohorts[0].counts[1] == 4.7)
+        #expect(grid.cohorts[0].counts[0] == 212)
+        #expect(grid.cohorts[0].counts[1] == 100)
         #expect(grid.cohorts[0].date != nil)
     }
 
@@ -71,7 +71,7 @@ struct RetentionTests {
 
         let first = grid.cohorts[0]
         #expect(first.rate(at: 0) == 1.0)
-        #expect(abs(first.rate(at: 1) - (4.7 / 372.7)) < 0.0001)
+        #expect(abs(first.rate(at: 1) - (100.0 / 212)) < 0.0001)
 
         // A cohort with a zero base must not divide by zero.
         let empty = RetentionCohort(label: "Empty", date: nil, counts: [0, 0])

@@ -16,7 +16,7 @@ final class MacNavigationTests: XCTestCase {
     }
 
     /// The pinned first row of `dashboards_list.json`, which leads the list.
-    private let firstDashboardTitle = "Example App metric 33"
+    private let firstDashboardTitle = "Product overview"
 
     // MARK: - Queries
 
@@ -86,9 +86,9 @@ final class MacNavigationTests: XCTestCase {
         let app = DemoLaunch.launch()
 
         let screens: [(tab: String, fixtureText: String)] = [
-            ("Events", "meteor_report_opened"),
-            ("Sessions", "Alex Example"),
-            ("Flags", "example-navigation"),
+            ("Events", "report_opened"),
+            ("Sessions", "Alex Rivera"),
+            ("Flags", "new-onboarding"),
             ("Dashboards", firstDashboardTitle),
         ]
         for screen in screens {
@@ -191,8 +191,8 @@ final class MacNavigationTests: XCTestCase {
         let app = DemoLaunch.launch()
 
         openSidebarItem("Insights", in: app)
-        guard let row = DemoLaunch.waitForContent(containing: "Example meteor report", in: app) else {
-            return XCTFail("The Insights list never offered Example meteor report.")
+        guard let row = DemoLaunch.waitForContent(containing: "Trial starts", in: app) else {
+            return XCTFail("The Insights list never offered Trial starts.")
         }
         row.rightClick()
 
@@ -207,8 +207,8 @@ final class MacNavigationTests: XCTestCase {
         let app = DemoLaunch.launch()
 
         openSidebarItem("Events", in: app)
-        guard let row = DemoLaunch.waitForContent(containing: "meteor_report_opened", in: app) else {
-            return XCTFail("The Events list never offered meteor_report_opened.")
+        guard let row = DemoLaunch.waitForContent(containing: "report_opened", in: app) else {
+            return XCTFail("The Events list never offered report_opened.")
         }
         row.rightClick()
 
@@ -248,7 +248,7 @@ final class MacNavigationTests: XCTestCase {
     }
 
     /// The pinned first row of `session_recordings.json`.
-    private static let firstRecordingPerson = "Alex Example"
+    private static let firstRecordingPerson = "Alex Rivera"
 
     private func assertExternalActionsAreAbsent(in app: XCUIApplication) {
         XCTAssertFalse(app.menuItems["Copy link"].exists)

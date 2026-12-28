@@ -61,7 +61,7 @@ final class DemotedScreenDetailTests: XCTestCase {
     }
 
     /// The first row of `feature_flags.json`'s list as the screen sorts it.
-    private static let flagKey = "example-chart-density"
+    private static let flagKey = "checkout-redesign"
 
     /// The other three split views that can now be demoted.
     ///
@@ -102,7 +102,7 @@ final class DemotedScreenDetailTests: XCTestCase {
         XCTAssertTrue(DemoLaunch.wait(for: app.navigationBars["Events"]))
         XCTAssertTrue(app.tabBars.firstMatch.exists, "The Max-size iPhone did not start in compact width.")
 
-        let eventName = "meteor_report_opened"
+        let eventName = "report_opened"
         let row = app.cells.buttons
             .matching(NSPredicate(format: "label BEGINSWITH %@", eventName))
             .firstMatch

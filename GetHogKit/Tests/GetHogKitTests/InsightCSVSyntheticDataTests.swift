@@ -124,7 +124,7 @@ struct InsightCSVSyntheticDataTests {
         let tiles = try #require(dashboard["tiles"] as? [[String: Any]])
         let insight = try #require(
             tiles.compactMap { $0["insight"] as? [String: Any] }
-                .first { $0["name"] as? String == "Example signup funnel by browser" }
+                .first { $0["name"] as? String == "Signup funnel by browser" }
         )
         let query = try #require(insight["query"] as? [String: Any])
         let source = try #require(query["source"] as? [String: Any])

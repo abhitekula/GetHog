@@ -64,7 +64,7 @@ struct MetricFromTileTests {
 
     @Test("a time series is the one shape entitled to a comparison")
     func timeSeries() throws {
-        let tile = try Self.tile(named: "Example daily engagement")
+        let tile = try Self.tile(named: "Daily signups")
         let metric = try #require(SharedSnapshot.Metric(tile: tile, dashboardID: 9))
 
         guard case .timeSeries(let series, _) = tile.renderModel,
@@ -115,7 +115,7 @@ struct MetricFromTileTests {
 
     @Test("a bar value takes the top bar, and its label is the unit")
     func barValue() throws {
-        let tile = try Self.tile(named: "Example App metric 79")
+        let tile = try Self.tile(named: "Signups by channel")
         let metric = try #require(SharedSnapshot.Metric(tile: tile, dashboardID: 9))
 
         guard case .barValue(let bars) = tile.renderModel, let top = bars.first else {
@@ -132,7 +132,7 @@ struct MetricFromTileTests {
 
     @Test("a funnel headline carries no comparison, because a funnel has none")
     func funnel() throws {
-        let tile = try Self.tile(named: "Example signup funnel by browser")
+        let tile = try Self.tile(named: "Signup funnel by browser")
         let metric = try #require(SharedSnapshot.Metric(tile: tile, dashboardID: 9))
 
         guard case .funnel(let groups) = tile.renderModel,
@@ -161,7 +161,7 @@ struct MetricFromTileTests {
         // Retention grids, lifecycle bands, stickiness curves and path graphs
         // have no one number, and picking one would be an invention rather
         // than a reduction.
-        for name in ["Example App metric 58", "Example App metric 64"] {
+        for name in ["User lifecycle", "Daily retention"] {
             let tile = try Self.tile(named: name)
             #expect(SharedSnapshot.Metric(tile: tile, dashboardID: 9) == nil, "\(name)")
         }
@@ -178,7 +178,7 @@ struct MetricFromTileTests {
         // `nil` means "which dashboard this came from is not known", which
         // routes to the dashboards home. It must stay expressible: a caller
         // reducing a lone insight has no dashboard to name.
-        let tile = try Self.tile(named: "Example daily engagement")
+        let tile = try Self.tile(named: "Daily signups")
         let metric = try #require(SharedSnapshot.Metric(tile: tile, dashboardID: nil))
         #expect(metric.dashboardID == nil)
     }

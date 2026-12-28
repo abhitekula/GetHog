@@ -6,7 +6,7 @@ final class HogQLDashboardTests: XCTestCase {
     func testEveryHogQLDisplayAndIndependentEmptyStatesRender() {
         let app = DemoLaunch.launch(openURL: "gethog://dashboard/\(Self.dashboardID)")
         XCTAssertTrue(
-            DemoLaunch.wait(for: app.navigationBars["Synthetic HogQL gallery"]),
+            DemoLaunch.wait(for: app.navigationBars["SQL chart gallery"]),
             "The synthetic HogQL dashboard never loaded."
         )
 
@@ -21,16 +21,16 @@ final class HogQLDashboardTests: XCTestCase {
         )
 
         let expectedInsightTitles = [
-            "Synthetic result table",
-            "Synthetic values over time",
-            "Synthetic area trend",
-            "Synthetic grouped bars",
-            "Synthetic stacked bars",
-            "Synthetic share pie",
-            "Synthetic channel heatmap",
-            "Synthetic headline value",
-            "Synthetic empty result",
-            "Synthetic pending result",
+            "Accounts by segment",
+            "Requests over time",
+            "Active accounts",
+            "Emails by segment",
+            "Email engagement",
+            "Plan share",
+            "Visits by region and channel",
+            "Total requests",
+            "Refunds this week",
+            "Forecast",
         ]
         for title in expectedInsightTitles {
             let tile = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch
@@ -41,12 +41,12 @@ final class HogQLDashboardTests: XCTestCase {
         }
 
         let empty = app.buttons.matching(
-            NSPredicate(format: "label BEGINSWITH %@", "Synthetic empty result")
+            NSPredicate(format: "label BEGINSWITH %@", "Refunds this week")
         ).firstMatch
         XCTAssertTrue(empty.label.contains("completed with no rows"), empty.label)
 
         let pending = app.buttons.matching(
-            NSPredicate(format: "label BEGINSWITH %@", "Synthetic pending result")
+            NSPredicate(format: "label BEGINSWITH %@", "Forecast")
         ).firstMatch
         // A tile PostHog has not computed is computed as it comes into view,
         // so the label is either the pending state or, a moment later, the
@@ -61,12 +61,12 @@ final class HogQLDashboardTests: XCTestCase {
     func testCompactResultTableDoesNotTrapDashboardScrolling() {
         let app = DemoLaunch.launch(openURL: "gethog://dashboard/\(Self.dashboardID)")
         XCTAssertTrue(
-            DemoLaunch.wait(for: app.navigationBars["Synthetic HogQL gallery"]),
+            DemoLaunch.wait(for: app.navigationBars["SQL chart gallery"]),
             "The synthetic HogQL dashboard never loaded."
         )
 
         let table = app.buttons.matching(
-            NSPredicate(format: "label BEGINSWITH %@", "Synthetic result table")
+            NSPredicate(format: "label BEGINSWITH %@", "Accounts by segment")
         ).firstMatch
         XCTAssertTrue(DemoLaunch.wait(for: table), "The compact result table never rendered.")
         let initialY = table.frame.minY
@@ -82,13 +82,13 @@ final class HogQLDashboardTests: XCTestCase {
     func testCompactResultTableScrollsHorizontallyWithoutOpeningInsight() {
         let app = DemoLaunch.launch(openURL: "gethog://dashboard/\(Self.dashboardID)")
         XCTAssertTrue(
-            DemoLaunch.wait(for: app.navigationBars["Synthetic HogQL gallery"]),
+            DemoLaunch.wait(for: app.navigationBars["SQL chart gallery"]),
             "The synthetic HogQL dashboard never loaded."
         )
 
         let table = app.scrollViews["gethog.hogql-result-table"].firstMatch
         let tile = app.buttons.matching(
-            NSPredicate(format: "label BEGINSWITH %@", "Synthetic result table")
+            NSPredicate(format: "label BEGINSWITH %@", "Accounts by segment")
         ).firstMatch
         let trailingColumn = app.staticTexts["gethog.hogql-table.column.11"].firstMatch
         XCTAssertTrue(DemoLaunch.wait(for: table), "The compact table scroll view never rendered.")

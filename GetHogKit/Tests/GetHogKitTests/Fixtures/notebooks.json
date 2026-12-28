@@ -14,7 +14,7 @@
         "uuid": "018f0000-0000-7000-8000-000000000101",
         "distinct_id": "person-example-001",
         "first_name": "Alex",
-        "last_name": "Example",
+        "last_name": "Rivera",
         "email": "sample.analyst@example.com",
         "is_email_verified": true
       },
@@ -24,7 +24,7 @@
         "uuid": "018f0000-0000-7000-8000-000000000101",
         "distinct_id": "person-example-001",
         "first_name": "Alex",
-        "last_name": "Example",
+        "last_name": "Rivera",
         "email": "sample.analyst@example.com",
         "is_email_verified": true
       },

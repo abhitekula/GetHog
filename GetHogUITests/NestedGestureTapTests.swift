@@ -264,15 +264,15 @@ final class NestedGestureTapTests: XCTestCase {
 
     /// `TimelineRowView` — the row's own toggle, on the first tap it ever gets.
     ///
-    /// The `harbor_report_downloaded` row is a named fictional custom event,
+    /// The `report_downloaded` row is a named fictional custom event,
     /// which makes it addressable without an index.
     func testTimelineRowExpandsOnFirstTap() {
         let app = launchReplay()
         let row = app.buttons
-            .matching(NSPredicate(format: "label BEGINSWITH %@", "harbor_report_downloaded,"))
+            .matching(NSPredicate(format: "label BEGINSWITH %@", "report_downloaded,"))
             .firstMatch
         XCTAssertTrue(reveal(row, in: app), "The harbor report timeline row never came into reach.")
-        guard let container = rowContainer(around: "harbor_report_downloaded,", in: app) else {
+        guard let container = rowContainer(around: "report_downloaded,", in: app) else {
             return XCTFail("No container was found around the harbor report row.")
         }
         let before = container.frame.height
@@ -323,9 +323,9 @@ final class NestedGestureTapTests: XCTestCase {
         // A *second* tap, and it is measuring the opposite thing: whether the
         // touch above left the row's own gesture dead. That is the tile's failure
         // mode, and it is only visible after the control has been used once.
-        guard let container = rowContainer(around: "harbor_report_downloaded,", in: app) else { return }
+        guard let container = rowContainer(around: "report_downloaded,", in: app) else { return }
         let before = container.frame.height
-        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "harbor_report_downloaded,"))
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "report_downloaded,"))
             .firstMatch.tap()
         let after = waitForGrowth(of: container, beyond: before)
         XCTAssertGreaterThan(

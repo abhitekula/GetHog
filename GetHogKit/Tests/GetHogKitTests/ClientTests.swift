@@ -571,7 +571,7 @@ struct ClientTests {
         let page: Page<FeatureFlag> = try await client.send(
             Endpoint(path: "/api/projects/1001/feature_flags/", category: .crud)
         )
-        #expect(page.results.first?.key == "example-navigation")
+        #expect(page.results.first?.key == "new-onboarding")
     }
 
     @Test("URL loading errors retain the Foundation error code")

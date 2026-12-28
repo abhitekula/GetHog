@@ -5,8 +5,8 @@
   "results": [
     {
       "id": 730004,
-      "name": "Example comet explorers",
-      "description": "Tracks fictional Example App behavior for deterministic client coverage.",
+      "name": "Power users",
+      "description": "Reviewed weekly by the product team.",
       "groups": [],
       "deleted": false,
       "filters": {
@@ -220,8 +220,8 @@
     },
     {
       "id": 730081,
-      "name": "Example nebula report readers",
-      "description": "Tracks fictional Example App behavior for deterministic client coverage.",
+      "name": "Report readers",
+      "description": "Reviewed weekly by the product team.",
       "groups": [],
       "deleted": false,
       "filters": {
@@ -355,8 +355,8 @@
     },
     {
       "id": 730082,
-      "name": "Example atlas beta testers",
-      "description": "Tracks fictional Example App behavior for deterministic client coverage.",
+      "name": "Beta testers",
+      "description": "Reviewed weekly by the product team.",
       "groups": [],
       "deleted": false,
       "filters": {
@@ -412,8 +412,8 @@
     },
     {
       "id": 730083,
-      "name": "Example sandbox power users",
-      "description": "Tracks fictional Example App behavior for deterministic client coverage.",
+      "name": "Trial accounts",
+      "description": "Reviewed weekly by the product team.",
       "groups": [],
       "deleted": false,
       "filters": null,
@@ -435,8 +435,8 @@
     },
     {
       "id": 730084,
-      "name": "Example launch-day visitors",
-      "description": "Fictional analytical cohort defined by a deterministic demo query.",
+      "name": "Launch-day visitors",
+      "description": "Built from a SQL query over recent events.",
       "groups": [],
       "deleted": false,
       "filters": {
@@ -470,8 +470,8 @@
     },
     {
       "id": 730085,
-      "name": "Example lunar export reviewers",
-      "description": "Tracks fictional Example App behavior for deterministic client coverage.",
+      "name": "Export users",
+      "description": "Reviewed weekly by the product team.",
       "groups": [],
       "deleted": false,
       "filters": {

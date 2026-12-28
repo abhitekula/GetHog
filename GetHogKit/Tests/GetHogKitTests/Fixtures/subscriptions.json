@@ -9,7 +9,7 @@
       "dashboard": null,
       "insight": 700201,
       "insight_short_id": "example-trial-starts",
-      "resource_name": "Example meteor report",
+      "resource_name": "Trial starts",
       "target_type": "email",
       "target_value": "sample.analyst@example.com",
       "frequency": "weekly",
@@ -27,7 +27,7 @@
         "id": 700001,
         "uuid": "018f0000-0000-7000-8000-000000000101",
         "first_name": "Alex",
-        "last_name": "Example",
+        "last_name": "Rivera",
         "email": "sample.analyst@example.com"
       },
       "deleted": false,

@@ -27,7 +27,7 @@ final class MacSearchSheetTests: XCTestCase {
 
     /// `surveys.json`'s name for that same id, which is what the loaded sheet
     /// titles itself with.
-    private let loadedSurveyName = "Example App metric 829"
+    private let loadedSurveyName = "Onboarding feedback"
 
     /// A sentence only `SurveyDetailSheet` writes, so "the survey loaded" cannot
     /// be satisfied by the search row still being on screen behind the sheet.

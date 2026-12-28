@@ -61,7 +61,7 @@ struct CommentTests {
     func nullAuthor() throws {
         let page = try Page<Comment>.decode(from: Fixture.data("comments.json"))
         let orphan = try #require(page.results.first { $0.authorName == nil })
-        #expect(orphan.content.hasPrefix("Example Company"))
+        #expect(orphan.content.hasPrefix("Activation is up"))
         // Named for what it is, rather than left blank or given a fake name.
         #expect(orphan.displayAuthor == "PostHog")
     }
@@ -103,7 +103,7 @@ struct CommentTests {
     func unknownType() throws {
         let page = try Page<Comment>.decode(from: Fixture.data("comments.json"))
         let reaction = try #require(page.results.first { $0.type == .unknown("emoji_reaction") })
-        #expect(reaction.content == "Example Company reviewed a fictional activation signal and recorded the follow-up.")
+        #expect(reaction.content == "Activation is up since the new onboarding shipped. Rolling it out to everyone next.")
         #expect(reaction.type == .unknown("emoji_reaction"))
         #expect(reaction.type.title == "Emoji reaction")
     }

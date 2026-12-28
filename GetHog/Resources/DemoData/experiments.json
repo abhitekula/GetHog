@@ -11,16 +11,16 @@
       "is_legacy": false,
       "user_access_level": "editor",
       "id": 71101,
-      "name": "Example cache strategy trial",
-      "description": "Compares fictional cache guidance in the deterministic demo.",
+      "name": "Cache strategy test",
+      "description": "Does guided cache setup lead to more completed checkouts?",
       "start_date": "2026-01-27T09:14:00.000Z",
       "end_date": null,
-      "feature_flag_key": "example-cache-strategy",
+      "feature_flag_key": "cache-strategy",
       "feature_flag": {
         "id": 73101,
         "team_id": 1001,
-        "name": "Example cache strategy trial",
-        "key": "example-cache-strategy",
+        "name": "Cache strategy test",
+        "key": "cache-strategy",
         "active": true,
         "deleted": false,
         "ensure_experience_continuity": false,
@@ -41,8 +41,8 @@
                 "rollout_percentage": 53
               },
               {
-                "key": "synthetic-observer-71101",
-                "name": "Synthetic observer",
+                "key": "holdout-71101",
+                "name": "Holdout",
                 "rollout_percentage": 0
               }
             ]
@@ -84,16 +84,16 @@
       "is_legacy": false,
       "user_access_level": "editor",
       "id": 71102,
-      "name": "Example onboarding hints trial",
-      "description": "Compares fictional onboarding hints in the deterministic demo.",
+      "name": "Onboarding hints test",
+      "description": "Do hints help new accounts finish setup?",
       "start_date": null,
       "end_date": null,
-      "feature_flag_key": "example-onboarding-hints",
+      "feature_flag_key": "onboarding-hints",
       "feature_flag": {
         "id": 73102,
         "team_id": 1001,
-        "name": "Example onboarding hints trial",
-        "key": "example-onboarding-hints",
+        "name": "Onboarding hints test",
+        "key": "onboarding-hints",
         "active": false,
         "deleted": false,
         "ensure_experience_continuity": false,
@@ -119,8 +119,8 @@
                 "rollout_percentage": 41
               },
               {
-                "key": "synthetic-observer-71102",
-                "name": "Synthetic observer",
+                "key": "holdout-71102",
+                "name": "Holdout",
                 "rollout_percentage": 0
               }
             ]
@@ -159,16 +159,16 @@
       "is_legacy": false,
       "user_access_level": "editor",
       "id": 71103,
-      "name": "Example export format trial",
-      "description": "Compares fictional export formats in the deterministic demo.",
+      "name": "Export format test",
+      "description": "Do more people finish a focused export?",
       "start_date": "2026-01-11T10:02:00.000Z",
       "end_date": "2026-01-24T18:41:00.000Z",
-      "feature_flag_key": "example-export-format",
+      "feature_flag_key": "export-format",
       "feature_flag": {
         "id": 73103,
         "team_id": 1001,
-        "name": "Example export format trial",
-        "key": "example-export-format",
+        "name": "Export format test",
+        "key": "export-format",
         "active": false,
         "deleted": false,
         "ensure_experience_continuity": true,
@@ -189,8 +189,8 @@
                 "rollout_percentage": 54
               },
               {
-                "key": "synthetic-observer-71103",
-                "name": "Synthetic observer",
+                "key": "holdout-71103",
+                "name": "Holdout",
                 "rollout_percentage": 0
               }
             ]
@@ -213,7 +213,7 @@
       "updated_at": "2026-01-26T12:52:00.000Z",
       "type": "web",
       "conclusion": "won",
-      "conclusion_comment": "Focused export completed the fictional flow more often.",
+      "conclusion_comment": "More people finished the focused export.",
       "status": "stopped"
     },
     {
@@ -224,16 +224,16 @@
       "is_legacy": false,
       "user_access_level": "editor",
       "id": 71104,
-      "name": "Example notification cadence trial",
-      "description": "Records a fictional notification cadence comparison.",
+      "name": "Notification cadence test",
+      "description": "Daily or weekly notification emails?",
       "start_date": "2026-01-02T07:31:00.000Z",
       "end_date": "2026-01-18T20:06:00.000Z",
-      "feature_flag_key": "example-notification-cadence",
+      "feature_flag_key": "notification-cadence",
       "feature_flag": {
         "id": 73104,
         "team_id": 1001,
-        "name": "Example notification cadence trial",
-        "key": "example-notification-cadence",
+        "name": "Notification cadence test",
+        "key": "notification-cadence",
         "active": false,
         "deleted": false,
         "ensure_experience_continuity": false,
@@ -254,8 +254,8 @@
                 "rollout_percentage": 56
               },
               {
-                "key": "synthetic-observer-71104",
-                "name": "Synthetic observer",
+                "key": "holdout-71104",
+                "name": "Holdout",
                 "rollout_percentage": 0
               }
             ]
@@ -278,7 +278,7 @@
       "updated_at": "2026-01-21T09:43:00.000Z",
       "type": "product",
       "conclusion": "inconclusive",
-      "conclusion_comment": "The fictional cadence variants remained too close to call.",
+      "conclusion_comment": "The two cadences were too close to call.",
       "status": "stopped"
     }
   ]

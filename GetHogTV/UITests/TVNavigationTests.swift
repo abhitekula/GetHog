@@ -6,9 +6,9 @@ final class TVNavigationTests: XCTestCase {
     func testSidebarRowsTakeFocusAndReachTheirScreens() {
         let destinations = [
             ("Insights", "Insights"),
-            ("Events", "meteor_report_opened"),
-            ("Sessions", "Alex Example,"),
-            ("Flags", "example-navigation")
+            ("Events", "report_opened"),
+            ("Sessions", "Alex Rivera,"),
+            ("Flags", "new-onboarding")
         ]
 
         for (title, fixture) in destinations {
@@ -34,8 +34,8 @@ final class TVNavigationTests: XCTestCase {
             DemoLaunch.wait(for: app.staticTexts.matching(
                 NSPredicate(
                     format: "label CONTAINS %@ OR value CONTAINS %@",
-                    "Example App metric 33",
-                    "Example App metric 33"
+                    "Product overview",
+                    "Product overview"
                 )
             ).firstMatch, timeout: 60),
             "The walk to Settings did not start on the rendered Dashboards screen."
@@ -49,7 +49,7 @@ final class TVNavigationTests: XCTestCase {
         let app = DemoLaunch.launch()
         TVSidebar.select("Flags", in: app)
         let flag = app.descendants(matching: .any).matching(
-            NSPredicate(format: "label BEGINSWITH %@", "example-navigation")
+            NSPredicate(format: "label BEGINSWITH %@", "new-onboarding")
         ).firstMatch
 
         XCTAssertTrue(DemoLaunch.wait(for: flag, timeout: 60))
@@ -58,7 +58,7 @@ final class TVNavigationTests: XCTestCase {
         XCTAssertEqual(DemoLaunch.elements(labelled: "Keep a flag to hand", in: app).count, 0)
         // Right leaves the sidebar for the list. The combined row container
         // does not report `hasFocus` reliably on tvOS, so walk the deterministic
-        // demo ordering: the fourth Down lands on `example-navigation`, and the
+        // demo ordering: the fourth Down lands on `new-onboarding`, and the
         // detail title below is the navigation oracle.
         TVRemote.press(.right)
         TVRemote.press(.down, times: 4)
@@ -69,8 +69,8 @@ final class TVNavigationTests: XCTestCase {
         let exactDetailTitles = app.staticTexts.matching(
             NSPredicate(
                 format: "label == %@ OR value == %@",
-                "example-navigation",
-                "example-navigation"
+                "new-onboarding",
+                "new-onboarding"
             )
         )
         let flagsLabels = app.staticTexts.matching(
@@ -127,7 +127,7 @@ final class TVNavigationTests: XCTestCase {
         let app = DemoLaunch.launch()
         TVSidebar.select("Events", in: app)
 
-        XCTAssertTrue(DemoLaunch.wait(for: app.staticTexts["meteor_report_opened"], timeout: 60))
+        XCTAssertTrue(DemoLaunch.wait(for: app.staticTexts["report_opened"], timeout: 60))
         XCTAssertEqual(DemoLaunch.elements(labelled: "Saved filters", in: app).count, 0)
         XCTAssertEqual(DemoLaunch.elements(labelled: "Save current filters", in: app).count, 0)
     }
@@ -139,11 +139,11 @@ final class TVFocusChromeTests: XCTestCase {
         let app = DemoLaunch.launch()
         TVSidebar.select("Insights", in: app)
         XCTAssertTrue(
-            DemoLaunch.wait(for: app.staticTexts["Example meteor report"], timeout: 60),
+            DemoLaunch.wait(for: app.staticTexts["Trial starts"], timeout: 60),
             "Insights never rendered its deterministic first row."
         )
 
-        let firstInsight = app.staticTexts["Example meteor report"]
+        let firstInsight = app.staticTexts["Trial starts"]
         let focusedInsightRow = XCUIScreen.main.screenshot()
         try expectReadableText(
             firstInsight,
@@ -193,11 +193,11 @@ final class TVFocusChromeTests: XCTestCase {
         let funnelsTrigger = exactElement("Insight kind: Funnels", in: app)
         XCTAssertTrue(DemoLaunch.wait(for: funnelsTrigger), "Choosing Funnels did not update the filter label.")
         XCTAssertTrue(
-            DemoLaunch.wait(for: app.staticTexts["Example constellation journey"], timeout: 10),
+            DemoLaunch.wait(for: app.staticTexts["Activation funnel"], timeout: 10),
             "Choosing Funnels did not render the deterministic funnel insight."
         )
         XCTAssertTrue(
-            DemoLaunch.wait(timeout: 10) { !app.staticTexts["Example meteor report"].exists },
+            DemoLaunch.wait(timeout: 10) { !app.staticTexts["Trial starts"].exists },
             "Choosing Funnels left a Trends insight in the filtered list."
         )
         DemoLaunch.settle(app)
@@ -234,7 +234,7 @@ final class TVFocusChromeTests: XCTestCase {
         TVSidebar.select("Sessions", in: app)
         XCTAssertTrue(
             DemoLaunch.wait(for: app.staticTexts.matching(
-                NSPredicate(format: "label BEGINSWITH %@", "Alex Example,")
+                NSPredicate(format: "label BEGINSWITH %@", "Alex Rivera,")
             ).firstMatch, timeout: 60),
             "Sessions never rendered its deterministic first row."
         )
@@ -684,7 +684,7 @@ final class TVDashboardPresentationTests: XCTestCase {
     func testDashboardDetailHasOneNativeReturnPath() {
         let app = DemoLaunch.launch()
         let row = app.buttons.matching(
-            NSPredicate(format: "label BEGINSWITH %@", "Example App metric 33")
+            NSPredicate(format: "label BEGINSWITH %@", "Product overview")
         ).firstMatch
 
         XCTAssertTrue(DemoLaunch.wait(for: row), "The first dashboard row never rendered.")
@@ -732,9 +732,9 @@ final class TVDashboardPresentationTests: XCTestCase {
     func testFocusedDashboardRowKeepsRenderedTitleDistinctFromItsBackground() throws {
         let app = DemoLaunch.launch()
         let row = app.buttons.matching(
-            NSPredicate(format: "label BEGINSWITH %@", "Example App metric 33")
+            NSPredicate(format: "label BEGINSWITH %@", "Product overview")
         ).firstMatch
-        let title = app.staticTexts["Example App metric 33"].firstMatch
+        let title = app.staticTexts["Product overview"].firstMatch
 
         XCTAssertTrue(DemoLaunch.wait(for: row), "The first dashboard row never rendered.")
         XCTAssertTrue(DemoLaunch.wait(for: title), "The first dashboard title never rendered.")
@@ -782,10 +782,10 @@ final class TVDashboardPresentationTests: XCTestCase {
 
     func testFocusScrollingKeepsDashboardContentBelowNavigationTitle() {
         let app = launchHogQLTile(index: 1)
-        let title = app.staticTexts["Synthetic HogQL gallery"].firstMatch
+        let title = app.staticTexts["SQL chart gallery"].firstMatch
         let savedRange = app.buttons["Saved"].firstMatch
         let tableCard = app.buttons.matching(
-            NSPredicate(format: "label BEGINSWITH %@", "Synthetic result table")
+            NSPredicate(format: "label BEGINSWITH %@", "Accounts by segment")
         ).firstMatch
 
         XCTAssertTrue(DemoLaunch.wait(for: title), "The dashboard navigation title never rendered.")

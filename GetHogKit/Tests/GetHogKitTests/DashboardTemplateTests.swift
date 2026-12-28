@@ -62,7 +62,7 @@ struct DashboardTemplateTests {
         let product = try #require(page.results.first { $0.templateName == "Example App metric 127" })
 
         #expect(product.tileCount == 7)
-        #expect(product.tiles?.first?.name == "Example App metric 35")
+        #expect(product.tiles?.first?.name == "Active users")
 
         // `query.kind` is `InsightVizNode` on every tile; the kind worth showing
         // is one level down in `query.source.kind`. Reading the outer one would
@@ -133,7 +133,7 @@ struct DashboardTemplateTests {
         #expect(variables[0].name == "Example App metric 133")
         #expect(variables[0].type == "event")
         #expect(variables[0].isRequired == false)
-        #expect(variables[0].summary?.contains("fictional Example App behavior") == true)
+        #expect(variables[0].summary?.contains("product team") == true)
     }
 
     @Test("reports whether a template needs answers before it could be applied")

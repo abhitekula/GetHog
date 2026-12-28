@@ -951,7 +951,7 @@ struct PlaylistContentsTests {
     func sectionsSplitByKind() throws {
         let store = PlaylistsStore()
         store.playlists = try [
-            #"{"id": -101, "short_id": "example-reviewed-orbits", "name": "Example reviewed orbit sessions", "type": "collection", "is_synthetic": true}"#,
+            #"{"id": -101, "short_id": "example-reviewed-orbits", "name": "Reviewed sessions", "type": "collection", "is_synthetic": true}"#,
             #"{"id": -607, "short_id": "example-interaction-samples", "name": "Example interaction samples", "type": "collection", "is_synthetic": true}"#,
             #"{"id": 10, "short_id": "cl1", "name": "Team picks", "type": "collection"}"#,
             #"{"id": 11, "short_id": "sv1", "name": "Rage", "type": "filters", "filters": {"events": [{"id": "$rageclick", "type": "events", "order": 0}]}}"#,

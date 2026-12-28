@@ -36,7 +36,7 @@
     {
       "id": "018f9000-0000-7000-8000-000000000422",
       "name": "Example App metric 1939",
-      "description": "Tracks fictional Example App behavior for deterministic client coverage.",
+      "description": "Reviewed weekly by the product team.",
       "is_numerical": false,
       "property_type": "Boolean",
       "verified": true,
@@ -76,7 +76,7 @@
     {
       "id": "018f9000-0000-7000-8000-000000000375",
       "name": "Example App metric 1944",
-      "description": "Tracks fictional Example App behavior for deterministic client coverage.",
+      "description": "Reviewed weekly by the product team.",
       "is_numerical": false,
       "property_type": null,
       "verified": null,

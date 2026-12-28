@@ -70,10 +70,10 @@ struct ErrorTrackingTests {
 
         let first = try #require(page.issues.first)
         #expect(first.id == "018f3300-0000-7000-8000-000000000901")
-        #expect(first.name == "HarborRenderFault")
+        #expect(first.name == "CheckoutRenderError")
         #expect(first.status == "active")
-        #expect(first.issueDescription == "Harbor card state was unavailable.")
-        #expect(first.source == "app://quill-harbor/views/card.swift")
+        #expect(first.issueDescription == "Checkout summary rendered before the cart loaded.")
+        #expect(first.source == "app://example-storefront/checkout/summary.tsx")
         // Counts live under the nested `aggregations` object.
         #expect(first.occurrences == 29)
         #expect(first.sessions == 11)
@@ -101,21 +101,21 @@ struct ErrorTrackingTests {
     func exactIssueProfiles() throws {
         let issues = try ErrorTrackingResponse.decode(from: Fixture.data("error_tracking.json")).issues
         #expect(issues.map(\.name) == [
-            "HarborRenderFault", "LedgerFetchFault", "ChartSpanFault",
-            "AssetParcelFault", "DeferredExportFault", "RuleSetFault",
-            "Synthetic added RuleSetFault",
+            "CheckoutRenderError", "InvoiceFetchError", "DateRangeError",
+            "AssetLoadError", "ExportTimeoutError", "FilterValidationError",
+            "SessionExpiredError",
         ])
         #expect(issues.map(\.issueDescription) == [
-            "Harbor card state was unavailable.",
-            "Ledger response could not be decoded.",
-            "Selected chart span exceeds the demo window.",
-            "Harbor asset parcel could not be loaded.",
-            "Deferred export ended without a result.",
-            "Rule set requires one demo clause.",
-            "Rule set requires one demo clause.",
+            "Checkout summary rendered before the cart loaded.",
+            "Invoice response could not be decoded.",
+            "Selected range starts before the first event.",
+            "The settings page script could not be loaded.",
+            "The export stopped before it finished.",
+            "A saved filter needs at least one condition.",
+            "The session ended while changes were being saved.",
         ])
         #expect(issues.map(\.function) == [
-            nil, "fetchHarborLedger", nil, "loadHarborParcel", nil, nil, nil,
+            nil, "fetchInvoices", nil, "loadSettingsBundle", nil, nil, nil,
         ])
     }
 
@@ -209,7 +209,7 @@ struct DirectoryTests {
         let first = try #require(page.results.first)
 
         #expect(page.results.count == 6)
-        #expect(first.name == "Example App metric 829")
+        #expect(first.name == "Onboarding feedback")
         #expect(first.type == "popover")
         #expect(first.questions.count == 3)
         // No start date means it was never launched.

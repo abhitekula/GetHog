@@ -203,11 +203,11 @@ final class SignalGrammarAccessibilityTests: XCTestCase {
             named: "Pinned section"
         )
         let firstTile = renderedFrame(
-            DemoLaunch.elements(labelled: "Example weekly engagement pulse", in: app).firstMatch,
+            DemoLaunch.elements(labelled: "Weekly active users", in: app).firstMatch,
             named: "first pinned tile"
         )
         let secondTile = renderedFrame(
-            DemoLaunch.elements(labelled: "Example daily engagement", in: app).firstMatch,
+            DemoLaunch.elements(labelled: "Daily signups", in: app).firstMatch,
             named: "second pinned tile"
         )
 
@@ -248,7 +248,7 @@ final class SignalGrammarAccessibilityTests: XCTestCase {
             "AX5 retained the regular split-view overview beside the feed."
         )
         let row = app.buttons.matching(
-            NSPredicate(format: "label BEGINSWITH %@", "meteor_report_opened")
+            NSPredicate(format: "label BEGINSWITH %@", "report_opened")
         ).firstMatch
         let rowFrame = renderedFrame(row, named: "first event row")
         XCTAssertGreaterThan(
@@ -259,7 +259,7 @@ final class SignalGrammarAccessibilityTests: XCTestCase {
 
         row.tap()
         XCTAssertTrue(
-            DemoLaunch.wait(for: app.navigationBars["meteor_report_opened"]),
+            DemoLaunch.wait(for: app.navigationBars["report_opened"]),
             "The full-width AX5 event row did not push its detail."
         )
     }
@@ -277,7 +277,7 @@ final class SignalGrammarAccessibilityTests: XCTestCase {
             "AX5 retained the regular split-view overview beside the flag list."
         )
         let row = app.buttons.matching(
-            NSPredicate(format: "label BEGINSWITH %@", "example-chart-density")
+            NSPredicate(format: "label BEGINSWITH %@", "checkout-redesign")
         ).firstMatch
         let rowFrame = renderedFrame(row, named: "first flag row")
         XCTAssertGreaterThan(
@@ -288,7 +288,7 @@ final class SignalGrammarAccessibilityTests: XCTestCase {
 
         row.tap()
         XCTAssertTrue(
-            DemoLaunch.wait(for: app.navigationBars["example-chart-density"]),
+            DemoLaunch.wait(for: app.navigationBars["checkout-redesign"]),
             "The full-width AX5 flag row did not push its detail."
         )
     }

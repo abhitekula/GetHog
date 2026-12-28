@@ -74,7 +74,7 @@ private actor HogQLResultTransport: HTTPTransport {
 
         let result = refresh == "blocking" ? "[[17]]" : "null"
         let body = """
-        {"id": 17, "name": "Synthetic pending result",
+        {"id": 17, "name": "Forecast",
          "query": {"kind": "DataVisualizationNode", "display": "BoldNumber",
                    "source": {"kind": "HogQLQuery"}},
          "columns": ["value"], "types": [["value", "UInt64"]],

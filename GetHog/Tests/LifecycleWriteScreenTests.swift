@@ -552,7 +552,7 @@ struct SurveyLifecycleTests {
     private func survey(start: String? = nil, end: String? = nil, archived: Bool = false) throws -> Survey {
         var object: [String: Any] = [
             "id": Self.id,
-            "name": "Example App metric 829",
+            "name": "Onboarding feedback",
             "type": "popover",
             "archived": archived,
         ]
@@ -661,7 +661,7 @@ struct FlagRolloutScreenTests {
     private func flag(groups: [[String: Any]], version: Int? = 1) throws -> FeatureFlag {
         var object: [String: Any] = [
             "id": 710_301,
-            "key": "example-navigation",
+            "key": "new-onboarding",
             "active": true,
             "filters": [
                 "groups": groups,

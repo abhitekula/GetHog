@@ -18,7 +18,7 @@
       "viewed": true,
       "person": {
         "uuid": "018f0000-0000-7000-8000-000000000102",
-        "name": "Casey Example",
+        "name": "Casey Lin",
         "distinct_ids": ["person-example-002"],
         "properties": {"email": "orbit.viewer@example.net"}
       }
@@ -41,7 +41,7 @@
       "viewed": false,
       "person": {
         "uuid": "018f0000-0000-7000-8000-000000000103",
-        "name": "Morgan Example",
+        "name": "Morgan Reyes",
         "distinct_ids": ["person-example-003"],
         "properties": {"email": "fixture.operator@example.org"}
       }
@@ -64,7 +64,7 @@
       "viewed": true,
       "person": {
         "uuid": "018f0000-0000-7000-8000-000000000104",
-        "name": "Riley Example",
+        "name": "Riley Novak",
         "distinct_ids": ["person-example-004"],
         "properties": {"email": "telescope.reader@example.com"}
       }
@@ -87,7 +87,7 @@
       "viewed": false,
       "person": {
         "uuid": "018f0000-0000-7000-8000-000000000105",
-        "name": "Taylor Example",
+        "name": "Taylor Brooks",
         "distinct_ids": ["person-example-005"],
         "properties": {"email": "nebula.reviewer@example.org"}
       }

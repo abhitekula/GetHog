@@ -25,16 +25,16 @@
   "secondary_metrics_ordered_uuids": null,
   "only_count_matured_users": false,
   "id": 71103,
-  "name": "Example export format trial",
-  "description": "Compares fictional export formats in the deterministic demo.",
+  "name": "Export format test",
+  "description": "Do more people finish a focused export?",
   "start_date": "2026-01-11T10:02:00.000Z",
   "end_date": "2026-01-24T18:41:00.000Z",
-  "feature_flag_key": "example-export-format",
+  "feature_flag_key": "export-format",
   "feature_flag": {
     "id": 73103,
     "team_id": 1001,
-    "name": "Example export format trial",
-    "key": "example-export-format",
+    "name": "Export format test",
+    "key": "export-format",
     "active": false,
     "deleted": false,
     "ensure_experience_continuity": true,
@@ -55,8 +55,8 @@
             "rollout_percentage": 54
           },
           {
-            "key": "synthetic-observer-71103",
-            "name": "Synthetic observer",
+            "key": "holdout-71103",
+            "name": "Holdout",
             "rollout_percentage": 0
           }
         ]
@@ -98,7 +98,7 @@
       "kind": "ExperimentMetric",
       "uuid": "018f9000-0000-7000-8000-000000000274",
       "metric_type": "funnel",
-      "name": "Successful CSV exports synthetic comparison",
+      "name": "Successful CSV exports, by variant",
       "series": [
         {
           "kind": "EventsNode",
@@ -120,7 +120,7 @@
       "kind": "ExperimentMetric",
       "uuid": "018f9000-0000-7000-8000-000000000271",
       "metric_type": "funnel",
-      "name": "Successful CSV exports synthetic comparison synthetic guardrail",
+      "name": "Successful CSV exports, guardrail",
       "series": [
         {
           "kind": "EventsNode",
@@ -141,7 +141,7 @@
     "method": "frequentist"
   },
   "conclusion": "won",
-  "conclusion_comment": "Focused export completed the fictional flow more often.",
+  "conclusion_comment": "More people finished the focused export.",
   "status": "stopped",
   "can_freeze_exposure": false
 }

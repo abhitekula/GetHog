@@ -1176,7 +1176,7 @@ extension View {
 extension String {
     /// The same identifier with a line-break opportunity after each underscore,
     /// for display only. `zxx` typesetting stops invented hyphens but leaves
-    /// `harbor_dashboard_opened` one unbreakable word, which a narrow column
+    /// `dashboard_opened` one unbreakable word, which a narrow column
     /// then split as "harbor_dashboard_ope / ned". The marks are zero-width
     /// and VoiceOver skips them; never copy or send the result.
     var breakingAtUnderscores: String {

@@ -275,8 +275,8 @@ final class VisionWindowTests: XCTestCase {
         let eventFixture = app.staticTexts.matching(
             NSPredicate(
                 format: "label CONTAINS %@ OR value CONTAINS %@",
-                "meteor_report_opened",
-                "meteor_report_opened"
+                "report_opened",
+                "report_opened"
             )
         ).firstMatch
         XCTAssertTrue(
@@ -324,8 +324,8 @@ final class VisionWindowTests: XCTestCase {
         let eventFixture = app.staticTexts.matching(
             NSPredicate(
                 format: "label CONTAINS %@ OR value CONTAINS %@",
-                "meteor_report_opened",
-                "meteor_report_opened"
+                "report_opened",
+                "report_opened"
             )
         ).firstMatch
         XCTAssertTrue(
@@ -493,26 +493,26 @@ final class VisionWindowTests: XCTestCase {
 
         assertStableSectionRoster(
             afterActivating: "Events",
-            contentWitness: "meteor_report_opened",
+            contentWitness: "report_opened",
             baseline: analyzeRoster,
             in: analyze
         )
         assertStableSectionRoster(
             afterActivating: "Sessions",
-            contentWitness: "Alex Example",
+            contentWitness: "Alex Rivera",
             baseline: analyzeRoster,
             in: analyze
         )
         analyze.terminate()
 
         let experiment = DemoLaunch.launch(tab: "experiments", environment: width)
-        guard contentElement(containing: "Example cache strategy trial", in: experiment) != nil,
+        guard contentElement(containing: "Cache strategy test", in: experiment) != nil,
               let experimentRoster = visibleSectionRosterFrame(in: experiment)
         else { return }
 
         assertStableSectionRoster(
             afterActivating: "Flags",
-            contentWitness: "Example navigation preview",
+            contentWitness: "New onboarding flow",
             baseline: experimentRoster,
             in: experiment
         )
@@ -629,8 +629,8 @@ final class VisionWindowTests: XCTestCase {
             ]
         )
 
-        guard DemoLaunch.wait(for: app.navigationBars["Alex Example"].firstMatch) else {
-            return XCTFail("The solo recording window did not load Alex Example.")
+        guard DemoLaunch.wait(for: app.navigationBars["Alex Rivera"].firstMatch) else {
+            return XCTFail("The solo recording window did not load Alex Rivera.")
         }
 
         let replay = app.buttons["Session replay"].firstMatch
@@ -647,22 +647,22 @@ final class VisionWindowTests: XCTestCase {
         defer { app.terminate() }
 
         let alex = app.buttons.matching(
-            NSPredicate(format: "label BEGINSWITH %@", "Alex Example")
+            NSPredicate(format: "label BEGINSWITH %@", "Alex Rivera")
         ).firstMatch
         guard DemoLaunch.wait(for: alex) else {
-            return XCTFail("Sessions did not expose the synthetic Alex Example recording.")
+            return XCTFail("Sessions did not expose the synthetic Alex Rivera recording.")
         }
         alex.tap()
 
         let detailBars = app.navigationBars.matching(
             NSPredicate(
                 format: "identifier == %@ OR label == %@",
-                "Alex Example",
-                "Alex Example"
+                "Alex Rivera",
+                "Alex Rivera"
             )
         )
         guard DemoLaunch.wait(for: detailBars.firstMatch) else {
-            return XCTFail("The Alex Example row did not open its loaded session detail.")
+            return XCTFail("The Alex Rivera row did not open its loaded session detail.")
         }
 
         let startingWindows = app.windows.count
@@ -680,7 +680,7 @@ final class VisionWindowTests: XCTestCase {
             DemoLaunch.wait(timeout: 30, until: {
                 detailBars.count >= 2 && app.windows.count >= startingWindows + 1
             }),
-            "The recording did not render as Alex Example in an additional Vision window."
+            "The recording did not render as Alex Rivera in an additional Vision window."
         )
         XCTAssertGreaterThanOrEqual(app.windows.count, startingWindows + 1)
         XCTAssertEqual(

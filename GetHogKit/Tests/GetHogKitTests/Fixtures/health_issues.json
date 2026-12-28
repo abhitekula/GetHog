@@ -15,31 +15,31 @@
             "count": 73,
             "is_latest": false,
             "is_outdated": true,
-            "lib_version": "Example lib version 0425",
+            "lib_version": "1.180.0",
             "release_date": null,
             "max_timestamp": "2026-01-27T15:17:23.456Z",
-            "status_reason": "Example status reason 0426"
+            "status_reason": "Several versions behind"
           },
           {
             "count": 210,
             "is_latest": false,
             "is_outdated": true,
-            "lib_version": "Example companion version 1",
+            "lib_version": "1.176.0",
             "release_date": null,
             "max_timestamp": "2026-02-10T11:25:00.000Z",
-            "status_reason": "Synthetic companion status 1"
+            "status_reason": "Several versions behind, some traffic"
           }
         ],
         "is_old": false,
-        "reason": "The synthetic request was rejected for deterministic error coverage.",
+        "reason": "The request was rejected by the server.",
         "banners": [
-          "Example banners 0428",
-          "Example secondary SDK notice"
+          "A newer version is available.",
+          "Session replay fixes are in newer versions."
         ],
-        "sdk_name": "Example sdk name 0429",
+        "sdk_name": "web",
         "is_outdated": true,
-        "latest_version": "Example latest version 0430",
-        "current_version": "Example current version 0431"
+        "latest_version": "1.212.0",
+        "current_version": "1.180.0"
       },
       "created_at": "2026-01-21T06:00:00.000Z",
       "updated_at": "2026-01-28T00:00:00.000Z",
@@ -57,31 +57,31 @@
             "count": 10495,
             "is_latest": false,
             "is_outdated": true,
-            "lib_version": "Example lib version 0432",
+            "lib_version": "3.19.0",
             "release_date": null,
             "max_timestamp": "2026-01-28T15:17:23.456Z",
-            "status_reason": "Example status reason 0426"
+            "status_reason": "Several versions behind"
           },
           {
             "count": 247,
             "is_latest": false,
             "is_outdated": true,
-            "lib_version": "Example companion version 2",
+            "lib_version": "3.17.0",
             "release_date": null,
             "max_timestamp": "2026-02-11T11:25:00.000Z",
-            "status_reason": "Synthetic companion status 2"
+            "status_reason": "Older build still in use"
           }
         ],
         "is_old": false,
-        "reason": "The synthetic request was rejected for deterministic error coverage.",
+        "reason": "The request was rejected by the server.",
         "banners": [
-          "Example banners 0434",
-          "Example companion SDK notice"
+          "A newer version of the iOS SDK is available.",
+          "Offline events are kept longer in newer versions."
         ],
-        "sdk_name": "Example sdk name 0435",
+        "sdk_name": "ios",
         "is_outdated": true,
-        "latest_version": "Example latest version 0436",
-        "current_version": "Example current version 0437"
+        "latest_version": "3.31.0",
+        "current_version": "3.19.0"
       },
       "created_at": "2026-01-05T12:00:00.000Z",
       "updated_at": "2026-01-28T00:00:00.000Z",
@@ -95,7 +95,7 @@
       "dismissed": false,
       "payload": {
         "last_seen_at": "2026-01-01T16:17:23.456Z",
-        "warning_type": "Example warning type 0438",
+        "warning_type": "event_timestamp_in_future",
         "affected_count": 55
       },
       "created_at": "2026-01-23T12:00:00.000Z",
@@ -113,21 +113,21 @@
           {
             "count": 700001,
             "is_latest": false,
-            "lib_version": "Example lib version 0425",
+            "lib_version": "1.180.0",
             "release_date": "2026-01-01T00:00:00.000Z",
             "max_timestamp": "2026-01-02T16:17:23.456Z"
           },
           {
             "count": 284,
             "is_latest": false,
-            "lib_version": "Example companion version 3",
+            "lib_version": "1.174.0",
             "release_date": "2026-01-01T00:00:00.000Z",
             "max_timestamp": "2026-02-12T11:25:00.000Z",
-            "status_reason": "Synthetic companion status 3"
+            "status_reason": "Older version still in use"
           }
         ],
-        "sdk_name": "Example sdk name 0429",
-        "latest_version": "Example latest version 0439"
+        "sdk_name": "web",
+        "latest_version": "1.212.0"
       },
       "created_at": "2026-01-12T06:00:00.000Z",
       "updated_at": "2026-01-19T00:00:00.000Z",
@@ -140,7 +140,7 @@
       "status": "resolved",
       "dismissed": false,
       "payload": {
-        "reason": "The synthetic request was rejected for deterministic error coverage."
+        "reason": "The request was rejected by the server."
       },
       "created_at": "2026-01-07T18:00:00.000Z",
       "updated_at": "2026-01-16T18:00:00.000Z",
@@ -157,21 +157,21 @@
           {
             "count": 15,
             "is_latest": false,
-            "lib_version": "Example lib version 0425",
+            "lib_version": "1.180.0",
             "release_date": "2026-01-01T00:00:00.000Z",
             "max_timestamp": "2026-01-03T16:17:23.456Z"
           },
           {
             "count": 321,
             "is_latest": false,
-            "lib_version": "Example companion version 4",
+            "lib_version": "1.171.0",
             "release_date": "2026-01-01T00:00:00.000Z",
             "max_timestamp": "2026-02-13T11:25:00.000Z",
-            "status_reason": "Synthetic companion status 4"
+            "status_reason": "Older version, little traffic"
           }
         ],
-        "sdk_name": "Example sdk name 0429",
-        "latest_version": "Example latest version 0441"
+        "sdk_name": "web",
+        "latest_version": "1.212.0"
       },
       "created_at": "2026-01-05T12:00:00.000Z",
       "updated_at": "2026-01-10T00:00:00.000Z",
@@ -184,7 +184,7 @@
       "status": "resolved",
       "dismissed": false,
       "payload": {
-        "reason": "The synthetic request was rejected for deterministic error coverage."
+        "reason": "The request was rejected by the server."
       },
       "created_at": "2026-01-03T06:00:00.000Z",
       "updated_at": "2026-01-14T12:00:00.000Z",
@@ -197,7 +197,7 @@
       "status": "active",
       "dismissed": false,
       "payload": {
-        "reason": "A fictional catalog page exceeded its deterministic sample threshold."
+        "reason": "The pricing page is slower than its load-time target."
       },
       "created_at": "2026-02-16T09:20:00.000Z",
       "updated_at": "2026-02-17T13:40:00.000Z",

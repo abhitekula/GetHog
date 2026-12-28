@@ -1030,7 +1030,7 @@ struct AppModelTests {
         defer { FlagQuickToggle.setAllowed(false, flagID: flagID, scope: quickToggleScope) }
         try snapshotStore.enqueue(PendingFlagWrite(
             flagID: flagID,
-            key: "example-navigation",
+            key: "new-onboarding",
             desiredActive: false,
             projectID: initialScope.projectID,
             projectRegion: initialScope.projectRegion,
@@ -1077,7 +1077,7 @@ struct AppModelTests {
         defer { FlagQuickToggle.setAllowed(false, flagID: flagID, scope: quickToggleScope) }
         let staleHandoff = PendingFlagWrite(
             flagID: flagID,
-            key: "example-navigation",
+            key: "new-onboarding",
             desiredActive: true,
             projectID: initialScope.projectID,
             projectRegion: initialScope.projectRegion,

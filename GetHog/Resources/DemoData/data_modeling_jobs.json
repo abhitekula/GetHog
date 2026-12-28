@@ -9,7 +9,7 @@
       "status": "Failed",
       "rows_materialized": 17,
       "rows_expected": 9640007,
-      "error": "The synthetic request was rejected for deterministic error coverage.",
+      "error": "The request was rejected by the server.",
       "created_at": "2026-01-24T03:25:43.000Z",
       "last_run_at": "2026-01-28T00:00:00.000Z",
       "workflow_id": "synthetic-id-0024",

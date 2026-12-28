@@ -2,7 +2,7 @@
   "cache_key": "fixture-query-meteor-v1",
   "cache_target_age": "2026-01-18T12:04:00.000Z",
   "calculation_trigger": null,
-  "clickhouse": "SELECT event, timestamp, distinct_id, properties.$current_url FROM events WHERE event IN ('meteor_report_opened', 'meteor_filter_applied', 'meteor_export_requested', '$pageview') AND timestamp >= toDateTime('2026-01-18 00:00:00') ORDER BY timestamp DESC LIMIT 4",
+  "clickhouse": "SELECT event, timestamp, distinct_id, properties.$current_url FROM events WHERE event IN ('report_opened', 'filter_applied', 'export_requested', '$pageview') AND timestamp >= toDateTime('2026-01-18 00:00:00') ORDER BY timestamp DESC LIMIT 4",
   "columns": [
     "event",
     "timestamp",
@@ -12,7 +12,7 @@
   "error": null,
   "explain": null,
   "hasMore": null,
-  "hogql": "SELECT event, timestamp, distinct_id, properties.$current_url FROM events WHERE event IN ('meteor_report_opened', 'meteor_filter_applied', 'meteor_export_requested', '$pageview') AND timestamp >= toDateTime('2026-01-18 00:00:00') ORDER BY timestamp DESC LIMIT 4",
+  "hogql": "SELECT event, timestamp, distinct_id, properties.$current_url FROM events WHERE event IN ('report_opened', 'filter_applied', 'export_requested', '$pageview') AND timestamp >= toDateTime('2026-01-18 00:00:00') ORDER BY timestamp DESC LIMIT 4",
   "is_cached": false,
   "last_refresh": "2026-01-18T12:04:00.000Z",
   "limit": null,
@@ -54,9 +54,9 @@
   "query": null,
   "query_metadata": {
     "events": [
-      "meteor_report_opened",
-      "meteor_filter_applied",
-      "meteor_export_requested",
+      "report_opened",
+      "filter_applied",
+      "export_requested",
       "$pageview"
     ],
     "updated_at": "2026-01-18T12:04:00.000Z"
@@ -66,19 +66,19 @@
   "resolved_date_range": null,
   "results": [
     [
-      "meteor_report_opened",
+      "report_opened",
       "2026-01-18T12:03:00.000Z",
       "person-example-meteor-201",
       "https://app.example.com/lab/meteor"
     ],
     [
-      "meteor_filter_applied",
+      "filter_applied",
       "2026-01-18T12:02:00.000Z",
       "person-example-meteor-202",
       "https://app.example.com/lab/meteor/filter"
     ],
     [
-      "meteor_export_requested",
+      "export_requested",
       "2026-01-18T12:01:00.000Z",
       "person-example-meteor-201",
       "https://app.example.com/lab/meteor/export"

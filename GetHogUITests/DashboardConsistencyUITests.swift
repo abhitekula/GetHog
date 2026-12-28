@@ -28,7 +28,7 @@ final class DashboardConsistencyUITests: XCTestCase {
             "The compact disclosure contract is measured on a compact window."
         )
         let row = app.buttons.matching(
-            NSPredicate(format: "label BEGINSWITH %@", "Example App metric 33")
+            NSPredicate(format: "label BEGINSWITH %@", "Product overview")
         ).firstMatch
         guard DemoLaunch.wait(for: row, timeout: 60) else {
             return XCTFail("The compact dashboard row never rendered.")
@@ -247,7 +247,7 @@ final class DashboardConsistencyUITests: XCTestCase {
         XCTAssertTrue(projectSummary.staticTexts["Project signal"].firstMatch.exists)
         XCTAssertTrue(pinnedPreview.staticTexts["Pinned"].firstMatch.exists)
         XCTAssertTrue(firstCard.staticTexts[DemoLaunch.firstTileTitle].firstMatch.exists)
-        XCTAssertTrue(secondCard.staticTexts["Example daily engagement"].firstMatch.exists)
+        XCTAssertTrue(secondCard.staticTexts["Daily signups"].firstMatch.exists)
 
         print(
             "iPad dashboard geometry: hub=\(hub.frame), summary=\(projectSummary.frame), "
@@ -418,7 +418,7 @@ final class DashboardConsistencyUITests: XCTestCase {
             "The app window is compact; this contract measures regular-width navigation."
         )
 
-        let query = "Example App metric 33"
+        let query = "Product overview"
         let hub = app.scrollViews["gethog.dashboard-hub"].firstMatch
         guard DemoLaunch.wait(for: hub) else {
             return XCTFail("The regular dashboard landing did not expose its hub.")
@@ -549,7 +549,7 @@ final class DashboardConsistencyUITests: XCTestCase {
         )
 
         XCTAssertTrue(
-            DemoLaunch.wait(for: app.navigationBars["Synthetic empty dashboard"]),
+            DemoLaunch.wait(for: app.navigationBars["New dashboard"]),
             "The deterministic empty dashboard did not load."
         )
         XCTAssertTrue(
@@ -656,14 +656,14 @@ final class DashboardConsistencyUITests: XCTestCase {
         )
 
         let compactRow = app.buttons.matching(
-            NSPredicate(format: "label BEGINSWITH %@", "Example App metric 33")
+            NSPredicate(format: "label BEGINSWITH %@", "Product overview")
         ).firstMatch
         guard DemoLaunch.wait(for: compactRow) else {
             return XCTFail("The compact dashboard list did not expose the deterministic dashboard row.")
         }
         compactRow.tap()
 
-        let detail = app.navigationBars["Example App metric 33"]
+        let detail = app.navigationBars["Product overview"]
         guard DemoLaunch.wait(for: detail) else {
             return XCTFail("Selecting the compact dashboard row did not open its detail.")
         }
@@ -692,7 +692,7 @@ final class DashboardConsistencyUITests: XCTestCase {
             environment: ["GETHOG_OPEN_DASHBOARD": "first"]
         )
         XCTAssertTrue(
-            DemoLaunch.wait(for: app.navigationBars["Example App metric 33"]),
+            DemoLaunch.wait(for: app.navigationBars["Product overview"]),
             "The selected synthetic dashboard never opened."
         )
         guard app.tabBars.firstMatch.exists else {
