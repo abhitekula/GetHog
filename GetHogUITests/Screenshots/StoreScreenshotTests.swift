@@ -59,8 +59,13 @@ final class StoreScreenshotTests: ScreenshotCase {
     }
 
     func testDashboard() {
-        captureStore("store-dashboard", url: "gethog://dashboard/\(DemoLaunch.dashboardID)") { app in
-            self.waitForText(DemoLaunch.firstTileTitle, in: app)
+        captureStore("store-dashboard", tab: "dashboards") { app in
+            let row = app.buttons
+                .matching(NSPredicate(format: "label BEGINSWITH %@", "Product overview"))
+                .firstMatch
+            guard DemoLaunch.wait(for: row) else { return false }
+            row.tap()
+            return self.waitForText(DemoLaunch.firstTileTitle, in: app)
         }
     }
 
