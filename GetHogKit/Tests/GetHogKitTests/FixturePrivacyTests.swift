@@ -170,6 +170,13 @@ enum FixturePrivacyScanner {
         "registry.npmjs.org", "www.apple.com", "www.contributor-covenant.org",
         "www.npmjs.com", "www.w3.org", "www.w3ctech.com",
     ]
+    /// Hosts only the website may link to: its own address, the licenses it ships,
+    /// a store listing it compares against, and its metadata vocabularies.
+    private static let websiteHosts: Set<String> = [
+        "abhitekula.github.io", "opensource.org", "play.google.com",
+        "schema.org", "scripts.sil.org", "www.sitemaps.org",
+    ]
+    private static let websiteDirectory = "docs/"
     private static let eventKeys: Set<String> = ["event", "event_name", "eventName"]
     private static let allowedEvents: Set<String> = [
         "$ai_generation", "$autocapture", "$exception", "$feature_flag_called", "$identify",
@@ -409,6 +416,7 @@ enum FixturePrivacyScanner {
                 if !isReserved,
                    !publicPostHogHosts.contains(host),
                    !publicDocumentationHosts.contains(host),
+                   !(relativePath.hasPrefix(websiteDirectory) && websiteHosts.contains(host)),
                    !loopbackHosts.contains(host) {
                     findings.insert(.init(relativePath: relativePath, rule: .nonReservedURL))
                 }
@@ -1383,6 +1391,53 @@ struct FixturePrivacyTests {
         )
 
         #expect(findings == ["personal.md: non-reserved-email"])
+    }
+
+    /// The website under `docs/` links to its own address, to the licenses it
+    /// ships, and to the vocabularies its metadata uses. Those hosts are public
+    /// there and nowhere else, so a Swift source or a folder that merely ends in
+    /// `docs/` still fails, and so does a host the website does not link to.
+    @Test("source privacy allows the website's own links under docs/, and only there")
+    func websiteLinksAreAllowedOnlyUnderDocs() throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appending(path: "gethog-website-links-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let scheme = ["ht", "tps://"].joined()
+        let websiteHosts = [
+            "abhitekula.github.io", "opensource.org", "play.google.com",
+            "schema.org", "scripts.sil.org", "www.sitemaps.org",
+        ]
+        let links = websiteHosts.map { "\"\(scheme)\($0)/page\"" }.joined(separator: "\n")
+        let signature = ["X-Amz-", "Signature", "=synthetic"].joined()
+        let contents = [
+            "docs/index.html": links,
+            "docs/other.html": "\"\(scheme)\(["private", "-domain.test"].joined())/page\"",
+            "docs/signed.html": "\"\(scheme)schema.org/page?\(signature)\"",
+            "docs/subdomain.html": "\"\(scheme)private.schema.org/page\"",
+            "GetHog/docs/index.html": links,
+            "GetHog/Sources/Links.swift": links,
+        ]
+        for (path, text) in contents {
+            let file = directory.appending(path: path)
+            try FileManager.default.createDirectory(
+                at: file.deletingLastPathComponent(),
+                withIntermediateDirectories: true
+            )
+            try Data(text.utf8).write(to: file)
+        }
+
+        let findings = try FixturePrivacyScanner.sourceFindings(
+            in: contents.keys.map { directory.appending(path: $0) },
+            relativeTo: directory.resolvingSymlinksInPath()
+        )
+
+        #expect(findings.sorted() == [
+            "GetHog/Sources/Links.swift: non-reserved-url",
+            "GetHog/docs/index.html: non-reserved-url",
+            "docs/other.html: non-reserved-url",
+            "docs/signed.html: signed-url",
+            "docs/subdomain.html: non-reserved-url",
+        ])
     }
 
     /// `icon-mac-16@2x.png` is an Apple scale suffix, not a mailbox at the host
