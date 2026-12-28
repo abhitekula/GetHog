@@ -46,6 +46,7 @@ struct TodayRoot: View {
                     }
                 }
             }
+            .todayRatingRequest(feed: feed, isCovered: editsNumbers)
             .accessibilityIdentifier(AppTab.today.selectedRootAccessibilityIdentifier)
     }
 
