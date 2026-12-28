@@ -196,6 +196,10 @@ final class ReplayInteractionTests: XCTestCase {
 
     func testReplayExpandsAndReturnsItsPlayhead() {
         let app = launchReadyReplay()
+        // Paused, so the playhead stays where it is put while it is read twice.
+        let pause = app.buttons["Pause replay"]
+        XCTAssertTrue(DemoLaunch.wait(for: pause))
+        pause.tap()
         let compact = app.sliders["Playback position"]
         compact.adjust(toNormalizedSliderPosition: 0.3)
         let markerSemantics = ["2 key events"]

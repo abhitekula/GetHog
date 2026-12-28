@@ -173,6 +173,23 @@ final class NestedGestureTapTests: XCTestCase {
             file: file,
             line: line
         )
+        // The recording plays by itself for ten seconds. Paused at the start,
+        // only a seek can move the playhead the tests below watch.
+        let pause = app.buttons["Pause replay"]
+        if DemoLaunch.wait(for: pause) { pause.tap() }
+        XCTAssertTrue(
+            DemoLaunch.wait(for: app.buttons["Play replay"]),
+            "The replay did not pause.",
+            file: file,
+            line: line
+        )
+        slider.adjust(toNormalizedSliderPosition: 0)
+        XCTAssertTrue(
+            DemoLaunch.wait { (slider.value as? String ?? "").hasPrefix("0 seconds") },
+            "The paused replay did not return to its start: \(slider.value ?? "no value")",
+            file: file,
+            line: line
+        )
         DemoLaunch.settle(app)
         return app
     }
@@ -441,16 +458,7 @@ final class NestedGestureTapTests: XCTestCase {
     func testNetworkSeekButtonFiresOnFirstTap() {
         let app = launchReplay()
         let slider = app.sliders["Playback position"]
-        // The demo recording's events end at 1.2 s, so the autostarted player
-        // is already standing at "1 second" — this row's own target. Rewind
-        // first, or a seek that works is indistinguishable from one that
-        // doesn't. (The clock used to stay at 0 there, which hid this.)
-        let rewind = app.buttons["Back 10 seconds"]
-        XCTAssertTrue(reveal(rewind, in: app), "The transport's rewind button never came into reach.")
-        rewind.tap()
-        DemoLaunch.wait { (slider.value as? String ?? "").hasPrefix("0 seconds") }
         let start = slider.value as? String ?? ""
-        XCTAssertTrue(start.hasPrefix("0 seconds"), "Rewinding did not bring the playhead to 0: \(start)")
 
         let chip = app.buttons["Fetch & XHR, 1 request"]
         XCTAssertTrue(reveal(chip, in: app), "The network pane's filter strip never came into reach.")
