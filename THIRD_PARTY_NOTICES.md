@@ -31,3 +31,44 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## Libraries compiled into rrweb-player
+
+`rrweb-player.min.js` contains code from the libraries below. The first group is
+under the MIT license, whose terms are the same as those printed above; each
+library's own copyright notice applies in place of rrweb's.
+
+| Library | Copyright notice |
+| --- | --- |
+| [Svelte](https://github.com/sveltejs/svelte) | Copyright (c) 2016-23 [these people](https://github.com/sveltejs/svelte/graphs/contributors) |
+| [PostCSS](https://github.com/postcss/postcss) | Copyright 2013 Andrey Sitnik |
+| [Nano ID](https://github.com/ai/nanoid) | Copyright 2017 Andrey Sitnik |
+| [mitt](https://github.com/developit/mitt) | Copyright (c) 2021 Jason Miller |
+| [@xstate/fsm](https://github.com/statelyai/xstate) | Copyright (c) 2015 David Khourshid |
+| [fflate](https://github.com/101arrowz/fflate) | Copyright (c) 2020 Arjun Barrett |
+| [base64-arraybuffer](https://github.com/niklasvh/base64-arraybuffer) | Copyright (c) 2012 Niklas von Hertzen |
+| [smoothscroll-polyfill](https://github.com/iamdustan/smoothscroll) | Copyright (c) 2013 Dustan Kasten |
+
+[picocolors](https://github.com/alexeyraspopov/picocolors) is under the ISC
+license:
+
+```text
+ISC License
+
+Copyright (c) 2021-2024 Oleksii Raspopov, Kostiantyn Denysov, Anton Verinov
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+```
+
+The file also carries TypeScript's tslib helpers, Copyright (c) Microsoft
+Corporation, whose 0BSD notice is kept in the file itself.
