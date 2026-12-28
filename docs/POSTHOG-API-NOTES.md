@@ -6,9 +6,10 @@ endpoint details, consult the [official PostHog API documentation](https://posth
 
 ## Authentication and scope
 
-GetHog connects with a user's personal API key. The app verifies the required
-scopes during onboarding and presents a specific missing-permission state
-instead of treating every authorization failure as a generic network error.
+GetHog connects with PostHog Cloud sign-in (OAuth) or a user's personal API
+key. The app verifies the required scopes during onboarding and presents a
+specific missing-permission state instead of treating every authorization
+failure as a generic network error.
 
 ## Response shapes
 

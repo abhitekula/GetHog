@@ -7,8 +7,9 @@ Apple TV, and Apple Watch with no backend.
 `GetHogKit/` contains the UI-free authentication, networking, API-model,
 insight-rendering, and replay-parsing package. App code lives in
 `GetHog/Sources/`, the WidgetKit extension in `GetHogWidgets/`, and deterministic
-demo data in `GetHog/Resources/DemoData/`. Widgets read the shared cache and do
-not call PostHog directly.
+demo data in `GetHog/Resources/DemoData/`. Widgets draw from the shared cache;
+the iPhone, iPad, Mac, and Vision widgets can also refresh it from PostHog
+through `WidgetSnapshotRefresh`.
 
 The Mac is a second shell over the same screens, not a port: `GetHogMac/Sources/`
 holds only what is Mac-shaped — the sidebar shell, the menu bar, the commands,
@@ -19,8 +20,9 @@ Vision is a spatial catalog over those shared screens; TV is a curated,
 read-mostly focus shell; Watch is a glanceable metrics, flags, health, and
 activity client with its own query budget. `GetHogUI/` holds presentation
 primitives shared across shells. `GetHogVision/`, `GetHogTV/`, and
-`GetHogWatch/` hold only platform-shaped roots and adaptations. Their widgets
-and Top Shelf extension read the shared snapshot and never call PostHog.
+`GetHogWatch/` hold only platform-shaped roots and adaptations. The Watch
+widgets and the Top Shelf extension read the shared snapshot and never call
+PostHog.
 
 `project.yml` is the source of truth; `GetHog.xcodeproj` is generated with
 XcodeGen 2.46.0 or newer. Its guarded `postGenCommand` temporarily makes the

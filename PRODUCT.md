@@ -31,13 +31,13 @@ Vision is a spatial catalog over the same shared screens, TV is a curated
 read-mostly shell for the living room, and Watch is a glanceable metrics,
 flags, health, and activity client with its own query budget.
 
-GetHog is publicly available for iPhone and iPad on the
+GetHog is publicly available on the
 [App Store](https://apps.apple.com/us/app/gethog/id6798921061) as an open-source,
-unaffiliated community project. The Mac, Vision, TV, and Watch shells build
-from the same source but are not App Store listed. The design bar is that a stranger assumes a
-design team shipped it. Open source is a delivery constraint, not just a
-licence: every committed asset — illustrations, marks, icons — ships in a
-public repository and must be original work the project can licence.
+unaffiliated community project. All five shells build from the same source.
+The design bar is that a stranger assumes a design team shipped it. Open source
+is a delivery constraint, not just a licence: every committed asset —
+illustrations, marks, icons — ships in a public repository and must be original
+work the project can licence.
 
 ## Positioning
 
@@ -47,9 +47,9 @@ The native, private, honest PostHog companion:
   views, native Mac windows and commands, widgets, App Intents, Dynamic Type,
   VoiceOver. No web views except the replay renderer, which is offline-only by
   policy.
-- **Private by architecture** — no backend, no telemetry of its own; the API
-  key lives in the device Keychain (or in memory for a verification launch)
-  and requests go only to the user's PostHog host.
+- **Private by architecture** — no backend, no telemetry of its own; the
+  sign-in token or API key lives in the device Keychain (or in memory for a
+  verification launch) and requests go only to the user's PostHog host.
 - **Honest about limits** — rate budgets, unsupported insight kinds, missing
   scopes, and stale caches are explained on screen in plain language rather
   than hidden. The writing is a product asset, confirmed by two independent

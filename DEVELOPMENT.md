@@ -207,8 +207,10 @@ PostHog API models, insight render models, and replay parsing. `GetHogUI/`
 contains cross-platform presentation primitives without owning a platform
 shell. `GetHog/` contains the shared SwiftUI product surfaces and local demo
 resources. `GetHogMac/`, `GetHogVision/`, `GetHogTV/`, and `GetHogWatch/` are
-native shells shaped for their platforms. Their widget and Top Shelf
-extensions read the shared cache and must not call PostHog directly.
+native shells shaped for their platforms. The Watch widgets and the Top Shelf
+extension read the shared cache and must not call PostHog. The iPhone, iPad,
+Mac, and Vision widgets may refresh that cache through `WidgetSnapshotRefresh`,
+which reads the credential from the shared keychain group.
 
 Saved event filters are user-authored and therefore not size-bounded. TV omits
 that authoring surface: tvOS persists only about 500 KB of preferences, while
@@ -244,9 +246,11 @@ or personal details to fixtures, screenshots, test names, or documentation.
 Normal development and automated tests require no credential. For a manual
 connection, enter your own PostHog personal API key through onboarding; it is
 stored in the device Keychain and must never be committed or placed in a
-screenshot. Keep local environment files and one-off probes untracked. When
-investigating an API behavior, retain only durable field, type, nullability,
-pagination, or enum contracts in a synthetic fixture or public note.
+screenshot. PostHog Cloud sign-in stays hidden unless the build has an OAuth
+domain; `Config/OAuth.xcconfig` explains how to supply one. Keep local
+environment files and one-off probes untracked. When investigating an API
+behavior, retain only durable field, type, nullability, pagination, or enum
+contracts in a synthetic fixture or public note.
 
 For a verification session against a real project, `GETHOG_API_KEY` and
 `GETHOG_REGION` in the launch environment put a DEBUG build straight past
@@ -260,7 +264,7 @@ exercised without touching the simulator's network settings.
 
 ## App Store archive and signing
 
-The public iPhone and iPad listing is
+The public listing is
 [GetHog on the App Store](https://apps.apple.com/us/app/gethog/id6798921061).
 
 `DEVELOPMENT_TEAM` is deliberately empty in `project.yml`: this is a public
@@ -341,10 +345,10 @@ must satisfy all of these together:
 
 - the app and extension each declare exactly one application group, and the
   declarations match;
-- the app declares `com.apple.security.network.client` because it owns every
-  PostHog request;
-- the extension does not declare that key and contains no `URLSession`,
-  PostHog client, credential, or direct API path.
+- both declare `com.apple.security.network.client`, because the extension can
+  refresh the snapshot itself;
+- both declare the same single keychain access group, where that refresh reads
+  the credential.
 
 `MacWidgetDistributionEntitlementTests` parses both Distribution entitlement
 files and reports only key names and statuses. It never prints the group or
@@ -353,12 +357,11 @@ owner-conflict signature as a Swift Testing known issue; any other mismatch is
 a hard failure, and resolving that signature removes the known issue rather
 than replacing it with a skip.
 
-The current owner-controlled Distribution app plist has the key with an empty
-array, while the widget plist has one entry. Its structural report is
-`app: required-single-empty`, `extension: required-single-present`, and
-`parity: mismatched`. Missing keys, wrong plist types, and multiple entries are
-not aliases for that known issue; they fail normally. Until the app declaration
-is the same single group, no passing signed-parity count exists.
+The committed files match, so the test passes with no known issue. The
+signature it recognizes is an app group array that has been emptied, which
+Xcode's Signing & Capabilities editor can do without saying so. If the known
+issue appears, restore the app group before archiving. Missing keys, wrong plist
+types, and multiple entries fail normally.
 
 Entitlement source parity is necessary but not sufficient evidence. Signed
 sharing is accepted only after the app and embedded extension are signed with

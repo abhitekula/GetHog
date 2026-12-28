@@ -9,8 +9,11 @@ it got a little out of hand.
   <img src="https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg" alt="Download GetHog on the App Store" height="52">
 </a>
 
-Available now for iPhone and iPad. The Mac, Vision, TV, and Watch shells build
-from the same source; see DEVELOPMENT.md for their schemes and destinations.
+On the App Store for iPhone and iPad, with the Apple Watch app included. The
+listing shows which other versions you can download. The Mac, Vision Pro, and
+Apple TV apps build from the same source; see [DEVELOPMENT.md](DEVELOPMENT.md)
+for their schemes and destinations. Every version needs a 26 release of its
+system, such as iOS 26 or macOS 26.
 
 > GetHog is an independent community project. It is not affiliated with,
 > endorsed by, or maintained by PostHog.
@@ -33,9 +36,14 @@ and the dangerous thought, “replay parsing can’t be *that* much work.”
 GetHog is a native SwiftUI app for iPhone and iPad, with Mac, Vision, TV, and
 Watch shells in the same repository. Right now it can:
 
+- Open on Today: firing alerts, new errors, health problems, and the numbers
+  you picked.
 - Browse saved dashboards and their supported insights.
 - Inspect events, people, and sessions, including web-session replay.
-- Review feature flags and change a flag only after confirmation.
+- Triage errors and alerts, and read logs and traces.
+- Review feature flags and experiments, and change a flag only after
+  confirmation.
+- Show your last saved data when PostHog can't be reached, and say how old it is.
 - Connect to PostHog US Cloud, EU Cloud, or a self-hosted instance.
 
 ## Try it without an API key
@@ -46,7 +54,8 @@ around or work on the interface without a PostHog account or credential.
 
 ## Getting started
 
-Install Xcode and [XcodeGen](https://github.com/yonaskolb/XcodeGen), then
+Install Xcode 26 or newer and
+[XcodeGen](https://github.com/yonaskolb/XcodeGen) 2.46.0 or newer, then
 generate the project:
 
 ```bash
@@ -55,11 +64,22 @@ xcodegen generate
 open GetHog.xcodeproj
 ```
 
+Choose the `GetHog` scheme and an iPhone simulator, then run. The simulator
+needs no signing team.
+
 If you want to connect your account, create a PostHog
 [personal API key](https://posthog.com/docs/api/personal-api-keys) with the
 scopes shown during onboarding. GetHog stores the key in the device Keychain.
-There is no GetHog backend. See [DEVELOPMENT.md](DEVELOPMENT.md) for builds,
-tests, demo mode, and credential handling.
+There is no GetHog backend.
+
+The App Store version can also sign in with a PostHog Cloud account. A build
+from source hides that button, because signing in needs a web domain tied to
+the app's signing team.
+[OAuth.local.xcconfig.example](Config/OAuth.local.xcconfig.example) lists what
+that domain has to serve if you want to set one up.
+
+See [DEVELOPMENT.md](DEVELOPMENT.md) for builds, tests, demo mode, and
+credential handling.
 
 ## Architecture
 
@@ -72,20 +92,20 @@ GetHogMac/          Native Mac shell over the shared screens
 GetHogVision/       Spatial catalog over the shared screens
 GetHogTV/           Curated read-mostly shell for the living room
 GetHogWatch/        Glanceable metrics, flags, health, and activity client
-GetHogWidgets/      WidgetKit extension using the shared cache only
+GetHogWidgets/      WidgetKit extension over the shared cache
 GetHog/Resources/   Deterministic demo resources and bundled replay player
 ```
 
 `project.yml` is the source of truth and `GetHog.xcodeproj` is generated. The
 app keeps networking and decoding in `GetHogKit`, where they can be tested
-without the UI. Widgets use the shared cache and do not call PostHog directly.
+without the UI. Widgets draw from the shared cache. On iPhone, iPad, Mac, and
+Vision Pro they can also refresh it from your PostHog host; the Watch widgets
+and the TV Top Shelf only read it.
 
 ## Project status
 
-GetHog is available on the App Store and still moving quickly. You can use
-dashboards, events, people, sessions, replay, and feature flags now. If the app
-finds an insight type it cannot draw yet, it tells you instead of making up a
-chart.
+GetHog is available on the App Store and still moving quickly. If the app finds
+an insight type it cannot draw yet, it tells you instead of making up a chart.
 
 This is not a replacement for the PostHog web app. Some API surfaces are still
 missing. A replay can only show what the original recording captured. Plenty
